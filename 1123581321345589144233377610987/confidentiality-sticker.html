@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SideLineLabs Confidentiality Sticker</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ── Page layout for printing ── */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1A1A1A;
+    padding: 40px;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    align-items: flex-start;
+  }
+
+  h2 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 12px;
+  }
+
+  /* ── Variant A: Horizontal Banner (2.5" × 0.75") ── */
+  .sticker-banner {
+    width: 420px;
+    height: 64px;
+    background: #0D0D0D;
+    border: 1.5px solid #00FF88;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 12px;
+  }
+
+  .sticker-banner .sll-mark {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #00FF88;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .sticker-banner .divider {
+    width: 1px;
+    height: 32px;
+    background: #2A2A2A;
+    flex-shrink: 0;
+  }
+
+  .sticker-banner .sticker-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    color: #AAAAAA;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+  }
+
+  .sticker-banner .sticker-text .headline {
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ── Variant B: Square Stamp ── */
+  .sticker-square {
+    width: 180px;
+    height: 180px;
+    background: #0D0D0D;
+    border: 2px solid #00FF88;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    gap: 8px;
+    position: relative;
+  }
+
+  .sticker-square::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(0,255,136,0.15);
+    border-radius: 2px;
+  }
+
+  .sticker-square .sq-company {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+
+  .sticker-square .sq-green {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: #00FF88;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .sticker-square .sq-divider {
+    width: 60%;
+    height: 1px;
+    background: rgba(0,255,136,0.25);
+  }
+
+  .sticker-square .sq-body {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+  }
+
+  .sticker-square .sq-body strong {
+    color: #CCCCCC;
+  }
+
+  /* ── Variant C: Compact Inline (for document footers) ── */
+  .sticker-inline {
+    width: 500px;
+    height: 24px;
+    background: #0D0D0D;
+    border-top: 1.5px solid #00FF88;
+    border-bottom: 1.5px solid rgba(0,255,136,0.2);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .sticker-inline .il-mark {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: #00FF88;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .sticker-inline .il-sep { color: #333; font-size: 9px; }
+
+  .sticker-inline .il-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    color: #888;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  /* ── Variant D: Corner Badge ── */
+  .sticker-corner {
+    width: 200px;
+    background: #0D0D0D;
+    border: 1.5px solid #00FF88;
+    border-radius: 3px;
+    padding: 10px 14px;
+  }
+
+  .sticker-corner .co-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: #00FF88;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+  }
+
+  .sticker-corner .co-company {
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 6px;
+  }
+
+  .sticker-corner .co-body {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    line-height: 1.6;
+  }
+
+  .sticker-corner .co-body strong { color: #CCCCCC; }
+
+  /* ── Print sheet: 8 labels per page ── */
+  .print-sheet {
+    display: none;
+  }
+
+  /* ── Print styles ── */
+  @media print {
+    body { background: white; padding: 20px; }
+
+    h2 { color: #333; }
+
+    .sticker-banner {
+      background: white;
+      border-color: #006633;
+    }
+    .sticker-banner .sll-mark { color: #006633; }
+    .sticker-banner .divider { background: #ddd; }
+    .sticker-banner .sticker-text { color: #444; }
+    .sticker-banner .sticker-text .headline { color: #1A1A1A; }
+
+    .sticker-square {
+      background: white;
+      border-color: #006633;
+    }
+    .sticker-square::before { border-color: rgba(0,102,51,0.2); }
+    .sticker-square .sq-company { color: #1A1A1A; }
+    .sticker-square .sq-green { color: #006633; }
+    .sticker-square .sq-divider { background: rgba(0,102,51,0.25); }
+    .sticker-square .sq-body { color: #444; }
+    .sticker-square .sq-body strong { color: #1A1A1A; }
+
+    .sticker-inline {
+      background: white;
+      border-top-color: #006633;
+      border-bottom-color: rgba(0,102,51,0.2);
+    }
+    .sticker-inline .il-mark { color: #006633; }
+    .sticker-inline .il-sep { color: #ccc; }
+    .sticker-inline .il-text { color: #444; }
+
+    .sticker-corner {
+      background: white;
+      border-color: #006633;
+    }
+    .sticker-corner .co-eyebrow { color: #006633; }
+    .sticker-corner .co-company { color: #1A1A1A; }
+    .sticker-corner .co-body { color: #444; }
+    .sticker-corner .co-body strong { color: #1A1A1A; }
+
+    .print-sheet { display: flex; flex-wrap: wrap; gap: 16px; page-break-before: always; }
+    .print-label { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div style="display:flex;align-items:center;margin-bottom:24px;">
+  <img src="../SLL/branding/brand_logos/logo_orange_transparent.png" alt="SLL" style="height:36px;flex-shrink:0;margin-right:12px;">
+  <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:0.12em;">Confidentiality Sticker</span>
+</div>
+
+<!-- ── Variant A: Horizontal Banner ── -->
+<div>
+  <h2>Variant A — Horizontal Banner (paste at document footer or header)</h2>
+  <div class="sticker-banner">
+    <div class="sll-mark">//SideLineLabs//<br>LLC</div>
+    <div class="divider"></div>
+    <div class="sticker-text">
+      <div class="headline">Confidential &amp; Trade Secret</div>
+      <div>© 2026 SideLineLabs, LLC · All rights reserved.</div>
+      <div>Unauthorized use, reproduction, or disclosure is strictly prohibited.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Variant B: Square Stamp ── -->
+<div>
+  <h2>Variant B — Square Stamp (paste in corner of document)</h2>
+  <div class="sticker-square">
+    <div class="sq-green">Trade Secret</div>
+    <div class="sq-company">SideLineLabs<br>LLC</div>
+    <div class="sq-divider"></div>
+    <div class="sq-body">
+      <strong>Confidential &amp; Proprietary</strong><br>
+      © 2026 SideLineLabs, LLC<br>
+      All rights reserved.<br>
+      Unauthorized disclosure<br>
+      strictly prohibited.
+    </div>
+  </div>
+</div>
+
+<!-- ── Variant C: Inline Footer ── -->
+<div>
+  <h2>Variant C — Inline Footer (thin strip, one line)</h2>
+  <div class="sticker-inline">
+    <span class="il-mark">//SideLineLabs// LLC © 2026</span>
+    <span class="il-sep">·</span>
+    <span class="il-text">CONFIDENTIAL &amp; TRADE SECRET — Unauthorized disclosure prohibited</span>
+  </div>
+</div>
+
+<!-- ── Variant D: Corner Badge ── -->
+<div>
+  <h2>Variant D — Corner Badge (small, top-right or bottom-right corner)</h2>
+  <div class="sticker-corner">
+    <div class="co-eyebrow">⚠ Trade Secret</div>
+    <div class="co-company">SideLineLabs, LLC</div>
+    <div class="co-body">
+      <strong>Confidential &amp; Proprietary</strong><br>
+      © 2026 SideLineLabs, LLC<br>
+      This document contains trade secret<br>
+      and confidential information.<br>
+      Not for public disclosure.
+    </div>
+  </div>
+</div>
+
+<!-- ── HTML Snippet for embedding ── -->
+<div style="margin-top:40px;">
+  <h2>Copy-Paste HTML Snippet (embed in any document)</h2>
+  <pre style="background:#111;border:1px solid #333;padding:16px;font-size:11px;color:#aaa;border-radius:3px;overflow:auto;line-height:1.6;max-width:700px;">&lt;div style="font-family:'Courier New',monospace;font-size:10px;
+  border-top:2px solid #006633;padding:8px 12px;color:#444;
+  background:#fff;letter-spacing:0.04em;"&gt;
+  &lt;strong style="color:#006633"&gt;//SideLineLabs// LLC © 2026&lt;/strong&gt; ·
+  CONFIDENTIAL &amp; TRADE SECRET — Unauthorized use, reproduction,
+  or disclosure prohibited under applicable law.
+&lt;/div&gt;</pre>
+</div>
+
+<!-- ── Print Sheet: 8-up labels on one page ── -->
+<div class="print-sheet">
+  <!-- 8 copies of Banner for label printing -->
+  <div class="print-label sticker-banner"><div class="sll-mark">//SideLineLabs//<br>LLC</div><div class="divider"></div><div class="sticker-text"><div class="headline">Confidential &amp; Trade Secret</div><div>© 2026 SideLineLabs, LLC · All rights reserved.</div><div>Unauthorized use, reproduction, or disclosure is strictly prohibited.</div></div></div>
+  <div class="print-label sticker-banner"><div class="sll-mark">//SideLineLabs//<br>LLC</div><div class="divider"></div><div class="sticker-text"><div class="headline">Confidential &amp; Trade Secret</div><div>© 2026 SideLineLabs, LLC · All rights reserved.</div><div>Unauthorized use, reproduction, or disclosure is strictly prohibited.</div></div></div>
+  <div class="print-label sticker-banner"><div class="sll-mark">//SideLineLabs//<br>LLC</div><div class="divider"></div><div class="sticker-text"><div class="headline">Confidential &amp; Trade Secret</div><div>© 2026 SideLineLabs, LLC · All rights reserved.</div><div>Unauthorized use, reproduction, or disclosure is strictly prohibited.</div></div></div>
+  <div class="print-label sticker-banner"><div class="sll-mark">//SideLineLabs//<br>LLC</div><div class="divider"></div><div class="sticker-text"><div class="headline">Confidential &amp; Trade Secret</div><div>© 2026 SideLineLabs, LLC · All rights reserved.</div><div>Unauthorized use, reproduction, or disclosure is strictly prohibited.</div></div></div>
+  <div class="print-label sticker-banner"><div class="sll-mark">//SideLineLabs//<br>LLC</div><div class="divider"></div><div class="sticker-text"><div class="headline">Confidential &amp; Trade Secret</div><div>© 2026 SideLineLabs, LLC · All rights reserved.</div><div>Unauthorized use, reproduction, or disclosure is strictly prohibited.</div></div></div>
+  <div class="print-label sticker-banner"><div class="sll-mark">//SideLineLabs//<br>LLC</div><div class="divider"></div><div class="sticker-text"><div class="headline">Confidential &amp; Trade Secret</div><div>© 2026 SideLineLabs, LLC · All rights reserved.</div><div>Unauthorized use, reproduction, or disclosure is strictly prohibited.</div></div></div>
+  <div class="print-label sticker-banner"><div class="sll-mark">//SideLineLabs//<br>LLC</div><div class="divider"></div><div class="sticker-text"><div class="headline">Confidential &amp; Trade Secret</div><div>© 2026 SideLineLabs, LLC · All rights reserved.</div><div>Unauthorized use, reproduction, or disclosure is strictly prohibited.</div></div></div>
+  <div class="print-label sticker-banner"><div class="sll-mark">//SideLineLabs//<br>LLC</div><div class="divider"></div><div class="sticker-text"><div class="headline">Confidential &amp; Trade Secret</div><div>© 2026 SideLineLabs, LLC · All rights reserved.</div><div>Unauthorized use, reproduction, or disclosure is strictly prohibited.</div></div></div>
+</div>
+
+</body>
+</html>

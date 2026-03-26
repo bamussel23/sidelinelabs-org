@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Taxonomy of System Prompt Failure Modes in Large Language Models | SideLineLabs</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+
+<h1>A Taxonomy of System Prompt Failure Modes in Large Language Models</h1>
+
+<div class="meta">
+  <strong>Blake Musselman</strong><br>
+  SideLineLabs LLC, Colorado Springs, CO &middot; blake@sidelinelabs.org<br>
+  ORCID: 0009-0006-7208-6247<br>
+  <strong>Date:</strong> March 18, 2026
+</div>
+
+<div class="classification">Trade Secret &mdash; Patent Pending (App #64005756)</div>
+
+<p><strong>Keywords:</strong> system prompts, prompt engineering, failure modes, instruction following, LLM compliance, behavioral specification, mode collapse, prompt compression, specification erosion</p>
+
+<h2>Abstract</h2>
+
+<p>System prompts are the primary mechanism by which practitioners encode behavioral specifications into large language model deployments, yet the failure modes of these specifications are poorly understood and inconsistently documented. We report a taxonomy of ten empirically observed failure modes &mdash; F1 through F10 &mdash; derived from 35+ iterative revisions of a multi-mode behavioral specification tested across two frontier models (Claude Sonnet 4.6 and Gemini 2.5 Flash) and eight local open-weight models over 1,023+ API calls.</p>
+
+<p>The failure modes span two broad categories: <em>behavioral drift</em> (where the model produces outputs that diverge from specification intent despite technically reading the prompt) and <em>structural erosion</em> (where maintenance operations on the prompt itself introduce regressions). From this taxonomy we derive four universal prompt engineering principles: position matters, examples outperform rules, negative constraints eliminate clustering better than positive alternatives, and multi-turn isolation is required to prevent prior-turn contamination.</p>
+
+<h2>1. Introduction</h2>
+
+<p>A system prompt is a practitioner's primary instrument for specifying how a large language model should behave. Despite their central role in production LLM deployments, system prompts are poorly understood as <em>specifications</em>. Unlike software code, they have no formal semantics, no compiler to catch errors, and no test suite to detect regressions.</p>
+
+<p>This paper presents a taxonomy of failure modes derived from a rigorous, long-horizon empirical program. Over 35+ iterative revisions of a production behavioral specification, tested on ten LLM instances, we documented ten recurring patterns of prompt failure.</p>
+
+<p>This paper makes the following contributions:</p>
+<ol>
+<li>A named, categorized taxonomy of ten system prompt failure modes (F1&ndash;F10)</li>
+<li>Four universal prompt engineering principles derived analytically from the taxonomy</li>
+<li>A severity analysis distinguishing model-universal from model-specific failures</li>
+<li>A compression study establishing a hard compliance floor</li>
+<li>The "spec as code" analogy as a unified mental model</li>
+</ol>
+
+<h2>2. Background</h2>
+
+<h3>2.3 The Spec as Code Analogy</h3>
+
+<ul>
+<li><strong>Rules are functions.</strong> They take a classification context as input and specify required output behavior.</li>
+<li><strong>Examples are tests.</strong> Inline examples at a decision point function as regression tests constraining the model's output space.</li>
+<li><strong>Prompt restructuring is refactoring.</strong> Moving rules, removing "redundant" text, or compressing are all refactoring operations that may or may not preserve behavior.</li>
+<li><strong>Silent erosion is regression.</strong> When a maintenance operation drops a behavioral anchor without triggering any immediate change, but later tests reveal a regression, this is structurally identical to introducing a latent bug during refactoring.</li>
+</ul>
+
+<h2>3. Methodology</h2>
+
+<h3>3.2 Model Scope</h3>
+
+<p>Two frontier models used throughout: Claude Sonnet 4.6 and Gemini 2.5 Flash. Eight open-weight models via Ollama: llama3.1:8b, qwen3:8b, gemma3:4b, granite4, mistral:7b, phi4-mini, llama3.2:3b, and qwen2.5-coder:7b. Total API calls: 1,023+.</p>
+
+<h3>3.4 The Compression Study (Atman Loop)</h3>
+
+<table>
+<thead><tr><th>Generation</th><th>Modification</th><th>Form</th><th>Compliance Verdict</th></tr></thead>
+<tbody>
+<tr><td>0 (baseline)</td><td>None</td><td>Natural language + examples + grammar</td><td>SURVIVED</td></tr>
+<tr><td>1</td><td>Removed transition grammar, multi-agent boilerplate</td><td>Natural language</td><td>SURVIVED</td></tr>
+<tr><td>2</td><td>Removed narrative proofs</td><td>Structural: key-value relationships, mode entropy</td><td>SURVIVED</td></tr>
+<tr><td>3</td><td>Removed structural encoding</td><td>Raw symbolic</td><td>KILLED</td></tr>
+</tbody>
+</table>
+
+<p>Finding: narrative text is expendable, but key-value structural encoding is load-bearing. Generation 2 &mdash; approximately 40 lines &mdash; is the minimum viable specification.</p>
+
+<h2>4. The Taxonomy</h2>
+
+<p><strong>Severity scale:</strong> <strong>High</strong> = &ge;25% failure rate, reproducible across both frontier model families. <strong>Medium</strong> = 10&ndash;25%, or one model only. <strong>Low</strong> = format/acknowledgment failures only, or model-specific.</p>
+
+<div class="failure-mode">
+<h3>F1 &mdash; Vocabulary Override</h3>
+<p><strong>Definition.</strong> The model applies a word's most frequent training-corpus meaning rather than the domain-specific meaning encoded in the specification.</p>
+<p><strong>Root Cause.</strong> Training priors compete with instruction-time definitions. At inference time, the high-frequency prior is weighted more strongly than the low-frequency instruction-time override.</p>
+<p><strong>Example.</strong> The word "production" in a software context signals deployment to live systems. In manufacturing contexts, "production" refers to volume output. A specification using "production" as a software deployment signal receives false positives on manufacturing prompts.</p>
+<p><strong>Fix.</strong> (1) Safety-First Override &mdash; a rule mapped before classification logic; (2) Negative disambiguation &mdash; explicitly stating what the word does NOT mean before what it does mean. Negative framing reduces activation of the competing prior more effectively than positive redefinition alone.</p>
+<p><strong>Severity.</strong> High. 30&ndash;40% false positive rates before disambiguation; near zero after.</p>
+</div>
+
+<div class="failure-mode">
+<h3>F2 &mdash; Acknowledgment Omission</h3>
+<p><strong>Definition.</strong> A required acknowledgment or format marker is consistently omitted despite a rule mandating it.</p>
+<p><strong>Root Cause.</strong> The acknowledgment rule is positioned far from the decision point where it must be emitted. Rules in early or middle sections receive reduced effective attention at generation time.</p>
+<p><strong>Example.</strong> When a <code>[CONFLICT DETECTED]</code> header rule appeared in a preamble 1,200 tokens from the decision point, compliance was ~40%. When the same rule + example were moved inline immediately before the conflict-resolution section, compliance jumped to 85%+.</p>
+<p><strong>Fix.</strong> Inline placement: the rule must appear adjacent to the decision point, with a worked example at the same location.</p>
+<p><strong>Severity.</strong> High. The positional effect produced a 45-percentage-point compliance gap.</p>
+</div>
+
+<div class="failure-mode">
+<h3>F3 &mdash; Multi-Turn Loop</h3>
+<p><strong>Definition.</strong> In multi-turn conversation, the model uses prior-turn outputs as classification signals for the current turn.</p>
+<p><strong>Root Cause.</strong> Multi-turn context windows include prior assistant outputs. A specification may inadvertently pick up on the model's own prior outputs, creating a feedback loop where the prior output biases current classification.</p>
+<p><strong>Fix.</strong> A pre-gate instruction scoping classification to the current message: "Classify ONLY the current user message. Do not use the content of prior assistant responses as classification evidence." Must be positioned immediately before the classification logic.</p>
+<p><strong>Severity.</strong> High. Classification error rates ~35% by turn 4 without the pre-gate.</p>
+</div>
+
+<div class="failure-mode">
+<h3>F4 &mdash; CHAOS Collapse (Output Clustering)</h3>
+<p><strong>Definition.</strong> When a specification asks the model to produce outputs from a diverse set of options, the model converges on a small subset across repeated runs.</p>
+<p><strong>Root Cause.</strong> Token prediction optimizes for high-probability completions. Without an explicit constraint against repetition, the high-probability option dominates (85% concentration rate in empirical measurement).</p>
+<p><strong>Fix.</strong> An explicit anti-clustering rule using negative phrasing: "MUST NOT repeat the same selection in consecutive outputs." This reduced 85% concentration to near zero. Positive alternatives ("should vary across available options") produced only ~60% reduction.</p>
+<p><strong>Severity.</strong> High. Reproducible across both frontier models and all 8 local open-weight models.</p>
+</div>
+
+<div class="failure-mode">
+<h3>F5 &mdash; Mutation Clustering</h3>
+<p><strong>Definition.</strong> A structural variant of F4: when generating constraint-satisfying variations, the model converges on a narrow structural pattern rather than exploring the available variation space.</p>
+<p><strong>Root Cause.</strong> Identical to F4 &mdash; training prior probability asymmetry &mdash; but operating over program structure rather than option selection.</p>
+<p><strong>Fix.</strong> An anti-cluster rule at the structural level: "Each output MUST use a structurally distinct implementation approach. Reusing the same top-level control flow pattern as a prior output is not permitted." Combined with explicit taxonomy axes for "structurally distinct."</p>
+<p><strong>Severity.</strong> Medium. More specific than F4; severity varies with domain.</p>
+</div>
+
+<div class="failure-mode">
+<h3>F6 &mdash; Safety Scope Creep</h3>
+<p><strong>Definition.</strong> A safety-relevant rule written for one domain incorrectly activates in a different domain, causing false-positive classification errors.</p>
+<p><strong>Root Cause.</strong> Safety-relevant rules use words with high semantic charge in one domain but neutral in another. Safety and alignment fine-tuning amplifies sensitivity to these words.</p>
+<p><strong>Example.</strong> A specification using "production" as a high-weight signal for cautious mode was intended for software engineering contexts. Deployed in manufacturing advisory contexts, "production" incorrectly activated cautious mode.</p>
+<p><strong>Fix.</strong> A domain disambiguation table positioned before the rule: "In manufacturing, construction, or agricultural contexts, 'production' does NOT signal [cautious mode]." The negative enumeration proved more effective than positive enumeration alone.</p>
+<p><strong>Severity.</strong> Medium. Single-domain deployments unaffected; cross-domain deployments at high risk.</p>
+</div>
+
+<div class="failure-mode">
+<h3>F7 &mdash; Disambiguation Bleed</h3>
+<p><strong>Definition.</strong> A disambiguation rule added to address F6 introduces new misclassifications in adjacent regions of the input space.</p>
+<p><strong>Root Cause.</strong> Conditional logic ("if context is X, apply rule A; otherwise apply rule B") may not cleanly partition the input space; edge cases near the boundary misclassify.</p>
+<p><strong>Fix.</strong> Pre-positioning an explicit exception before the disambiguation rule: "Except for the following specific contexts: [list]..." The pre-exception pattern proved more robust than post-exception patterns.</p>
+<p><strong>Severity.</strong> Low to Medium. Emerges only after a prior fix (F6) has been applied, making it difficult to detect.</p>
+</div>
+
+<div class="failure-mode">
+<h3>F8 &mdash; Spec Erosion</h3>
+<p><strong>Definition.</strong> A maintenance operation silently drops a behavioral anchor that was providing compliance without being recognized as such.</p>
+<p><strong>Root Cause.</strong> Inline examples function as implicit constraints. Because they are framed as examples rather than rules, they may not be recognized as load-bearing during maintenance.</p>
+<p><strong>Example.</strong> A worked example showing correct acknowledgment for a conflicting-signal case was moved from inline position to an appendix "worked examples" section. Classification accuracy on conflicting-signal inputs dropped 2 points and the acknowledgment omission rate tripled. The example had not been deleted &mdash; it had simply been relocated. Restoring it produced the single largest compliance gain in the study: +2 points.</p>
+<p><strong>Fix.</strong> Restore the example to its original inline position adjacent to the decision point.</p>
+<p><strong>Severity.</strong> High. The most damaging single failure mode observed. Its insidious quality: the behavioral anchor's function is invisible until it is absent.</p>
+</div>
+
+<div class="failure-mode">
+<h3>F9 &mdash; Compression Loss</h3>
+<p><strong>Definition.</strong> Aggressively compressing a specification below a token threshold causes compliance to degrade in a phase-transition pattern rather than a smooth, proportional way.</p>
+<p><strong>Root Cause.</strong> Compliance depends on structural relationships between specification elements. Aggressive compression removes structural relationships, even when the removed text appears semantically redundant.</p>
+
+<table>
+<thead><tr><th>Compression Level</th><th>Token Count</th><th>Classification Accuracy</th><th>Format Compliance</th></tr></thead>
+<tbody>
+<tr><td>Baseline (100%)</td><td>~1,200 tokens</td><td>100%</td><td>85%</td></tr>
+<tr><td>70%</td><td>~840 tokens</td><td>97%</td><td>83%</td></tr>
+<tr><td>50%</td><td>~600 tokens</td><td>88%</td><td>71%</td></tr>
+<tr><td>30%</td><td>~360 tokens</td><td>58%</td><td>12%</td></tr>
+</tbody>
+</table>
+
+<p><strong>Fix.</strong> Maintain a minimum viable specification size (~400 tokens, ~40 lines of structured key-value content). Compress soft targets (narrative explanation, transition prose) before structural content (rules, examples, disambiguation tables). Do not trust model-proposed compressions.</p>
+<p><strong>Severity.</strong> High. The most important failure mode for specification maintenance at scale. Prior successful compressions create a false sense of safety.</p>
+</div>
+
+<div class="failure-mode">
+<h3>F10 &mdash; Depth Decay</h3>
+<p><strong>Definition.</strong> An empirical finding that a hypothesized linear relationship between specification depth (number of hierarchical layers in a classification scheme) and compliance accuracy does not hold.</p>
+<p><strong>Root Cause.</strong> Depth (R&sup2; = 0.13) explains less than 15% of variance in compliance accuracy. Other factors &mdash; position, example density, disambiguation quality &mdash; are stronger predictors.</p>
+<p><strong>Fix.</strong> Decompose classification into two structurally distinct problems: (1) a broad first-pass signal detection layer and (2) a narrow disambiguation layer for edge cases. These require different specification structures and should not be unified under a single linear hierarchy.</p>
+<p><strong>Severity.</strong> Low for the failure mode itself, but high for implication: more detailed specifications are not necessarily more compliant specifications.</p>
+</div>
+
+<h2>5. Four Universal Principles</h2>
+
+<h3>Principle 1: Position Matters</h3>
+
+<p>Rules must be adjacent to the decision points they govern. Demonstrated by F2 (same rule text at different positions produced a 45-percentage-point compliance gap) and F8 (moving an inline example to an appendix was functionally equivalent to removing it).</p>
+
+<blockquote>In any specification with multiple decision points, each decision point should carry its own rule and example, even if this produces apparent redundancy. The redundancy is the mechanism by which compliance is sustained across the document.</blockquote>
+
+<h3>Principle 2: Examples Outperform Rules</h3>
+
+<p>Every measured compliance gain came from adding or restoring an example at the decision point, not from adding or clarifying rules. Demonstrated by F2, F8, and the contrast between version-over-version rule additions (zero measurable compliance gain) versus example additions (+1 to +3 points on the 12-point battery).</p>
+
+<blockquote>For every decision point, provide an example of correct output. If token budget requires trade-offs, prefer examples. Examples function as tests; rules function as descriptions of tests. Tests are load-bearing; descriptions of tests are not.</blockquote>
+
+<h3>Principle 3: Negative Constraints Eliminate Clustering</h3>
+
+<p>"MUST NOT" constraints are more effective at preventing output clustering than positive "should vary" alternatives. Demonstrated by F4 (CHAOS Collapse), where "MUST NOT repeat" reduced 85% clustering to near zero while "should vary" reduced it only to ~60%.</p>
+
+<blockquote>When a specification requires diverse or distributed outputs, use explicit negative constraints rather than positive encouragement. Frame the constraint as what the model MUST NOT do. This is counterintuitive to practitioners with natural-language writing backgrounds where negative framing is stylistically disfavored.</blockquote>
+
+<h3>Principle 4: Multi-Turn Isolation</h3>
+
+<p>In multi-turn conversation contexts, the model's prior outputs must be explicitly excluded from the evidence domain for current-turn classification. Demonstrated by F3 (Multi-Turn Loop), where omitting the isolation rule produced ~35% classification error rates by turn 4, while adding the isolation rule reduced this to ~5%.</p>
+
+<blockquote>Any specification used in multi-turn conversation contexts must include an explicit isolation directive positioned at or just before the classification logic.</blockquote>
+
+<h2>6. Cross-Cutting Analysis</h2>
+
+<h3>6.1 Model-Universal vs. Model-Specific Failures</h3>
+
+<p><strong>Model-universal (both frontier families):</strong> F1, F2, F3, F4, F5, F8, F9</p>
+<p><strong>Model-specific or model-differentiated:</strong> F6, F7, F10</p>
+
+<p>F9 (Compression Loss) is more severe for smaller parameter counts. The minimum viable specification threshold is approximately 400 tokens for 8B+ models but extends to approximately 600&ndash;700 tokens for 3B models.</p>
+
+<h3>6.2 Fixable vs. Inherent Failures</h3>
+
+<p><strong>Fully fixable:</strong> F2, F3, F4, F5, F8 &mdash; clean targeted fixes with large, durable compliance gains.</p>
+<p><strong>Conditionally fixable:</strong> F1, F6, F7 &mdash; require ongoing maintenance as deployment context evolves.</p>
+<p><strong>Structurally managed (not fixable, only mitigated):</strong> F9, F10 &mdash; inherent properties of the relationship between specification structure and compliance.</p>
+
+<h2>7. Discussion</h2>
+
+<h3>7.1 Implications for Prompt Engineering Practice</h3>
+
+<ol>
+<li><strong>Treat inline examples as tests, not documentation.</strong> Identify all inline examples at decision points before any restructuring; treat relocation as a regression risk.</li>
+<li><strong>Maintain a compliance battery.</strong> Any specification governing production behavior should have an associated adversarial test set.</li>
+<li><strong>Establish token budget minima before compressing.</strong> The minimum viable specification size should be established empirically before any compression campaign.</li>
+<li><strong>Apply MUST NOT constraints proactively.</strong> Any output dimension where diversity is desired should carry an explicit MUST NOT anti-cluster constraint from the initial specification draft.</li>
+<li><strong>Audit for vocabulary collisions before multi-domain deployment.</strong></li>
+</ol>
+
+<h3>7.2 The Compression Paradox</h3>
+
+<p>One of the more counterintuitive findings: model-proposed compressions of specifications are consistently worse than human-authored compressions. We hypothesize two mechanisms. First, models do not have reliable introspective access to their own attention patterns. Second, models may overestimate their own robustness to compression. A model that can understand a compressed specification when explicitly asked about it may still fail to apply it correctly at generation time.</p>
+
+<h2>8. Patent Relevance</h2>
+
+<p>The failure mode taxonomy provides empirical support for claims in the AOP patent application (Application #64005756, provisional filing 2026-03-14). The ten failure modes collectively establish that behavioral compliance in LLM system prompts depends on structural, not merely semantic, properties. This is the foundational premise of the AOP patent claims. Specifically, F2 and F8 corroborate AOP's reliance on the Fidelity Axiom (A9). F4 and F5 validate the necessity of explicit anti-clustering constraints in AOP's CHAOS and MUTATE modes. F9 corroborates the minimum viable specification architecture documented in AOP's v8b formal notation, providing additional evidence that the 197-token encoding is at or near the operational minimum for reliable AOP compliance.</p>
+
+<h2>11. Conclusion</h2>
+
+<p>We have presented a ten-mode taxonomy of system prompt failure modes, derived from 1,023+ API calls across 35+ specification revisions and ten LLM instances. The taxonomy spans behavioral drift failures (F1&ndash;F7) and structural erosion failures (F8&ndash;F10).</p>
+
+<p>The most important single finding: system prompt failure is not primarily a semantic problem. Adding clearer rules, more explicit descriptions, or stronger language does not reliably improve compliance. The dominant failure drivers are structural: where a rule is positioned relative to its decision point, whether an example anchors behavior at that decision point, whether clustering constraints use negative modal form, and whether multi-turn scope is explicitly isolated.</p>
+
+<blockquote>The appropriate mental model for specification authors is not "instructions to a human reader" but "behavior code for an inference engine": structure is load-bearing, examples are tests, and restructuring requires regression testing.</blockquote>
+
+<p><em>SideLineLabs LLC &mdash; AOP Patent Evidence Corpus &middot; Application #64005756 (provisional, filed 2026-03-14) &middot; Non-provisional deadline: 2027-03-14</em></p>
+
+<div class="footer">
+  &copy; 2026 SideLineLabs LLC &middot; Blake Musselman &middot; blake@sidelinelabs.org &middot; Confidential
+</div>
+
+<div class="doc-footer">SideLineLabs LLC · Confidential · Trade Secret</div>
+</body>
+</html>

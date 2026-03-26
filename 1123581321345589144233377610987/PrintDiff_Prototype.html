@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintDiff — SideLineLabs</title>
+<style>
+  :root {
+    --bg-primary: #1a1a2e;
+    --bg-secondary: #16213e;
+    --bg-card: #0f3460;
+    --bg-surface: #1a1a3e;
+    --accent: #f5c518;
+    --accent-dim: #c49e0e;
+    --text-primary: #e8e8e8;
+    --text-secondary: #a0a0b0;
+    --text-muted: #6a6a7a;
+    --red: #e74c3c;
+    --cyan: #00d4ff;
+    --green: #27ae60;
+    --orange: #f39c12;
+    --border: #2a2a4e;
+    --severity-none: #27ae60;
+    --severity-minor: #3498db;
+    --severity-moderate: #f39c12;
+    --severity-major: #e74c3c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── Top Nav ─── */
+  .top-nav {
+    background: var(--bg-secondary);
+    border-bottom: 2px solid var(--accent);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--bg-primary);
+  }
+
+  .brand-text h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .brand-text span {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+
+  .nav-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .nav-user .avatar {
+    width: 32px;
+    height: 32px;
+    background: var(--bg-card);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--accent);
+    border: 2px solid var(--accent-dim);
+  }
+
+  /* ─── Tab Bar ─── */
+  .tab-bar {
+    background: var(--bg-secondary);
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+  }
+
+  .tab {
+    padding: 14px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .tab:hover { color: var(--text-primary); }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ─── Screen Container ─── */
+  .screen { display: none; padding: 24px; }
+  .screen.active { display: block; }
+
+  /* ─── Screen 1: Projects ─── */
+  .search-bar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .search-bar input {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 14px;
+    flex: 1;
+    outline: none;
+  }
+
+  .search-bar input::placeholder { color: var(--text-muted); }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .project-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(245, 197, 24, 0.1);
+  }
+
+  .project-card .severity-stripe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+  }
+
+  .project-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    padding-left: 12px;
+  }
+
+  .project-card .meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding-left: 12px;
+    margin-bottom: 16px;
+  }
+
+  .project-stats {
+    display: flex;
+    gap: 16px;
+    padding-left: 12px;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .severity-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .severity-none { background: rgba(39, 174, 96, 0.2); color: var(--severity-none); }
+  .severity-minor { background: rgba(52, 152, 219, 0.2); color: var(--severity-minor); }
+  .severity-moderate { background: rgba(243, 156, 18, 0.2); color: var(--severity-moderate); }
+  .severity-major { background: rgba(231, 76, 60, 0.2); color: var(--severity-major); }
+
+  /* ─── Screen 2: Compare ─── */
+  .compare-layout {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .upload-section {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .upload-zone {
+    background: var(--bg-surface);
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .upload-zone:hover {
+    border-color: var(--accent);
+    background: rgba(245, 197, 24, 0.03);
+  }
+
+  .upload-zone.has-file {
+    border-style: solid;
+    border-color: var(--green);
+    background: rgba(39, 174, 96, 0.05);
+  }
+
+  .upload-zone .icon {
+    font-size: 40px;
+    opacity: 0.5;
+  }
+
+  .upload-zone .label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .upload-zone .sublabel {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .vs-badge {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .settings-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .settings-panel h4 {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+
+  .setting-row label {
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .setting-row .value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 50px;
+    text-align: right;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 200px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .btn-compare {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: var(--bg-primary);
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+  }
+
+  .btn-compare:hover {
+    background: var(--accent-dim);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(245, 197, 24, 0.3);
+  }
+
+  .btn-compare:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ─── Screen 3: Viewer ─── */
+  .viewer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    background: var(--bg-surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .viewer-header .title-section h2 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .viewer-header .title-section span {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .viewer-metrics {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .metric {
+    text-align: center;
+  }
+
+  .metric .value {
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .metric .label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .view-toggle {
+    display: flex;
+    background: var(--bg-primary);
+    border-radius: 8px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .view-btn {
+    padding: 10px 20px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .view-btn.active {
+    background: var(--bg-card);
+    color: var(--accent);
+  }
+
+  .diff-canvas {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .diff-canvas .demo-content {
+    text-align: center;
+    padding: 40px;
+  }
+
+  .diff-canvas .demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+  }
+
+  .diff-canvas .demo-grid .pane {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .diff-canvas .demo-grid .pane-label {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  .pane-old .pane-label { background: rgba(231, 76, 60, 0.3); color: var(--red); }
+  .pane-new .pane-label { background: rgba(0, 212, 255, 0.3); color: var(--cyan); }
+
+  /* Blueprint rendering simulation */
+  .blueprint-sim {
+    width: 100%;
+    max-width: 380px;
+    aspect-ratio: 8.5/11;
+    border: 1px solid var(--border);
+    background: #f8f8f4;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .blueprint-sim .titleblock {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 40%;
+    height: 15%;
+    border-top: 2px solid #333;
+    border-left: 2px solid #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    color: #333;
+    font-family: monospace;
+  }
+
+  .blueprint-sim .drawing-lines {
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    width: 80%;
+    height: 70%;
+  }
+
+  .blueprint-sim .drawing-lines .line {
+    position: absolute;
+    background: #333;
+  }
+
+  .blueprint-sim .drawing-lines .dim {
+    position: absolute;
+    font-size: 7px;
+    font-family: monospace;
+    color: #333;
+  }
+
+  .blueprint-sim .change-highlight {
+    position: absolute;
+    border: 2px solid var(--cyan);
+    background: rgba(0, 212, 255, 0.15);
+    border-radius: 4px;
+    animation: pulse-cyan 2s infinite;
+  }
+
+  .blueprint-sim .delete-highlight {
+    position: absolute;
+    border: 2px solid var(--red);
+    background: rgba(231, 76, 60, 0.15);
+    border-radius: 4px;
+    animation: pulse-red 2s infinite;
+  }
+
+  @keyframes pulse-cyan {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  @keyframes pulse-red {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .page-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 0;
+  }
+
+  .page-thumb {
+    min-width: 80px;
+    height: 100px;
+    background: var(--bg-surface);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    gap: 4px;
+  }
+
+  .page-thumb:hover { border-color: var(--accent); }
+  .page-thumb.active { border-color: var(--accent); background: rgba(245, 197, 24, 0.05); }
+
+  .page-thumb .pg-num { font-size: 18px; font-weight: 700; }
+  .page-thumb .pg-pct { font-size: 10px; font-weight: 600; }
+  .page-thumb .pg-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ─── Screen 4: History ─── */
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .history-item {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .history-item:hover {
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .history-date {
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .history-date .day {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .history-date .month {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .history-info { flex: 1; }
+  .history-info h4 { font-size: 14px; margin-bottom: 4px; }
+  .history-info span { font-size: 12px; color: var(--text-secondary); }
+
+  .history-bar {
+    width: 120px;
+    height: 8px;
+    background: var(--bg-primary);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .history-bar .fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s;
+  }
+
+  /* ─── Anaglyph Demo ─── */
+  .anaglyph-demo {
+    width: 100%;
+    max-width: 600px;
+    aspect-ratio: 8.5/11;
+    background: #f0ede4;
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .anaglyph-demo .a-line {
+    position: absolute;
+    height: 2px;
+  }
+
+  .anaglyph-demo .a-line.unchanged { background: #555; }
+  .anaglyph-demo .a-line.deleted { background: var(--red); opacity: 0.9; }
+  .anaglyph-demo .a-line.added { background: var(--cyan); opacity: 0.9; }
+
+  .anaglyph-demo .a-text {
+    position: absolute;
+    font-family: monospace;
+    font-size: 8px;
+  }
+
+  .anaglyph-demo .a-text.unchanged { color: #555; }
+  .anaglyph-demo .a-text.deleted { color: var(--red); }
+  .anaglyph-demo .a-text.added { color: var(--cyan); }
+
+  .anaglyph-demo .a-rect {
+    position: absolute;
+    border-width: 2px;
+    border-style: solid;
+  }
+
+  .anaglyph-demo .a-rect.unchanged { border-color: #555; }
+  .anaglyph-demo .a-rect.deleted { border-color: var(--red); }
+  .anaglyph-demo .a-rect.added { border-color: var(--cyan); }
+
+  /* ─── Processing Animation ─── */
+  .processing-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(26, 26, 46, 0.95);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .processing-overlay.show { display: flex; }
+
+  .spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .processing-text {
+    font-size: 16px;
+    color: var(--text-secondary);
+    animation: dots 1.5s steps(4, end) infinite;
+  }
+
+  .processing-bar {
+    width: 300px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .processing-bar .fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    width: 0%;
+    animation: progress 3s ease-in-out forwards;
+  }
+
+  @keyframes progress {
+    0% { width: 0%; }
+    30% { width: 45%; }
+    60% { width: 70%; }
+    90% { width: 85%; }
+    100% { width: 100%; }
+  }
+
+  /* ─── Legend ─── */
+  .legend {
+    display: flex;
+    gap: 20px;
+    padding: 12px 16px;
+    background: var(--bg-surface);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  .select-field {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+    width: 100%;
+    outline: none;
+    margin-bottom: 16px;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  .form-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .footer-tag {
+    text-align: center;
+    padding: 24px;
+    font-size: 11px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="top-nav">
+  <div class="brand">
+    <img src="../SLL/branding/brand_logos/logo_blue_transparent.png" alt="SLL" style="height:36px;flex-shrink:0;margin-right:12px;">
+    <div class="brand-icon">PD</div>
+    <div class="brand-text">
+      <h1>PRINTDIFF</h1>
+      <span>by SideLineLabs</span>
+    </div>
+  </div>
+  <div class="nav-user">
+    <span>Stresscon Corp</span>
+    <div class="avatar">BM</div>
+  </div>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <div class="tab active" onclick="switchTab('projects')">Projects</div>
+  <div class="tab" onclick="switchTab('compare')">Compare</div>
+  <div class="tab" onclick="switchTab('viewer')">Viewer</div>
+  <div class="tab" onclick="switchTab('history')">History</div>
+</div>
+
+<!-- Screen 1: Projects Dashboard -->
+<div class="screen active" id="screen-projects">
+  <div class="search-bar">
+    <span style="opacity:0.4">&#128269;</span>
+    <input type="text" placeholder="Search projects..." id="projectSearch" oninput="filterProjects()">
+  </div>
+  <div class="project-grid" id="projectGrid"></div>
+</div>
+
+<!-- Screen 2: Compare -->
+<div class="screen" id="screen-compare">
+  <div class="compare-layout">
+    <label class="form-label">Project</label>
+    <select class="select-field">
+      <option>DIA Concourse B Expansion</option>
+      <option>USAFA Cadet Chapel Restoration</option>
+      <option>Denver Water HQ Parking Structure</option>
+    </select>
+
+    <label class="form-label">Drawing Number</label>
+    <select class="select-field">
+      <option>S-101 — Foundation Plan</option>
+      <option>S-201 — Framing Plan Level 2</option>
+      <option>S-301 — Precast Panel Elevations</option>
+      <option>A-101 — Floor Plan</option>
+    </select>
+
+    <div class="upload-section">
+      <div class="upload-zone has-file" id="oldZone">
+        <div class="icon">&#128196;</div>
+        <div class="label">Previous Version</div>
+        <div class="sublabel" style="color: var(--green);">S-101_Rev2.pdf &#10003;</div>
+        <div class="sublabel">Auto-loaded from vault</div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="upload-zone" id="newZone" onclick="simulateUpload()">
+        <div class="icon">&#128228;</div>
+        <div class="label">New Version</div>
+        <div class="sublabel">Drop PDF or tap to upload</div>
+      </div>
+    </div>
+
+    <div class="settings-panel">
+      <h4>Comparison Settings</h4>
+      <div class="setting-row">
+        <label>Resolution (DPI)</label>
+        <div style="display:flex;align-items:center;gap:12px">
+          <input type="range" min="150" max="300" step="50" value="150" id="dpiSlider" oninput="document.getElementById('dpiVal').textContent=this.value">
+          <span class="value" id="dpiVal">150</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label>Sensitivity Threshold</label>
+        <div style="display:flex;align-items:center;gap:12px">
+          <input type="range" min="10" max="50" step="5" value="30" id="threshSlider" oninput="document.getElementById('threshVal').textContent=this.value">
+          <span class="value" id="threshVal">30</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label>Generate Heatmaps</label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" checked style="accent-color:var(--accent);width:18px;height:18px">
+          <span class="value">Yes</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-compare" id="btnCompare" onclick="runComparison()">
+      &#9654; Run Comparison
+    </button>
+  </div>
+</div>
+
+<!-- Screen 3: Diff Viewer -->
+<div class="screen" id="screen-viewer">
+  <div class="viewer-header">
+    <div class="title-section">
+      <h2>S-101 — Foundation Plan</h2>
+      <span>Rev 2 vs Rev 3 &bull; DIA Concourse B &bull; Feb 20, 2026</span>
+    </div>
+    <div class="viewer-metrics">
+      <div class="metric">
+        <div class="value" style="color: var(--severity-moderate)">3.7%</div>
+        <div class="label">Changed</div>
+      </div>
+      <div class="metric">
+        <div class="value" style="color: var(--accent)">4/6</div>
+        <div class="label">Pages</div>
+      </div>
+      <div class="metric">
+        <span class="severity-badge severity-moderate">Moderate</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="view-toggle">
+    <button class="view-btn active" onclick="switchView(this, 'anaglyph')">Anaglyph Overlay</button>
+    <button class="view-btn" onclick="switchView(this, 'sidebyside')">Side by Side</button>
+    <button class="view-btn" onclick="switchView(this, 'heatmap')">Heatmap</button>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:#555"></div>
+      <span>Unchanged</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--red)"></div>
+      <span>Removed (Old Only)</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--cyan)"></div>
+      <span>Added (New Only)</span>
+    </div>
+  </div>
+
+  <div class="diff-canvas" id="diffCanvas">
+    <!-- Anaglyph view (default) -->
+    <div class="anaglyph-demo" id="anaglyphView">
+      <!-- Simulated blueprint with red/cyan changes -->
+      <!-- Border -->
+      <div class="a-line unchanged" style="top:5%;left:5%;width:90%;"></div>
+      <div class="a-line unchanged" style="bottom:5%;left:5%;width:90%;"></div>
+      <div class="a-line unchanged" style="top:5%;left:5%;height:90%;width:2px;"></div>
+      <div class="a-line unchanged" style="top:5%;right:5%;height:90%;width:2px;"></div>
+
+      <!-- Grid lines (unchanged) -->
+      <div class="a-line unchanged" style="top:20%;left:10%;width:80%;"></div>
+      <div class="a-line unchanged" style="top:40%;left:10%;width:80%;"></div>
+      <div class="a-line unchanged" style="top:60%;left:10%;width:55%;"></div>
+
+      <!-- Column lines -->
+      <div class="a-line unchanged" style="top:15%;left:25%;height:55%;width:2px;"></div>
+      <div class="a-line unchanged" style="top:15%;left:50%;height:55%;width:2px;"></div>
+      <div class="a-line unchanged" style="top:15%;left:75%;height:25%;width:2px;"></div>
+
+      <!-- DELETED elements (Red) — removed from old -->
+      <div class="a-rect deleted" style="top:25%;left:30%;width:15%;height:10%;"></div>
+      <div class="a-text deleted" style="top:28%;left:32%;">24'-6"</div>
+      <div class="a-line deleted" style="top:45%;left:55%;width:20%;height:3px;"></div>
+
+      <!-- ADDED elements (Cyan) — new in revision -->
+      <div class="a-rect added" style="top:25%;left:32%;width:18%;height:12%;"></div>
+      <div class="a-text added" style="top:29%;left:35%;">26'-0"</div>
+      <div class="a-line added" style="top:44%;left:55%;width:25%;height:3px;"></div>
+      <div class="a-rect added" style="top:62%;left:60%;width:12%;height:8%;"></div>
+      <div class="a-text added" style="top:64%;left:62%;">NEW OPENING</div>
+
+      <!-- Dimension text (unchanged) -->
+      <div class="a-text unchanged" style="top:12%;left:35%;">GRID LINE A</div>
+      <div class="a-text unchanged" style="top:12%;left:60%;">GRID LINE B</div>
+      <div class="a-text unchanged" style="top:75%;left:12%;">FOUNDATION PLAN — S-101</div>
+
+      <!-- Title block -->
+      <div style="position:absolute;bottom:5%;right:5%;width:35%;height:12%;border:2px solid #555;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:monospace;font-size:7px;color:#555;">
+        <div>DIA CONCOURSE B</div>
+        <div style="margin-top:2px;">S-101 REV 3</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page strip -->
+  <div class="page-strip">
+    <div class="page-thumb active">
+      <div class="pg-dot" style="background:var(--severity-moderate)"></div>
+      <div class="pg-num">1</div>
+      <div class="pg-pct" style="color:var(--severity-moderate)">3.7%</div>
+    </div>
+    <div class="page-thumb">
+      <div class="pg-dot" style="background:var(--severity-major)"></div>
+      <div class="pg-num">2</div>
+      <div class="pg-pct" style="color:var(--severity-major)">8.2%</div>
+    </div>
+    <div class="page-thumb">
+      <div class="pg-dot" style="background:var(--severity-none)"></div>
+      <div class="pg-num">3</div>
+      <div class="pg-pct" style="color:var(--severity-none)">0.0%</div>
+    </div>
+    <div class="page-thumb">
+      <div class="pg-dot" style="background:var(--severity-minor)"></div>
+      <div class="pg-num">4</div>
+      <div class="pg-pct" style="color:var(--severity-minor)">0.4%</div>
+    </div>
+    <div class="page-thumb">
+      <div class="pg-dot" style="background:var(--severity-none)"></div>
+      <div class="pg-num">5</div>
+      <div class="pg-pct" style="color:var(--severity-none)">0.0%</div>
+    </div>
+    <div class="page-thumb">
+      <div class="pg-dot" style="background:var(--severity-moderate)"></div>
+      <div class="pg-num">6</div>
+      <div class="pg-pct" style="color:var(--severity-moderate)">2.1%</div>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 4: History -->
+<div class="screen" id="screen-history">
+  <label class="form-label">Drawing</label>
+  <select class="select-field" style="max-width:500px">
+    <option>DIA Concourse B — S-101 Foundation Plan</option>
+    <option>DIA Concourse B — S-201 Framing Plan Level 2</option>
+    <option>USAFA Chapel — S-101 Structural Framing</option>
+  </select>
+
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<!-- Processing Overlay -->
+<div class="processing-overlay" id="processingOverlay">
+  <div class="spinner"></div>
+  <div class="processing-text">Processing blueprint comparison...</div>
+  <div class="processing-bar"><div class="fill"></div></div>
+</div>
+
+<!-- Footer -->
+<div class="footer-tag">
+  PrintDiff v2.0 &bull; SideLineLabs LLC &bull; Replacing Bluebeam Revu since 2026
+</div>
+
+<script>
+// ─── Mock Data ───
+const projects = [
+  { name: "DIA Concourse B Expansion", number: "PRJ-2024-041", client: "Hensel Phelps", severity: "moderate", comparisons: 12, pendingReviews: 3, lastCompare: "2h ago" },
+  { name: "USAFA Cadet Chapel Restoration", number: "PRJ-2024-038", client: "Kiewit", severity: "major", comparisons: 8, pendingReviews: 1, lastCompare: "1d ago" },
+  { name: "Denver Water HQ Parking", number: "PRJ-2025-003", client: "GE Johnson", severity: "none", comparisons: 4, pendingReviews: 0, lastCompare: "3d ago" },
+  { name: "Children's Hospital Expansion", number: "PRJ-2025-007", client: "Mortenson", severity: "minor", comparisons: 6, pendingReviews: 2, lastCompare: "5h ago" },
+  { name: "RTD Central Park Station", number: "PRJ-2024-052", client: "Flatiron", severity: "moderate", comparisons: 15, pendingReviews: 4, lastCompare: "12h ago" },
+  { name: "Pikes Peak Summit House", number: "PRJ-2025-011", client: "GE Johnson", severity: "none", comparisons: 2, pendingReviews: 0, lastCompare: "1w ago" },
+];
+
+const historyItems = [
+  { day: "20", month: "Feb", title: "Rev 2 → Rev 3", desc: "ASI-04 Foundation changes — Requested by Blake M.", severity: "moderate", pct: 3.7 },
+  { day: "14", month: "Feb", title: "Rev 1 → Rev 2", desc: "Column grid shift — Auto-detected on upload", severity: "major", pct: 8.2 },
+  { day: "02", month: "Feb", title: "Bid Set → Rev 1", desc: "Minor dimension corrections — Requested by Jake T.", severity: "minor", pct: 0.8 },
+  { day: "18", month: "Jan", title: "SD → DD → Bid Set", desc: "Full design development package — Requested by Blake M.", severity: "major", pct: 24.1 },
+  { day: "05", month: "Jan", title: "Initial Upload", desc: "Schematic Design baseline — Auto-detected on upload", severity: "none", pct: 0 },
+];
+
+// ─── Render Functions ───
+function renderProjects(filter = "") {
+  const grid = document.getElementById('projectGrid');
+  const filtered = projects.filter(p =>
+    p.name.toLowerCase().includes(filter.toLowerCase()) ||
+    p.client.toLowerCase().includes(filter.toLowerCase())
+  );
+  grid.innerHTML = filtered.map(p => `
+    <div class="project-card" onclick="switchTab('compare')">
+      <div class="severity-stripe" style="background:var(--severity-${p.severity})"></div>
+      <h3>${p.name}</h3>
+      <div class="meta">${p.number} &bull; ${p.client}</div>
+      <div class="project-stats">
+        <div class="stat">
+          <div class="stat-value">${p.comparisons}</div>
+          <div class="stat-label">Comparisons</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${p.pendingReviews}</div>
+          <div class="stat-label">Pending Review</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${p.lastCompare}</div>
+          <div class="stat-label">Last Compare</div>
+        </div>
+        <div class="stat">
+          <span class="severity-badge severity-${p.severity}">${p.severity}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  list.innerHTML = historyItems.map(h => {
+    const barColor = `var(--severity-${h.severity})`;
+    const barWidth = Math.min(h.pct * 4, 100);
+    return `
+      <div class="history-item" onclick="switchTab('viewer')">
+        <div class="history-date">
+          <div class="day">${h.day}</div>
+          <div class="month">${h.month}</div>
+        </div>
+        <div class="history-info">
+          <h4>${h.title}</h4>
+          <span>${h.desc}</span>
+        </div>
+        <div style="text-align:right;min-width:60px;">
+          <div style="font-size:16px;font-weight:700;color:${barColor}">${h.pct}%</div>
+          <span class="severity-badge severity-${h.severity}" style="font-size:9px">${h.severity}</span>
+        </div>
+        <div class="history-bar">
+          <div class="fill" style="width:${barWidth}%;background:${barColor}"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── Tab Switching ───
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.tab:nth-child(${['projects','compare','viewer','history'].indexOf(tab)+1})`).classList.add('active');
+  document.getElementById(`screen-${tab}`).classList.add('active');
+}
+
+function switchView(btn, view) {
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // In real app, this would swap the diff canvas content
+}
+
+function filterProjects() {
+  renderProjects(document.getElementById('projectSearch').value);
+}
+
+// ─── Simulate Upload ───
+function simulateUpload() {
+  const zone = document.getElementById('newZone');
+  zone.classList.add('has-file');
+  zone.innerHTML = `
+    <div class="icon">&#128196;</div>
+    <div class="label">New Version</div>
+    <div class="sublabel" style="color: var(--green);">S-101_Rev3.pdf &#10003;</div>
+    <div class="sublabel">3.2 MB uploaded</div>
+  `;
+  document.getElementById('btnCompare').disabled = false;
+}
+
+// ─── Simulate Comparison ───
+function runComparison() {
+  const overlay = document.getElementById('processingOverlay');
+  overlay.classList.add('show');
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    switchTab('viewer');
+  }, 3200);
+}
+
+// ─── Init ───
+renderProjects();
+renderHistory();
+</script>
+</body>
+</html>

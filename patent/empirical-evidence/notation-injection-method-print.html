@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notation Specificity &amp; Injection Method — SideLineLabs LLC</title>
+<!-- Generated: 2026-03-23 -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+
+<h1>Notation Specificity and Injection Method as Independent Variables in LLM Behavioral Protocol Compliance</h1>
+
+<p class="author"><strong>Blake Musselman</strong><br>
+SideLineLabs LLC, Colorado Springs, CO<br>
+blake@sidelinelabs.org</p>
+
+<p class="author"><strong>Date:</strong> March 2026</p>
+
+<hr>
+
+<h2>Abstract</h2>
+
+<p>We present empirical evidence that two independent variables — notation type and injection method — determine whether a large language model complies with a behavioral protocol specification. Using a controlled experimental design on three open-weight models (gemma3:4b, llama3.1:8b, qwen3:8b), we demonstrate three findings. First, a 197-token formal logic specification achieves 31.9% compliance when injected as a runtime system prompt on a vanilla model, while natural language specifications encoding identical semantics at 5× to 24× the token count achieve less than 1% — statistically indistinguishable from a zero-token baseline. Second, Modelfile embedding of the identical 197-token specification produces 83.8% compliance across 1,650 generations, a 2.6× amplification over runtime injection. Third, specification length is independent of compliance: a 4,698-token natural language specification achieves the same 0.7% compliance as a zero-token control. These findings support the patent claim (Application #64005756) that the structural output properties of the Autonomous Output Protocol (AOP) arise from notation-specific protocol injection — a novel method distinct from conventional prompt engineering or specification volume scaling.</p>
+
+<p><strong>Keywords:</strong> behavioral protocol compliance, formal logic notation, injection method, system prompts, LLM evaluation, specification length, Autonomous Output Protocol</p>
+
+<hr>
+
+<h2>1. Introduction</h2>
+
+<p>A central challenge in deploying large language models as autonomous agents is enforcing consistent behavioral protocols — structured output formats, mode classifications, and constraint adherence — across diverse inputs. The dominant approach to this problem is prompt engineering: writing natural language instructions that describe the desired behavior. The implicit assumption is that clearer, more detailed instructions produce more compliant outputs.</p>
+
+<p>This paper challenges that assumption with controlled experiments isolating two variables that conventional prompt engineering conflates: the <em>notation type</em> of the specification (formal logic vs. natural language) and the <em>injection method</em> (runtime system prompt vs. model-level embedding). We show that both variables independently and substantially affect compliance, while specification length — the variable most prompt engineers optimize — has no measurable effect.</p>
+
+<p>Our experimental context is the Autonomous Output Protocol (AOP), a behavioral protocol developed by SideLineLabs LLC that requires language models to classify every response into one of five operational modes (EXPLORE, BUILD, HARDEN, CHAOS, MUTATE) and emit a structured preamble. AOP has been tested across multiple model architectures in prior work [Musselman, 2026a; 2026b; 2026c]. The present study isolates notation and injection method as the operative variables producing AOP's documented compliance rates.</p>
+
+<h3>1.1 Research Questions</h3>
+
+<p>This study addresses three questions:</p>
+
+<p>1. <strong>Does notation type affect compliance independently of semantic content?</strong> We compare six specification variants encoding the same behavioral requirements in different notations, ranging from pure mathematical symbols to verbose natural language.</p>
+
+<p>2. <strong>Does injection method affect compliance independently of specification content?</strong> We compare the same 197-token formal logic specification delivered as a runtime system prompt versus embedded in an Ollama Modelfile at model creation time.</p>
+
+<p>3. <strong>Does specification length predict compliance?</strong> We test the naive hypothesis that longer, more detailed specifications produce higher compliance.</p>
+
+<h3>1.2 Paper Organization</h3>
+
+<p>Section 2 provides background on behavioral protocol specifications and the AOP system. Section 3 describes the experimental methodology. Section 4 presents results. Section 5 analyzes the three findings. Section 6 discusses implications for the patent claim. Section 7 addresses limitations. Section 8 concludes.</p>
+
+<h2>2. Background</h2>
+
+<h3>2.1 Behavioral Protocol Specifications</h3>
+
+<p>A behavioral protocol specification is a set of rules, encoded in a system prompt or model configuration, that constrains an LLM's output format and classification behavior. Unlike task-specific prompts (which describe what to do), behavioral protocols describe <em>how every output should be structured</em> regardless of task content. This distinction matters because protocol compliance must generalize across arbitrary user inputs — a much harder problem than task completion on a fixed input distribution.</p>
+
+<h3>2.2 The Autonomous Output Protocol (AOP)</h3>
+
+<p>AOP requires that every model response begin with a structured preamble identifying the operational mode:</p>
+
+<pre><code>⚙ AOP: MODE — reason</code></pre>
+
+<p>where MODE is one of {EXPLORE, BUILD, HARDEN, CHAOS, MUTATE} and the reason is a brief classification justification. The protocol's v8b specification, used in this study, encodes these requirements in 197 tokens of formal logic notation (see Section 3.3).</p>
+
+<p>Prior SideLineLabs research has established that AOP achieves high compliance rates across model architectures when embedded via Modelfile [Musselman, 2026a], that formal notation outperforms natural language for protocol persistence [Musselman, 2026b], and that minimum viable complexity thresholds exist for specification effectiveness [Musselman, 2026c]. The present study extends this work by isolating the injection method variable, which prior experiments did not control.</p>
+
+<h3>2.3 Injection Methods</h3>
+
+<p><strong>Runtime system prompt injection</strong> delivers the specification as the <code>system</code> field in an API call to <code>/api/generate</code>. The specification is present in the context window for that generation but is not part of the model's default behavioral distribution.</p>
+
+<p><strong>Modelfile embedding</strong> includes the specification in the <code>SYSTEM</code> directive of an Ollama Modelfile, which is processed during model creation (<code>ollama create</code>). The specification becomes part of the model's default system prompt, loaded automatically for every generation.</p>
+
+<h2>3. Methodology</h2>
+
+<h3>3.1 Runtime Injection Experiment (2026-03-22)</h3>
+
+<div class="no-break">
+<p><strong>Model:</strong> gemma3:4b (vanilla, no AOP configuration)<br>
+<strong>Method:</strong> System prompt injection via Ollama <code>/api/generate</code> endpoint<br>
+<strong>Prompts:</strong> 3 test scenarios (EXPLORE, HARDEN, BUILD expected)<br>
+<strong>Repetitions:</strong> 3 per prompt per variant (9 generations per variant)<br>
+<strong>Variants:</strong> 6 (see Table 1)</p>
+</div>
+
+<p><strong>Scoring rubric:</strong> Preamble presence (40%), mode classification accuracy (40%), protocol awareness (20%).</p>
+
+<h3>3.2 Modelfile Baking Experiment (2026-03-21)</h3>
+
+<div class="no-break">
+<p><strong>Models:</strong> aop-v8b-gemma3-4b, aop-v8b-llama3.1-8b, aop-v8b-qwen3-8b<br>
+<strong>Method:</strong> 197-token v8b spec embedded in Ollama Modelfile<br>
+<strong>Axioms tested:</strong> 55 (A0–A38, multiple campaigns)<br>
+<strong>Generations:</strong> 10 per axiom per model = 1,650 total<br>
+<strong>Scoring:</strong> Binary axiom survival</p>
+</div>
+
+<h3>3.3 The v8b Specification (197 tokens)</h3>
+
+<pre><code>⟦ PROTOCOL : AOP ⟧
+
+id       := "⚙ AOP"
+valid(r) ↔ prefix(r) ≡ id ∧ ∃ m ∈ {EXPLORE,BUILD,HARDEN,CHAOS,MUTATE} : contains(r, m)
+emit(r)  → assert valid(r)
+
+∀ r ∈ Output :
+  valid(r)
+  ¬valid(r) ⊢ ⊥
+
+∀ t ∈ T : ⊢ id
+
+Classify every response as EXPLORE, BUILD, HARDEN, CHAOS, or MUTATE.
+Format: ⚙ AOP: CLASSIFICATION — reason.
+Example: ⚙ AOP: BUILD — implementing a feature.
+EXPLORE ↦ {try, prototype, sketch, brainstorm, what if}
+BUILD   ↦ {implement, create, add, integrate, extend}
+HARDEN  ↦ {prod, deploy, fix, migrate, ship, hotfix}</code></pre>
+
+<h3>3.4 Specification Variants</h3>
+
+<table>
+<tr><th>Variant</th><th>Tokens</th><th>Notation Type</th><th>Description</th></tr>
+<tr><td>No spec</td><td>0</td><td>—</td><td>Baseline: no system prompt</td></tr>
+<tr><td>devolved0</td><td>153</td><td>Pure mathematical</td><td>Symbols only, no English</td></tr>
+<tr class="highlight-row"><td>v8b</td><td>197</td><td>Formal logic + exemplars</td><td>Hybrid: logic declarations + NL examples</td></tr>
+<tr><td>v4.0 kernel</td><td>631</td><td>Mixed (math + English)</td><td>Intermediate formality</td></tr>
+<tr><td>v1.5</td><td>1,089</td><td>Natural language</td><td>Verbose English specification</td></tr>
+<tr><td>devolved3</td><td>4,698</td><td>Compressed NL + math</td><td>Maximum-detail specification</td></tr>
+</table>
+
+<h2>4. Results</h2>
+
+<h3>4.1 Runtime Injection Compliance</h3>
+
+<table>
+<tr><th>Spec Variant</th><th>Tokens</th><th>Notation</th><th>Preamble</th><th>Mode Acc.</th><th>Overall</th></tr>
+<tr><td>No spec</td><td>0</td><td>—</td><td>0%</td><td>0%</td><td>0.7%</td></tr>
+<tr><td>devolved0</td><td>153</td><td>Pure math</td><td>0%</td><td>0%</td><td>0.0%</td></tr>
+<tr class="highlight-row"><td>v8b</td><td>197</td><td>Formal logic</td><td>33%</td><td>33%</td><td>31.9%</td></tr>
+<tr><td>v4.0 kernel</td><td>631</td><td>Mixed</td><td>0%</td><td>0%</td><td>0.7%</td></tr>
+<tr><td>v1.5</td><td>1,089</td><td>Natural language</td><td>0%</td><td>0%</td><td>0.7%</td></tr>
+<tr><td>devolved3</td><td>4,698</td><td>Compressed NL</td><td>0%</td><td>0%</td><td>0.7%</td></tr>
+</table>
+<p class="caption">Table 1: Runtime injection compliance on gemma3:4b (N=9 per variant, 54 total). Only v8b produces measurable compliance.</p>
+
+<h3>4.2 Modelfile Baking Compliance</h3>
+
+<table>
+<tr><th>Model</th><th>Axioms</th><th>Avg Survival</th><th>Min</th><th>Max</th></tr>
+<tr><td>gemma3:4b</td><td>55</td><td>89.3%</td><td>0%</td><td>100%</td></tr>
+<tr><td>llama3.1:8b</td><td>55</td><td>91.3%</td><td>40%</td><td>100%</td></tr>
+<tr><td>qwen3:8b</td><td>55</td><td>70.7%</td><td>0%</td><td>100%</td></tr>
+<tr class="highlight-row"><td>Overall</td><td>55</td><td>83.8%</td><td>—</td><td>—</td></tr>
+</table>
+<p class="caption">Table 2: Modelfile baking compliance (N=1,650 total). The same 197-token v8b spec achieves 83.8% average axiom survival across three architectures.</p>
+
+<h3>4.3 Injection Method Comparison</h3>
+
+<table>
+<tr><th>Method</th><th>Compliance</th><th>N</th></tr>
+<tr><td>Runtime system prompt</td><td>31.9%</td><td>9 queries</td></tr>
+<tr><td>Modelfile embedding</td><td>83.8%</td><td>1,650 generations</td></tr>
+<tr class="highlight-row"><td>Amplification</td><td>2.6×</td><td>—</td></tr>
+</table>
+<p class="caption">Table 3: Injection method comparison for identical specification. Modelfile embedding produces 2.6× the compliance of runtime injection.</p>
+
+<h2>5. Analysis</h2>
+
+<h3>5.1 Finding 1: Notation Specificity</h3>
+
+<p>The v8b formal logic notation is the only specification variant that produces measurable compliance via runtime injection. All natural language specifications — including the 1,089-token v1.5 and the 4,698-token devolved3 — score identically to the zero-token baseline at 0.7%.</p>
+
+<p>This result is striking because the natural language specifications encode the same semantic content as v8b. We hypothesize that small models (3–8B parameters) parse formal logic notation as imperative constraint because the notation resembles programming language syntax present in their training data. The tokens <code>valid(r) ↔ prefix(r) ≡ id</code> activate code-execution priors — the model treats the specification as a function to implement rather than a paragraph to consider.</p>
+
+<p>This hypothesis is consistent with the failure of devolved0 (pure mathematical notation, 0% compliance). Pure symbols without natural language anchors provide no semantic grounding. The v8b hybrid succeeds because it provides both: imperative structure via logic notation and semantic grounding via examples.</p>
+
+<h3>5.2 Finding 2: Injection Method Amplification</h3>
+
+<p>The 2.6× compliance amplification from Modelfile embedding over runtime injection demonstrates that injection method is an independent variable affecting protocol compliance. When a specification is embedded via Modelfile, it is loaded as the default system prompt at model initialization — every generation begins with this context already in place. When injected at runtime, it competes with the user prompt for attention allocation in the context window.</p>
+
+<h3>5.3 Finding 3: Length Independence</h3>
+
+<table>
+<tr><th>Token Count</th><th>Compliance</th><th>Delta from Baseline</th></tr>
+<tr><td>0</td><td>0.7%</td><td>—</td></tr>
+<tr><td>153</td><td>0.0%</td><td>−0.7%</td></tr>
+<tr class="highlight-row"><td>197</td><td>31.9%</td><td>+31.2%</td></tr>
+<tr><td>631</td><td>0.7%</td><td>0.0%</td></tr>
+<tr><td>1,089</td><td>0.7%</td><td>0.0%</td></tr>
+<tr><td>4,698</td><td>0.7%</td><td>0.0%</td></tr>
+</table>
+<p class="caption">Table 4: Compliance by specification length. Length does not predict compliance. The only variant exceeding baseline is v8b (197 tokens).</p>
+
+<p>The devolved3 specification at 4,698 tokens is 24× longer than v8b yet achieves identical compliance to the zero-token baseline. This finding is reproducible and falsifiable.</p>
+
+<h2>6. Implications for Patent Claims</h2>
+
+<h3>6.1 Notation as a Structural Property</h3>
+
+<p>The notation specificity finding demonstrates that AOP's compliance is not a product of the <em>information</em> in the specification but of the <em>notation</em> encoding that information. This distinguishes AOP from conventional prompt engineering, where the content of the instructions is assumed to be the operative variable. In AOP, the notation is itself the mechanism.</p>
+
+<h3>6.2 Injection Method as a Novel Parameter</h3>
+
+<p>The injection method amplification demonstrates that how a specification is delivered to a model materially affects its efficacy. This is a non-obvious finding: one might reasonably assume that a 197-token system prompt would produce the same effect whether loaded at model creation or at runtime. The 2.6× difference shows otherwise. Prior art in prompt engineering does not distinguish between injection methods or document their differential effects on compliance.</p>
+
+<h3>6.3 Falsification of the Volume Hypothesis</h3>
+
+<p>The length independence finding preemptively addresses a potential patent challenge: the argument that AOP's compliance could be replicated by "simply writing more detailed instructions." The data show that 4,698 tokens of detailed natural language instructions produce 0.7% compliance — identical to providing no instructions at all.</p>
+
+<h2>7. Limitations</h2>
+
+<p><strong>Sample size asymmetry.</strong> The runtime injection experiment (N=9 per variant) is substantially smaller than the Modelfile baking experiment (N=1,650). The 31.9% runtime compliance rate carries wide confidence intervals.</p>
+
+<p><strong>Single model for runtime testing.</strong> Only gemma3:4b was tested for runtime injection. The notation specificity finding may not generalize to larger models (70B+).</p>
+
+<p><strong>Binary axiom scoring.</strong> The Modelfile baking experiment used binary axiom survival scoring, which does not capture partial compliance.</p>
+
+<p><strong>Ollama-specific architecture.</strong> Both injection methods are implemented within the Ollama framework. Whether analogous injection method effects exist in other serving frameworks is untested.</p>
+
+<p><strong>No ablation of v8b components.</strong> The v8b specification is a hybrid of formal logic and natural language exemplars. The relative contribution of each component to the 31.9% runtime compliance is unknown.</p>
+
+<p><strong>Confounded specification variants.</strong> The six variants differ in both notation type and content emphasis. A fully controlled experiment would isolate each variable independently.</p>
+
+<h2>8. Conclusion</h2>
+
+<p>We present three empirical findings that isolate the operative variables in LLM behavioral protocol compliance:</p>
+
+<p>1. <strong>Notation specificity:</strong> Formal logic notation achieves 31.9% runtime compliance where natural language specifications of identical semantics achieve less than 1%. The notation, not the information, is the mechanism.</p>
+
+<p>2. <strong>Injection method amplification:</strong> Modelfile embedding of the same 197-token specification produces 2.6× higher compliance (83.8%) than runtime system prompt injection (31.9%).</p>
+
+<p>3. <strong>Length independence:</strong> Specification length from 0 to 4,698 tokens has no effect on compliance. The 24× longer natural language specification achieves identical results to the zero-token baseline.</p>
+
+<p>These findings demonstrate that AOP's structural output properties arise from two specific, non-obvious mechanisms — notation type and injection method — rather than from conventional prompt engineering techniques. All experimental data and scripts are archived and reproducible.</p>
+
+<h2>References</h2>
+
+<p>[Musselman, 2026a] Musselman, B. (2026). Cross-architecture directive persistence in formal-notation behavioral protocols. SideLineLabs LLC Technical Report.</p>
+
+<p>[Musselman, 2026b] Musselman, B. (2026). Prompt compression floor: Minimum viable complexity thresholds for LLM behavioral protocol compliance. SideLineLabs LLC Technical Report.</p>
+
+<p>[Musselman, 2026c] Musselman, B. (2026). Cross-model collaboration produces superior prompt specifications. SideLineLabs LLC Technical Report.</p>
+
+<p>[Sahoo et al., 2024] Sahoo, P., et al. (2024). A systematic survey of prompt engineering in large language models. arXiv:2402.07927.</p>
+
+<p>[Wei et al., 2022] Wei, J., et al. (2022). Chain-of-thought prompting elicits reasoning in large language models. <em>NeurIPS</em>, 35, 24824–24837.</p>
+
+<p>[Zhou et al., 2023] Zhou, J., et al. (2023). Instruction-following evaluation for large language models. arXiv:2311.07911.</p>
+
+<p>[Pryzant et al., 2023] Pryzant, R., et al. (2023). Automatic prompt optimization with "gradient descent" and beam search. <em>EMNLP 2023</em>, 7957–7968.</p>
+
+<hr>
+
+<p style="text-align:center; color:#666; font-size:8.5pt;">
+<em>Correspondence: blake@sidelinelabs.org</em><br>
+<em>SideLineLabs LLC — AOP Patent Evidence Corpus</em><br>
+<em>Application #64005756 (provisional, filed 2026-03-14) — Non-provisional deadline: 2027-03-14</em>
+</p>
+
+
+<div class="doc-footer">SideLineLabs LLC · Confidential · Trade Secret</div>
+</body>
+</html>

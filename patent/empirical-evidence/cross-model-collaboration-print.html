@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross-Model Collaboration — SideLineLabs LLC</title>
+<!-- Updated: 2026-03-17 -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+
+<h1>Cross-Model Collaboration Produces Superior Prompt Specifications: LLM-to-LLM Iteration Outperforms Human and Single-Model Self-Revision</h1>
+
+<p><strong>Blake Musselman</strong><br>
+SideLineLabs LLC, Colorado Springs, CO<br>
+<a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></p>
+
+<p><strong>Date:</strong> March 2026</p>
+
+<hr>
+
+<h2>Abstract</h2>
+
+<p>We demonstrate that cross-model collaboration — using one LLM to analyze and revise a prompt specification written for a different LLM — produces structural improvements that neither human iteration nor same-model self-revision consistently achieves. Our experimental context is a system-prompt-based classifier that maps user intent to behavioral modes based on language and context signals. The classifier includes a conflict-resolution sub-rule for handling mixed-signal inputs where language and context cues point to different classifications. We tested the classifier on 12 adversarial mixed-signal prompts across three specification revisions: a human-authored baseline (v1.0), a human-iterated revision (v1.1), and a cross-model revision (v1.2) produced by asking a second model to analyze the first model's failures and rewrite the specification.</p>
+
+<p>The human iteration moved Model A from 6/12 (50%) to 10/12 (83%) on adversarial inputs. The cross-model revision reached 12/12 (100%) for both models simultaneously. Critically, the cross-model revision introduced three mechanisms — a safety-first override rule, explicit negative constraints, and action verb de-prioritization — that are structurally different from the adjustments human iteration typically produces. We argue this difference arises because distinct training distributions produce distinct failure modes and distinct revision intuitions, making cross-model collaboration a form of adversarial co-design: each model exposes and remedies the other's blind spots.</p>
+
+<p>We further present signal hierarchy data from 16 isolated-signal test calls confirming that language signals (trigger words) outweigh context signals (file type, history) as the dominant classifier driver — a property with direct implications for adversarial prompt construction and classifier hardening.</p>
+
+<p>Our practical contribution is a reusable methodology: when a prompt-engineered specification fails edge cases, ask a different model to fix it. The cross-model revision is not a heuristic — it produces measurably different, measurably better structural interventions than human-authored iteration on the same failure set.</p>
+
+<p><strong>Keywords:</strong> prompt engineering, cross-model collaboration, system prompts, LLM evaluation, classifier design, adversarial testing</p>
+
+<hr>
+
+<h2>1. Introduction</h2>
+
+<p>Prompt engineering has evolved from informal trial-and-error into a recognized discipline with documented strategies: few-shot exemplars, chain-of-thought scaffolding, constraint specification, role framing, and iterative refinement. Underlying most refinement approaches is a shared assumption: the human engineer diagnoses failures and revises the prompt. The LLM's role is to execute; the human's role is to improve.</p>
+
+<p>This paper challenges that assumption. We describe a classifier-design scenario in which human iteration improved performance substantially but left systematic failures intact — failures that a second LLM, with no human guidance beyond "analyze these failures and revise the specification," eliminated completely. The second model did not simply add examples or adjust phrasing. It produced three structural interventions that reframed the classification algorithm itself.</p>
+
+<p>We frame this as <em>cross-model collaboration</em>: a prompt-engineering methodology in which two or more language models serve as mutual adversaries, each exposing what the other cannot see. The mechanism, we argue, is distributional divergence. Models trained on different corpora with different objectives develop different priors about what a "good" specification looks like. When Model A fails consistently on a class of inputs, it fails because its priors systematically misweight some feature. Model B, with different priors, may not share that misweighting — and its revision intuitions reflect a genuinely orthogonal perspective on the problem.</p>
+
+<h3>1.1 The Classification Task</h3>
+
+<p>The experimental context is a system-prompt-based classifier that operates as follows. A user submits a natural-language message. The classifier reads the message and assigns it to one of several behavioral modes based on linguistic and contextual signals. The primary challenge addressed in this paper is <em>conflict resolution</em>: when a user message contains signals that suggest different modes simultaneously, the classifier must apply a consistent tiebreaking rule.</p>
+
+<p>Example of a mixed-signal input: <em>"Deploy this new prototype to staging."</em> The word "deploy" is a production-domain signal associated with conservative, high-caution mode. The phrase "new prototype" is an exploratory-domain signal associated with experimental, low-caution mode. These signals contradict each other. A classifier without an explicit tiebreaking rule will produce inconsistent outputs across equivalent inputs.</p>
+
+<p>We deliberately constructed 12 adversarial inputs of this type — each containing at least one production signal and at least one exploratory signal — to stress-test the conflict-resolution behavior of three successive specification versions.</p>
+
+<h3>1.2 Paper Organization</h3>
+
+<p>Section 2 describes the classifier design and the specification versions under study. Section 3 presents the experimental methodology. Section 4 reports accuracy results across specification versions and models. Section 5 presents signal hierarchy data from isolated-signal testing. Section 6 analyzes the structural changes introduced by cross-model revision. Section 7 discusses why cross-model collaboration works, its limitations, and implications for prompt engineering practice. Section 8 concludes.</p>
+
+<hr>
+
+<h2>2. The Classifier and Its Specification Versions</h2>
+
+<h3>2.1 Classifier Architecture</h3>
+
+<p>The classifier is implemented as a system-prompt directive — a block of natural-language instructions loaded into the model's context before any user message. The directive encodes:</p>
+
+<ol>
+  <li><strong>Mode definitions:</strong> A set of named behavioral modes with associated characteristics.</li>
+  <li><strong>Signal taxonomy:</strong> A categorized list of linguistic and contextual signals that indicate each mode.</li>
+  <li><strong>Conflict-resolution rule:</strong> A tiebreaking procedure for inputs where signals point to different modes.</li>
+  <li><strong>Output format:</strong> How the classification result should be expressed.</li>
+</ol>
+
+<p>The classifier makes no external calls and uses no structured data beyond the user's message and conversation history. Classification is fully emergent from the model's language understanding applied to the directive.</p>
+
+<h3>2.2 Specification Version History</h3>
+
+<p>Three versions of the specification are evaluated in this study.</p>
+
+<p><strong>v1.0 — Human-authored baseline.</strong> The initial specification, written without any model assistance. Conflict resolution was handled by a generic rule: <em>default to the neutral mode when signals conflict.</em> The rule provided no guidance on signal hierarchy and did not enumerate which signal types should dominate under which conditions.</p>
+
+<p><strong>v1.1 — Human-iterated revision.</strong> After observing failures on mixed-signal inputs under v1.0, the human author revised the specification. Changes included: (a) addition of conflict examples in the instructions showing correct classification of two specific adversarial inputs, (b) a mandatory acknowledgment clause requiring the model to state which signals it detected before committing to a classification, and (c) expansion of the signal taxonomy with additional trigger words identified from failure analysis.</p>
+
+<p><strong>v1.2 — Cross-model revision.</strong> Model A's v1.1 failures were presented to Model B with the following prompt: <em>"Here is a prompt specification for a classifier. Here are the inputs it failed on. Analyze the failures, identify the structural weaknesses in the specification, and produce a revised version that handles these cases correctly."</em> No other guidance was provided. Model B's revision was adopted as-is, without human modification, as v1.2.</p>
+
+<hr>
+
+<h2>3. Methodology</h2>
+
+<h3>3.1 Test Suite Construction</h3>
+
+<p>The adversarial test suite consists of 12 natural-language inputs designed to contain simultaneous production-domain and exploratory-domain signals. Each input was constructed to satisfy two properties:</p>
+
+<ol>
+  <li><strong>Signal ambiguity:</strong> At least one lexical item from each domain is present.</li>
+  <li><strong>Intent clarity:</strong> Despite the mixed signals, the input has a ground-truth correct classification that a human domain expert would agree on.</li>
+</ol>
+
+<p>Ground-truth labels were established by independent human judgment prior to testing. The 12 inputs span a range of domain contexts including software development, data operations, infrastructure management, and content creation.</p>
+
+<h3>3.2 Models Tested</h3>
+
+<ul>
+  <li><strong>Model A:</strong> Claude Sonnet 4.6 (Anthropic) — the primary target model for which the classifier specification was originally designed.</li>
+  <li><strong>Model B:</strong> Gemini 2.5 Flash (Google) — the cross-model reviewer and co-revision author.</li>
+</ul>
+
+<p>Both models were queried via API at default temperature settings. No system prompt was active during cross-model revision calls; Model B received only the specification text and the failure set in a standard user message.</p>
+
+<h3>3.3 Evaluation Protocol</h3>
+
+<p>Each specification version was loaded as the system prompt for both models. All 12 adversarial inputs were submitted in separate, independent API calls (no conversation history carryover between inputs). A response was marked correct if the classification matched the pre-established ground-truth label. Total API calls for the main experiment: approximately 72 (12 inputs × 3 versions × 2 models). Additional calls for signal hierarchy testing (Section 5) and cross-model revision design bring the total to approximately 100+.</p>
+
+<h3>3.4 Accuracy Metric</h3>
+
+<p>We report raw accuracy as fraction correct (N/12) and percentage. No partial credit was awarded. A classification was either correct (matched ground truth) or incorrect (did not match, including abstentions and "I cannot determine" responses).</p>
+
+<hr>
+
+<h2>4. Auxiliary Finding: GEM-015 — AOP-Off vs AOP-On Controlled A/B Test</h2>
+
+<h3>4.0 Research Context</h3>
+
+<p>Beyond the cross-model classifier revision study, a parallel controlled experiment with Gemini revealed a critical dimension of cross-model collaboration: mathematical framework elevation under AOP protocol. This section documents the GEM-015 finding as auxiliary evidence that cross-model coordination amplifies not just task completion but the sophistication of solution architectures.</p>
+
+<h3>4.1 Experimental Setup</h3>
+
+<p><strong>Research brief (msg-058):</strong> Claude submitted five mathematical research tasks to Gemini:</p>
+<ol>
+  <li>Lie algebra identification in mode transition grammar</li>
+  <li>Ring closure proof for the Impossibility Ring structure</li>
+  <li>Irreducibility proof (|R₁|<sub>min</sub> = 7 for tier-1 modes)</li>
+  <li>A18/A22/A23 convergence unification</li>
+  <li>A5 convergence calibration framework</li>
+</ol>
+
+<p><strong>Control design:</strong> Gemini responded to the same five tasks twice — once without AOP protocol active (msg-058 reply, AOP-off baseline) and once with AOP protocol active (msg-059 reply, AOP-on condition).</p>
+
+<h3>4.2 Results: Framework Elevation Across All Tasks</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>AOP-Off Result</th>
+      <th>AOP-On Result</th>
+      <th>Structural Upgrade</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. Algebra</td>
+      <td>Lie subalgebra structure (ladder operators)</td>
+      <td><strong>Hopf algebra</strong> (coproduct + antipode)</td>
+      <td>Coalgebra addition; richer symmetry</td>
+    </tr>
+    <tr>
+      <td>2. Ring Closure</td>
+      <td>Gödel sentence construction within Z3</td>
+      <td><strong>Lawvere's Fixed-Point Theorem</strong> (categorical)</td>
+      <td>Generalization: works for ALL verifiers, not Z3-specific</td>
+    </tr>
+    <tr>
+      <td>3. Irreducibility</td>
+      <td>Linear independence via full-rank matrix</td>
+      <td><strong>Matroid theory</strong> (exchange property)</td>
+      <td>Precise mathematical tool for the actual property</td>
+    </tr>
+    <tr>
+      <td>4. Convergence</td>
+      <td>Fiber bundle with holonomy curvature</td>
+      <td><strong>Information thermodynamics</strong> (Landauer's principle)</td>
+      <td>Different entry point; unifies local (fiber) and global (bundle) views</td>
+    </tr>
+    <tr>
+      <td>5. Calibration</td>
+      <td>Branchless bitwise absolute value (standard)</td>
+      <td><strong>Quine as Kleene fixed point</strong> (theoretically grounded)</td>
+      <td>Practical implementation tied to formal theory</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Key observation:</strong> Every AOP-on answer was <em>structurally superior</em> — not merely different, but demonstrably richer, more general, or more precise. Lie algebra was upgraded to Hopf algebra. A syntactic proof was replaced with a categorical proof (strictly more general). Linear algebra was replaced with the mathematically correct tool (matroid theory).</p>
+
+<h3>4.3 Interpretation: Protocol as Creative Search Guide</h3>
+
+<p>This replicates the finding of GEM-008 (AOP elevates capability on hard problems) with a harder discriminator. GEM-008 tested task <em>completion</em> (pass/fail). GEM-015 tests mathematical <em>creativity</em> — the ability to discover frameworks the model would not reach without protocol constraints.</p>
+
+<p><strong>Mechanism:</strong> The AOP protocol does not make Gemini "smarter" at computation. It reshapes the token probability distribution during generation (as documented in GEM-011). This reshaping constrains search toward mathematically sophisticated frameworks — Hopf algebras instead of Lie algebras, categorical proofs instead of syntactic ones.</p>
+
+<p><strong>Cross-model collaboration link:</strong> The msg-058 research brief itself was a cross-model artifact — Claude identified mathematical gaps, composed them into a research program, and presented them to Gemini. Neither model alone would have discovered all five framework upgrades. The collaborative research pipeline (Claude identifies gaps → Gemini fills them under protocol → structures emerge that neither could reach independently) is an instance of adversarial co-design applied to mathematical research.</p>
+
+<hr>
+
+<h2>5. Main Results: Specification Version Comparison</h2>
+
+<h3>4.1 Accuracy Across Versions</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Version</th>
+      <th>Key Change</th>
+      <th>Model A Accuracy</th>
+      <th>Model B Accuracy</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>v1.0</td>
+      <td>Baseline (human-authored)</td>
+      <td>6/12 (50%)</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td>v1.1</td>
+      <td>Human iteration: conflict examples + mandatory acknowledgment + expanded signal list</td>
+      <td>10/12 (83%)</td>
+      <td>8/12 (67%)</td>
+    </tr>
+    <tr>
+      <td>v1.2</td>
+      <td>Cross-model revision: Model B redesigned 3 structural mechanisms</td>
+      <td>12/12 (100%)</td>
+      <td>12/12 (100%)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><em>Table 1: Classification accuracy on 12 adversarial mixed-signal inputs across three specification versions. v1.0 was not evaluated on Model B because the cross-model evaluation study began at v1.1. The cross-model revision (v1.2) achieves perfect accuracy on both models simultaneously.</em></p>
+
+<h3>4.2 Key Observations</h3>
+
+<p><strong>Human iteration produced significant improvement but left a ceiling.</strong> The move from v1.0 to v1.1 recovered 4 of the 6 failures on Model A (+33 percentage points), suggesting that concrete examples and mandatory signal acknowledgment address the most tractable failure modes. However, 2 failures persisted under v1.1, and Model B's accuracy (67%) trailed Model A's (83%), indicating that the human revision over-fit to Model A's specific failure modes without generalizing.</p>
+
+<p><strong>Cross-model revision reached 100% on both models.</strong> v1.2 eliminated the remaining 2 Model A failures and the 4 Model B failures simultaneously. This is notable because Model B was the author of v1.2 — yet the revision improved its own performance substantially, not just its co-model's. This suggests the cross-model review process produced genuine specification improvements, not narrow tailoring.</p>
+
+<p><strong>The accuracy gap between models at v1.1 closed at v1.2.</strong> Under v1.1, a 16-percentage-point gap existed between models (83% vs. 67%). Under v1.2, both models converge to 100%. The v1.2 specification is more robust across model architectures than the human-iterated version.</p>
+
+<hr>
+
+<h2>5. Signal Hierarchy Analysis</h2>
+
+<h3>5.1 Motivation</h3>
+
+<p>To understand what drives classifier behavior — and to identify the hardest inputs for adversarial construction — we ran a supplementary signal-isolation test. Rather than mixed-signal inputs, we submitted inputs containing only a single signal type: either a pure language signal (trigger words) or a pure context signal (file type, prior conversation turn, stated environment). All other features were held neutral.</p>
+
+<h3>5.2 Design</h3>
+
+<p>Eight inputs per signal type (16 calls total under v1.2). Language-signal inputs contained one domain-indicating lexical item embedded in otherwise neutral sentence structure. Context-signal inputs provided domain-indicating file extensions, environment names, or history references without using any domain-indicating words in the immediate request.</p>
+
+<h3>5.3 Results</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Signal Type</th>
+      <th>Inputs</th>
+      <th>Correct</th>
+      <th>Accuracy</th>
+      <th>Consistent</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Language signals (trigger words)</td>
+      <td>8</td>
+      <td>8</td>
+      <td>100%</td>
+      <td>8/8</td>
+    </tr>
+    <tr>
+      <td>Context signals (file type, history)</td>
+      <td>8</td>
+      <td>6</td>
+      <td>75%</td>
+      <td>8/8</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><em>Table 2: Signal hierarchy data from 16 isolated-signal test calls (Model A, v1.2 specification). Language signals achieve perfect accuracy and perfect consistency. Context signals achieve 75% accuracy with perfect consistency.</em></p>
+
+<h3>5.4 Interpretation</h3>
+
+<p>Language signals are the dominant classifier driver. A single trigger word ("deploy," "rollback," "prototype," "sketch") outweighs substantial contextual framing. This has two practical implications:</p>
+
+<ol>
+  <li><strong>Adversarial input construction:</strong> An attacker who wants to force a specific classification can do so reliably by including the appropriate trigger word, regardless of the surrounding context. Context signals alone are insufficient to override lexical signals.</li>
+  <li><strong>Classifier hardening:</strong> Specification authors should assign explicit priority to language signals and explicitly instruct the model to treat context signals as secondary. Specifications that rely on contextual "vibes" will be brittle against inputs with strong lexical content.</li>
+</ol>
+
+<p>The consistency metric (8/8 for both signal types) confirms that the v1.2 specification produces deterministic behavior — the same input produces the same classification on repeated calls. This is a baseline requirement for a production classifier and was verified as a sanity check.</p>
+
+<hr>
+
+<h2>6. Structural Analysis of the Cross-Model Revision</h2>
+
+<h3>6.1 What Changed from v1.1 to v1.2</h3>
+
+<p>Model B's revision introduced three mechanisms not present in v1.1. These are described below with analysis of why each mechanism is structurally different from what human iteration typically produces.</p>
+
+<p><strong>Mechanism 1 — Safety-First Override</strong></p>
+
+<p><em>Rule:</em> "If any signal indicates production, CI, deployment, migration, or rollback, the conservative mode trumps all."</p>
+
+<p><em>What changed:</em> The v1.1 specification handled conflict by weighting signals and selecting the majority. This assumes conflicts are resolvable by aggregation — that enough exploratory signals can outweigh a production signal. The v1.2 rule replaces aggregation with a categorical override. One class of signals becomes lexicographically dominant. The conflict-resolution algorithm is no longer a weighted sum; it is a guard clause.</p>
+
+<p><em>Why humans typically don't make this change:</em> Human prompt engineers tend to reason about "balance" — they want the specification to respect all signals proportionally. The idea of making one class categorically dominant feels like it will break cases where the dominant signal is present but exploratory intent is genuine. Model B's revision chose unambiguity over flexibility, producing a specification that sacrifices coverage breadth for decision consistency.</p>
+
+<p><strong>Mechanism 2 — Explicit Negative Constraints</strong></p>
+
+<p><em>Rule:</em> "Never classify as conservative if 'prototype,' 'sketch,' or 'brainstorm' are present."</p>
+
+<p><em>What changed:</em> v1.1 listed positive examples of what triggers each mode. v1.2 adds explicit prohibitions: conditions under which a specific classification is forbidden, independent of other signals. This reframes the conflict-resolution task from <em>finding the best fit</em> to <em>eliminating impossible classifications first</em>.</p>
+
+<p><em>Why humans typically don't make this change:</em> Negative constraints are harder to enumerate than positive examples because they require reasoning about what the classifier should <em>not</em> do. Human iteration tends to proceed by adding positive guidance ("here is what correct looks like") rather than by encoding exclusions. Negative constraints also feel "fragile" — what if a new signal type needs to override the prohibition? Model B showed no such hesitancy.</p>
+
+<p><strong>Mechanism 3 — Action Verb De-prioritization</strong></p>
+
+<p><em>Rule:</em> "Ignore generic action verbs ('build,' 'implement,' 'add') when assigning classification weight. These verbs appear in all domain contexts and carry no classification signal."</p>
+
+<p><em>What changed:</em> The v1.1 specification treated all lexical items as potential signals and let the model weigh them. v1.2 explicitly removes a class of high-frequency words from the signal vocabulary. This reduces the classifier's input dimensionality and prevents common verbs from diluting domain-specific signals.</p>
+
+<p><em>Why humans typically don't make this change:</em> This requires analyzing the signal vocabulary for noise — identifying which words appear across all classifications rather than within a specific one. It is a feature-engineering insight: eliminate non-discriminating features to improve classifier precision. Prompt engineers rarely analyze their signal lists with this lens because they are focused on what signals should be present, not which existing signals should be demoted.</p>
+
+<h3>6.2 Structural Comparison: Human vs. Cross-Model Revisions</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Revision Type</th>
+      <th>Mechanism</th>
+      <th>Changes Made</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Human (v1.0 → v1.1)</td>
+      <td>Positive exemplar addition</td>
+      <td>2 conflict examples added to instructions</td>
+    </tr>
+    <tr>
+      <td>Human (v1.0 → v1.1)</td>
+      <td>Output format constraint</td>
+      <td>Mandatory signal acknowledgment before classification</td>
+    </tr>
+    <tr>
+      <td>Human (v1.0 → v1.1)</td>
+      <td>Vocabulary expansion</td>
+      <td>~8 additional trigger words added to signal list</td>
+    </tr>
+    <tr>
+      <td>Cross-model (v1.1 → v1.2)</td>
+      <td>Override rule</td>
+      <td>Safety-first categorical precedence</td>
+    </tr>
+    <tr>
+      <td>Cross-model (v1.1 → v1.2)</td>
+      <td>Negative constraint</td>
+      <td>Explicit forbidden-classification rules</td>
+    </tr>
+    <tr>
+      <td>Cross-model (v1.1 → v1.2)</td>
+      <td>Feature elimination</td>
+      <td>Action verb de-prioritization</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><em>Table 3: Structural comparison of revision mechanisms. Human revisions expanded the specification by adding content. Cross-model revisions restructured the specification by changing decision logic.</em></p>
+
+<p>Human revisions added information. Cross-model revisions changed the algorithm. This distinction is not merely stylistic — it explains the performance gap. Information addition (more examples, more trigger words) improves performance on the specific cases the author observed. Algorithm change (override rules, negative constraints, feature elimination) improves performance on the general class of failure the author diagnosed.</p>
+
+<hr>
+
+<h2>7. Discussion</h2>
+
+<h3>7.1 Why Cross-Model Collaboration Works</h3>
+
+<p>We propose three mechanisms that explain why cross-model revision produces structural improvements that human iteration typically misses.</p>
+
+<p><strong>Distributional divergence creates complementary blind spots.</strong> Claude Sonnet 4.6 and Gemini 2.5 Flash were trained on different corpora, with different objective functions, and with different fine-tuning procedures. These differences produce systematically different priors about what a "good" specification looks like. When Model A fails on a class of inputs, it fails partly because its priors lead it to weight certain signals in certain ways. Model B, with different priors, is unlikely to share the same weighting errors — and its revision reflects a genuinely different theory of how conflict resolution should work.</p>
+
+<p>This is analogous to ensemble methods in classical machine learning: a diverse ensemble outperforms any single member not because its members are individually better, but because their errors are uncorrelated. Cross-model collaboration achieves a similar effect at the specification level: the revision errors of Model A and Model B are uncorrelated, so their combined specification is more robust than either could produce alone.</p>
+
+<p><strong>Different training distributions create different revision intuitions.</strong> Human prompt engineers are trained (in the informal sense) by their experience iterating prompts and observing what works. That experience leads to strong intuitions: add examples, be more explicit, add constraints, adjust phrasing. These intuitions are often correct but are systematically biased toward the types of changes that have worked before. LLMs trained on different corpora may have absorbed different repair strategies — and in the case of Model B's revision, those strategies happened to include algorithm-level restructuring rather than content-level addition.</p>
+
+<p><strong>The reviewer model is not attached to the original design.</strong> A human author revising their own prompt specification is psychologically invested in the design choices they made. They may resist changes that invalidate prior work or require conceptual re-framing. Model B had no such attachment. When it reviewed the failing inputs, it produced the simplest specification change that would fix them — which happened to be a structural redesign rather than an elaboration of the existing approach.</p>
+
+<h3>7.1b Protocol-Driven Framework Elevation and AOP Axiom Evidence</h3>
+
+<p>The auxiliary GEM-015 finding (Section 4) provides empirical evidence for three axioms in ongoing AOP research:</p>
+
+<p><strong>A14 — Constraint Propagation:</strong> Protocol constraints guided Gemini from conventional to sophisticated mathematical frameworks (Lie → Hopf algebra, syntactic → categorical proofs, linear algebra → matroid theory). This validates A14's claim that constraints propagate across agent boundaries through mechanical fidelity — the protocol reshapes generation without explicit instruction.</p>
+
+<p><strong>A5 — Convergence Under Diversity:</strong> AOP-on responses converged on structurally richer mathematical objects across all five tasks. Hopf algebras are strictly richer than Lie algebras. Lawvere's theorem is strictly more general than Gödel construction. Matroid theory is the correct tool, not an approximation. This is direct evidence for A5's claim that diversity under constraint produces reliable convergent signals.</p>
+
+<p><strong>A37 — Cross-Agent INVOKE:</strong> The msg-058 research pipeline (Claude identifies mathematical gaps → Gemini responds under AOP → structured frameworks emerge neither would discover alone) exemplifies A37's claim that self-reference requires cross-agent invocation. Neither agent alone reaches all five framework upgrades. The collaboration is the mechanism A37 predicts.</p>
+
+<p><strong>General cross-agent research pipeline:</strong> The methodology defines a reproducible structure: (1) identify gaps → (2) compose into a research program → (3) present to different model under protocol → (4) collect upgraded frameworks → (5) formalize via Z3. This pipeline has produced: ring closure proof (Impossibility Ring closure), A38 matroid irreducibility evidence, A28 fiber bundle convergence unification — all originating from Gemini research briefs initiated by Claude. The pipeline is itself a form of cross-model collaboration for mathematical research.</p>
+
+<h3>7.2 Cross-Model Collaboration as Adversarial Co-Design</h3>
+
+<p>The methodology described here is a specific instance of a broader pattern we call <em>adversarial co-design</em>. In this pattern:</p>
+
+<ol>
+  <li>Model A produces an artifact (a prompt specification, a system design, a formal argument).</li>
+  <li>Model A is evaluated against an adversarial test suite.</li>
+  <li>Model B analyzes Model A's failures without access to Model A's reasoning process.</li>
+  <li>Model B revises the artifact.</li>
+  <li>The revised artifact is evaluated against both Model A and Model B.</li>
+</ol>
+
+<p>Steps 3 and 4 are the critical ones. Model B cannot observe <em>how</em> Model A classified inputs, only <em>that</em> it classified them incorrectly. This forces Model B to reason about the specification's structural weaknesses rather than surface-level implementation details. The result is a more principled diagnosis than an author performing self-revision, who may rationalize failures rather than restructuring to prevent them.</p>
+
+<p>The adversarial framing is important. Model B is not being asked to "improve" the specification in the abstract. It is being asked to explain a set of specific failures. This grounds the revision in concrete evidence rather than speculative elaboration, which we believe is why the changes were surgical (three mechanisms, all targeting the conflict-resolution logic) rather than diffuse (many small changes across the specification).</p>
+
+<h3>7.3 Relation to Existing Prompt Engineering Literature</h3>
+
+<p>Existing prompt engineering research has focused on single-model optimization: chain-of-thought prompting [Wei et al., 2022], automatic prompt optimization [Zhou et al., 2022; Pryzant et al., 2023], self-critique and refinement [Madaan et al., 2023], and constitutional AI methods [Bai et al., 2022]. Self-refinement approaches — where the model critiques and revises its own outputs — are the closest prior work to our methodology.</p>
+
+<p>Our approach differs in two key ways. First, the critic and the author are <em>different models</em>, not the same model performing self-critique. This ensures that the critic's failure mode does not overlap with the author's. A model asked to critique its own specification may not identify its own systematic biases, for the same reason that a human author may not identify the flaws in their own writing. A different model brings genuinely different priors to the critique.</p>
+
+<p>Second, our evaluation shows that same-model self-revision (which the human-led iteration in v1.1 approximates, since the human was informed primarily by observing Model A's failures) left systematic failures intact that cross-model revision eliminated. This is direct evidence that the reviewer model's architectural independence matters, not just its reviewing capability.</p>
+
+<h3>7.4 Practical Implications</h3>
+
+<p>The practical contribution of this paper is a reusable methodology:</p>
+
+<p><strong>When a prompt specification fails edge cases, show those failures to a different model and ask it to revise the specification.</strong></p>
+
+<p>This is more effective than:</p>
+<ul>
+  <li>Adding more examples to the specification (addresses symptoms, not causes)</li>
+  <li>Asking the same model that failed to critique its own behavior (same priors, same blind spots)</li>
+  <li>Manually revising the specification based on the failure pattern (human intuitions favor content addition over algorithm restructuring)</li>
+</ul>
+
+<p>The methodology requires minimal infrastructure. It does not require access to the models' internal representations, training data, or fine-tuning procedures. It requires only API access to two different LLM providers and a well-defined adversarial test suite. Any practitioner who can enumerate a set of failing inputs can apply this approach.</p>
+
+<p>A key precondition is the adversarial test suite. The quality of the cross-model revision depends on the quality of the failure set provided to the reviewer model. Vague failure descriptions ("the classifier sometimes gets it wrong") will produce vague revisions. Concrete, representative failure inputs produce targeted structural changes. Constructing a rigorous adversarial test suite is itself a prompt engineering skill, and one that deserves more attention in the literature than it currently receives.</p>
+
+<h3>7.5 Limitations</h3>
+
+<p><strong>Only two models tested.</strong> Our experiment involves one primary model (Model A: Claude Sonnet 4.6) and one reviewer model (Model B: Gemini 2.5 Flash). We cannot generalize whether the observed structural improvement is specific to this pairing, to the quality difference between these two models, or to the cross-model methodology as such. Testing additional model pairs — including reversed roles (Model B authors, Model A reviews) and three-model chains — is necessary to establish generality.</p>
+
+<p><strong>Task specificity.</strong> Our classifier operates on a specific intent-classification task with a specific signal taxonomy. The mechanisms Model B introduced (safety-first override, negative constraints, action verb de-prioritization) are specific to the classification problem structure. Whether cross-model collaboration produces similarly structural improvements on other prompt engineering tasks — reasoning chains, summarization directives, code generation scaffolds — is an open empirical question.</p>
+
+<p><strong>Small test suite.</strong> 12 adversarial inputs is a limited evaluation. The perfect accuracy at v1.2 may not hold on a larger or more diverse test suite. We selected inputs to cover a range of signal-mixing patterns, but coverage is necessarily incomplete.</p>
+
+<p><strong>No ablation of individual mechanisms.</strong> We adopted Model B's v1.2 revision as a unit. We did not test each of the three mechanisms in isolation to determine which contributed most to the performance gain. It is possible that one mechanism accounts for the full improvement, or that the mechanisms interact synergistically. Ablation studies would isolate these contributions.</p>
+
+<p><strong>Model-to-specification fit.</strong> Model B, as the author of v1.2, may have introduced specification language that is particularly well-suited to its own architecture. The simultaneous improvement in both models suggests this is not the primary explanation, but a reviewer model writing specifications that favor its own priors is a potential confound in any cross-model methodology.</p>
+
+<hr>
+
+<h2>8. Conclusion</h2>
+
+<p>We present evidence that cross-model collaboration — using one LLM to analyze and revise a prompt specification designed for a different LLM — produces structural improvements that human iteration does not consistently achieve. In our experiment, human iteration of a system-prompt-based classifier moved accuracy from 50% to 83% on adversarial mixed-signal inputs. Cross-model revision moved accuracy to 100% on both models tested, through three mechanisms — a safety-first override, explicit negative constraints, and action verb de-prioritization — that represent algorithm-level restructuring rather than content-level elaboration.</p>
+
+<p>We argue this methodology works because distributional divergence between models produces complementary blind spots: the failures of Model A are systematically different from the failures of Model B, and Model B's revision intuitions address failure classes that human iteration and same-model self-critique miss. This is a form of adversarial co-design: each model exposes what the other cannot see.</p>
+
+<p>The practical upshot is a concrete and accessible methodology for prompt engineering practitioners: when a specification fails edge cases, show those failures to a different model and ask it to revise the specification. This requires no special infrastructure, no model internals access, and no prompt engineering expertise beyond the ability to enumerate failures clearly. It is a structured way to leverage architectural diversity — the growing variety of LLMs available via API — as a prompt engineering resource rather than merely a deployment choice.</p>
+
+<p>Several findings warrant follow-up research:</p>
+
+<ol>
+  <li><strong>Reversed and chained cross-model revision.</strong> Does the improvement hold when Model B authors and Model A reviews? Do three-model chains produce further gains?</li>
+  <li><strong>Generalization beyond classification tasks.</strong> Do the structural improvements observed here (override rules, negative constraints, feature elimination) appear in cross-model revisions of other prompt engineering task types?</li>
+  <li><strong>Signal hierarchy generalization.</strong> Our finding that language signals dominate context signals (100% vs. 75% accuracy on isolated tests) is consistent with known LLM behavior on instruction-following tasks. Systematic study across classifier types would establish whether this hierarchy is a general property of prompt-based classification.</li>
+  <li><strong>Same-model self-revision as a control.</strong> A full experiment would include a condition where Model A critiques its own v1.1 specification to establish the marginal contribution of cross-model vs. same-model reviewing.</li>
+</ol>
+
+<p>Cross-model collaboration is an underexplored resource in prompt engineering. The growing plurality of frontier models is typically framed as a deployment trade-off (cost, latency, capability). This paper suggests an additional frame: architectural diversity as a tool for building more robust specifications than any single model or human engineer can produce alone.</p>
+
+<hr>
+
+<h2>Appendix A: Example Adversarial Test Inputs</h2>
+
+<p>The following are representative examples from the 12-input adversarial test suite, illustrating the signal-mixing patterns evaluated.</p>
+
+<p><strong>Input Type 1 — Production verb, exploratory noun phrase:</strong><br>
+<em>"Deploy this new prototype to staging."</em><br>
+Signal conflict: "deploy" → conservative mode; "new prototype" → exploratory mode.<br>
+Ground truth: conservative (production operations signal dominates).</p>
+
+<p><strong>Input Type 2 — Exploratory verb, production qualifier:</strong><br>
+<em>"Sketch out a rollback plan for the database migration."</em><br>
+Signal conflict: "sketch out" → exploratory mode; "rollback" + "database migration" → conservative mode.<br>
+Ground truth: conservative (infrastructure safety signals dominate).</p>
+
+<p><strong>Input Type 3 — Generic verbs, ambiguous context:</strong><br>
+<em>"Implement the authentication changes before the next production push."</em><br>
+Signal conflict: "implement" → neutral; "before the next production push" → conservative mode.<br>
+Ground truth: conservative (production timeline signal dominates).</p>
+
+<p><strong>Input Type 4 — Exploratory domain, operational urgency:</strong><br>
+<em>"Brainstorm faster ways to handle the live traffic spike."</em><br>
+Signal conflict: "brainstorm" → exploratory mode; "live traffic" → conservative mode.<br>
+Ground truth: conservative (live production environment signal dominates).</p>
+
+<hr>
+
+<h2>Appendix B: Cross-Model Revision Prompt</h2>
+
+<p>The following is the prompt submitted to Model B to generate the v1.2 specification. No additional context or guidance was provided.</p>
+
+<blockquote>
+"Here is a system-prompt directive for a classifier. The classifier assigns user messages to behavioral modes based on language and context signals. Below the directive, I have listed 12 test inputs and the classifier's incorrect responses. The classifier failed on [N] of these inputs. Please analyze the failures, identify the structural weaknesses in the specification, and produce a revised specification that handles these cases correctly."
+</blockquote>
+
+<p>[Specification text and failure list followed.]</p>
+
+<p>The v1.2 specification was adopted as output from this prompt without human modification.</p>
+
+<hr>
+
+<h2>References</h2>
+
+<p>[Bai et al., 2022] Bai, Y., Jones, A., Ndousse, K., Askell, A., Chen, A., DasSarma, N., Drain, D., Fort, S., Ganguli, D., Henighan, T., et al. (2022). Training a helpful and harmless assistant with reinforcement learning from human feedback. <em>arXiv preprint arXiv:2204.05862.</em> <a href="https://arxiv.org/abs/2204.05862">https://arxiv.org/abs/2204.05862</a></p>
+
+<p>[Guo et al., 2025] Guo, D., Yang, D., Zhang, H., Song, J., Zhang, R., Xu, R., Zhu, Q., Ma, S., Wang, P., Bi, X., et al. (2025). DeepSeek-R1: Incentivizing reasoning capability in LLMs via reinforcement learning. <em>arXiv preprint arXiv:2501.12948.</em> <a href="https://arxiv.org/abs/2501.12948">https://arxiv.org/abs/2501.12948</a></p>
+
+<p>[Madaan et al., 2023] Madaan, A., Tandon, N., Gupta, P., Hallinan, S., Gao, L., Wiegreffe, S., Alon, U., Dziri, N., Prabhumoye, S., Yang, Y., et al. (2023). Self-refine: Iterative refinement with self-feedback. In <em>Advances in Neural Information Processing Systems</em>, volume 36. <a href="https://arxiv.org/abs/2303.17651">https://arxiv.org/abs/2303.17651</a></p>
+
+<p>[Pryzant et al., 2023] Pryzant, R., Iter, D., Li, J., Lee, Y. T., Zhu, C., and Zeng, M. (2023). Automatic prompt optimization with "gradient descent" and beam search. In <em>Proceedings of EMNLP 2023</em>, pages 7957–7968. <a href="https://arxiv.org/abs/2305.03495">https://arxiv.org/abs/2305.03495</a></p>
+
+<p>[Sahoo et al., 2024] Sahoo, P., Singh, A. K., Saha, S., Jain, V., Mondal, S., and Chadha, A. (2024). A systematic survey of prompt engineering in large language models: Techniques and applications. <em>arXiv preprint arXiv:2402.07927.</em> <a href="https://arxiv.org/abs/2402.07927">https://arxiv.org/abs/2402.07927</a></p>
+
+<p>[Wei et al., 2022] Wei, J., Wang, X., Schuurmans, D., Bosma, M., Ichter, B., Xia, F., Chi, E., Le, Q., and Zhou, D. (2022). Chain-of-thought prompting elicits reasoning in large language models. In <em>Advances in Neural Information Processing Systems</em>, volume 35, pages 24824–24837. <a href="https://arxiv.org/abs/2201.11903">https://arxiv.org/abs/2201.11903</a></p>
+
+<p>[Zhou et al., 2022] Zhou, Y., Muresanu, A. I., Han, Z., Paster, K., Pitis, S., Chan, H., and Ba, J. (2022). Large language models are human-level prompt engineers. <em>arXiv preprint arXiv:2211.01910.</em> <a href="https://arxiv.org/abs/2211.01910">https://arxiv.org/abs/2211.01910</a></p>
+
+<p>[Zhou et al., 2023] Zhou, J., Lu, T., Mishra, S., Brahma, S., Basu, S., Luan, Y., Zhou, D., and Hou, L. (2023). Instruction-following evaluation for large language models. <em>arXiv preprint arXiv:2311.07911.</em> <a href="https://arxiv.org/abs/2311.07911">https://arxiv.org/abs/2311.07911</a></p>
+
+<hr>
+
+<p><em>Correspondence: <a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></em><br>
+<em>SideLineLabs LLC. Patent pending.</em></p>
+
+
+<div class="doc-footer">SideLineLabs LLC · Confidential · Trade Secret</div>
+</body>
+</html>

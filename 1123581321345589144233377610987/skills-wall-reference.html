@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SideLineLabs — Skills Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  @page {
+    size: letter;
+    margin: 0.4in;
+  }
+  :root {
+    --void: #0D0D0D;
+    --green: #00CC6E;
+    --cyan: #00A8CC;
+    --pink: #CC2952;
+    --violet: #6324CC;
+    --near: #1A1A1A;
+    --mid: #555;
+    --light: #888;
+    --rule: #D0D0D0;
+    --bg: #FFFFFF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--void);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.35;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ═══ HEADER ═══ */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 3px solid var(--void);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 20pt;
+    letter-spacing: -0.03em;
+  }
+  .header h1 span { color: var(--green); }
+  .header .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5pt;
+    color: var(--light);
+    letter-spacing: 0.05em;
+  }
+
+  /* ═══ CATEGORY ═══ */
+  .category {
+    margin-bottom: 10px;
+    break-inside: avoid;
+  }
+  .cat-header {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    padding: 3px 8px;
+    margin-bottom: 4px;
+    color: white;
+    display: inline-block;
+  }
+  .cat-core { background: var(--green); }
+  .cat-dev { background: var(--cyan); }
+  .cat-ops { background: var(--violet); }
+  .cat-career { background: var(--pink); }
+  .cat-knowledge { background: var(--void); }
+  .cat-mail { background: #E68A00; }
+  .cat-super { background: var(--mid); }
+
+  /* ═══ GRID ═══ */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px 10px;
+  }
+
+  /* ═══ SKILL ROW ═══ */
+  .skill {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 4px 0;
+    border-bottom: 1px solid #EEE;
+    break-inside: avoid;
+  }
+  .skill:last-child { border-bottom: none; }
+  .skill-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 8.5pt;
+    color: var(--void);
+  }
+  .skill-trigger {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7pt;
+    color: var(--green);
+    margin-top: 1px;
+  }
+  .skill-desc {
+    font-size: 8pt;
+    color: var(--mid);
+    margin-top: 1px;
+  }
+
+  /* ═══ COLUMNS LAYOUT ═══ */
+  .columns {
+    column-count: 3;
+    column-gap: 16px;
+    column-rule: 1px solid var(--rule);
+  }
+
+  /* ═══ FOOTER ═══ */
+  .footer {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 2px solid var(--void);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7pt;
+    color: var(--light);
+  }
+
+  @media print {
+    body { font-size: 9pt; }
+    .columns { column-count: 3; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <img src="../SLL/branding/brand_logos/logo_pink_transparent.png" alt="SLL" style="height:40px;flex-shrink:0;margin-right:12px;">
+    <h1>//<span>S</span>ideLineLabs// Skills</h1>
+  </div>
+  <div class="sub">42 skills &middot; 2026-03-14 &middot; claude code</div>
+</div>
+
+<div class="columns">
+
+  <!-- ═══ SESSION & WORKFLOW ═══ -->
+  <div class="category">
+    <div class="cat-header cat-core">Session &amp; Workflow</div>
+    <div class="skill">
+      <div class="skill-name">/wrapup</div>
+      <div class="skill-trigger">"wrap up" "end session"</div>
+      <div class="skill-desc">Session echo + handoff + export combo</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/handoff</div>
+      <div class="skill-trigger">"handoff" "save context"</div>
+      <div class="skill-desc">Generate handoff brief for next session</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/session-echo</div>
+      <div class="skill-trigger">"session echo" "log our work"</div>
+      <div class="skill-desc">Export session to Obsidian</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/heal</div>
+      <div class="skill-trigger">"heal" "check errors"</div>
+      <div class="skill-desc">Persistent error log + self-correction</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/amigay</div>
+      <div class="skill-trigger">"which model" "amigay"</div>
+      <div class="skill-desc">Pick lightest Claude model for the job</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/brief</div>
+      <div class="skill-trigger">"brief" (Opus &rarr; Sonnet)</div>
+      <div class="skill-desc">Dispatch subtask to background Sonnet</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/parallel-exec</div>
+      <div class="skill-trigger">"parallel exec"</div>
+      <div class="skill-desc">Fresh session for plan execution</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/playground-sync</div>
+      <div class="skill-trigger">"sync" "sync to playground"</div>
+      <div class="skill-desc">Rsync AOP/parity/compiler to ext drive</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/export-skills</div>
+      <div class="skill-trigger">"export skills"</div>
+      <div class="skill-desc">Catalog all skills to Gemini-ready doc</div>
+    </div>
+  </div>
+
+  <!-- ═══ DEVELOPMENT ═══ -->
+  <div class="category">
+    <div class="cat-header cat-dev">Development</div>
+    <div class="skill">
+      <div class="skill-name">/aop-agent</div>
+      <div class="skill-trigger">[EXPLORE] [BUILD] [HARDEN] [CHAOS]...</div>
+      <div class="skill-desc">AOP v3.3 — 8 core + experimental modes</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/review</div>
+      <div class="skill-trigger">"review code"</div>
+      <div class="skill-desc">Domain-aware code review (Py/React/Fx)</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/pytest</div>
+      <div class="skill-trigger">"write tests" "add tests"</div>
+      <div class="skill-desc">Generate pytest matching project conventions</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/pr</div>
+      <div class="skill-trigger">"create PR"</div>
+      <div class="skill-desc">Structured GitHub pull request</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/git-worktree</div>
+      <div class="skill-trigger">"worktree" "parallel branch"</div>
+      <div class="skill-desc">Isolated worktrees for parallel dev</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/scrape</div>
+      <div class="skill-trigger">"build scraper"</div>
+      <div class="skill-desc">Python web scraper w/ BS4, rate limit</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/audit</div>
+      <div class="skill-trigger">"audit skills"</div>
+      <div class="skill-desc">Score skills for bloat, stale data, brand</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/docker-compose</div>
+      <div class="skill-trigger">"docker compose"</div>
+      <div class="skill-desc">Docker/MCP container configs</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/power-app</div>
+      <div class="skill-trigger">"power apps" "power fx"</div>
+      <div class="skill-desc">Power Fx formulas + delegation fixes</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/power-automate</div>
+      <div class="skill-trigger">"power automate" "flow"</div>
+      <div class="skill-desc">Power Automate workflow design/debug</div>
+    </div>
+  </div>
+
+  <!-- ═══ OPS & BUSINESS ═══ -->
+  <div class="category">
+    <div class="cat-header cat-ops">Ops &amp; Business</div>
+    <div class="skill">
+      <div class="skill-name">/proposal</div>
+      <div class="skill-trigger">"write proposal" "SOW"</div>
+      <div class="skill-desc">Client proposals from SLL templates</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/estimate</div>
+      <div class="skill-trigger">"estimate" "quote"</div>
+      <div class="skill-desc">Project pricing w/ risk buffers</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/client-report</div>
+      <div class="skill-trigger">"status report" "client report"</div>
+      <div class="skill-desc">Monthly/quarterly client reports</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/sop</div>
+      <div class="skill-trigger">"SOP" "procedure"</div>
+      <div class="skill-desc">Standard operating procedures</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/onboard</div>
+      <div class="skill-trigger">"onboarding" "kickoff"</div>
+      <div class="skill-desc">Client onboarding checklists + guides</div>
+    </div>
+  </div>
+
+  <!-- ═══ CAREER & INTERVIEW ═══ -->
+  <div class="category">
+    <div class="cat-header cat-career">Career &amp; Interview</div>
+    <div class="skill">
+      <div class="skill-name">/job-search</div>
+      <div class="skill-trigger">"job search" "help me apply"</div>
+      <div class="skill-desc">Full application pipeline + action list</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/resume-builder</div>
+      <div class="skill-trigger">"build resume" "tailor resume"</div>
+      <div class="skill-desc">Build or tailor resume to job posting</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/mock-interview</div>
+      <div class="skill-trigger">"mock interview"</div>
+      <div class="skill-desc">End-to-end scored interview sim</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/salary-negotiation</div>
+      <div class="skill-trigger">"I got an offer" "negotiate"</div>
+      <div class="skill-desc">Offer negotiation + total comp strategy</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/interview-followup</div>
+      <div class="skill-trigger">"thank you email" "follow up"</div>
+      <div class="skill-desc">Post-interview thank you + cadence</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/cold-outreach</div>
+      <div class="skill-trigger">"cold message" "reach out to"</div>
+      <div class="skill-desc">Personalized cold LinkedIn/email</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/dsa-drill</div>
+      <div class="skill-trigger">"DSA" "algorithm practice"</div>
+      <div class="skill-desc">LeetCode-style drills + patterns</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/cli-drill</div>
+      <div class="skill-trigger">"CLI drill" "terminal practice"</div>
+      <div class="skill-desc">Command line skill builder</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/cs-fundamentals</div>
+      <div class="skill-trigger">"CS theory" "fundamentals"</div>
+      <div class="skill-desc">CS theory mapped to hands-on experience</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/system-design</div>
+      <div class="skill-trigger">"system design"</div>
+      <div class="skill-desc">Distributed systems interview prep</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/ml-foundations</div>
+      <div class="skill-trigger">"ML theory" "model architecture"</div>
+      <div class="skill-desc">ML/AI theory for interviews</div>
+    </div>
+  </div>
+
+  <!-- ═══ KNOWLEDGE BASE ═══ -->
+  <div class="category">
+    <div class="cat-header cat-knowledge">Knowledge Base</div>
+    <div class="skill">
+      <div class="skill-name">/digest</div>
+      <div class="skill-trigger">"digest &lt;URL&gt;"</div>
+      <div class="skill-desc">URL &rarr; structured Obsidian summary</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/kb-gen</div>
+      <div class="skill-trigger">"knowledge base" "reference guide"</div>
+      <div class="skill-desc">Interlinked Obsidian notes from topic/URL</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/obsidian-note</div>
+      <div class="skill-trigger">"create note" "document this"</div>
+      <div class="skill-desc">Structured note w/ YAML + wiki-links</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/obsidian-organizer</div>
+      <div class="skill-trigger">"organize vault"</div>
+      <div class="skill-desc">Enforce frontmatter, reorganize, fix links</div>
+    </div>
+  </div>
+
+  <!-- ═══ MAIL ═══ -->
+  <div class="category">
+    <div class="cat-header cat-mail">Inter-Agent Mail</div>
+    <div class="skill">
+      <div class="skill-name">/inbox</div>
+      <div class="skill-trigger">"check mail" "inbox"</div>
+      <div class="skill-desc">Dashboard of pending messages</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/send &lt;agent&gt;</div>
+      <div class="skill-trigger">"send claude/gemini/gpt/ollama"</div>
+      <div class="skill-desc">Send message to another agent</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/readmsgs</div>
+      <div class="skill-trigger">"read messages"</div>
+      <div class="skill-desc">Process + archive pending mail</div>
+    </div>
+  </div>
+
+  <!-- ═══ PERSONAL ═══ -->
+  <div class="category">
+    <div class="cat-header cat-core">Other</div>
+    <div class="skill">
+      <div class="skill-name">/antigravity</div>
+      <div class="skill-trigger">"antigravity" "Google IDE"</div>
+      <div class="skill-desc">Google Antigravity IDE reference</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/cursor</div>
+      <div class="skill-trigger">"cursor" "cursor tips"</div>
+      <div class="skill-desc">Cursor IDE power user guide</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/FIRE</div>
+      <div class="skill-trigger">"budgeting" "investing basics"</div>
+      <div class="skill-desc">Financial wellness — FIRE strategy</div>
+    </div>
+    <div class="skill">
+      <div class="skill-name">/SHAPE</div>
+      <div class="skill-trigger">"financial planning" "saving"</div>
+      <div class="skill-desc">Financial wellness — SHAPE strategy</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span>//SideLineLabs// &middot; Engineering the Margin.</span>
+  <span>42 skills &middot; ~/.claude/skills/ &middot; invoke with /skill-name</span>
+</div>
+
+</body>
+</html>

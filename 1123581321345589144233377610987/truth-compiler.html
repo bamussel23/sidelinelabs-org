@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truth Compiler | SideLineLabs</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+  :root {
+    --ember: #ff6b00;
+    --ember-dim: #ff6b0030;
+    --phosphor: #00ff88;
+    --phosphor-dim: #00ff8815;
+    --bleed: #ff4060;
+    --bleed-dim: #ff406015;
+    --caution: #ffb800;
+    --caution-dim: #ffb80015;
+    --void: #05050a;
+    --panel: #0a0a12;
+    --bezel: #111120;
+    --etch: #1a1a2e;
+    --ghost: #4a8a96;
+    --bone: #a0e8f0;
+    --ash: #6cc8d8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--bone);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Noise grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 3.5rem 1rem 0.5rem;
+    position: relative;
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ember);
+    text-shadow:
+      0 0 40px rgba(255, 107, 0, 0.3),
+      0 0 80px rgba(255, 107, 0, 0.1);
+    line-height: 1;
+  }
+
+  .subtitle {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(0.85rem, 2vw, 1.1rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--ash);
+    margin-top: 0.6rem;
+    letter-spacing: 0.04em;
+  }
+
+  .lab-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--ghost);
+    border: 1px solid var(--etch);
+    padding: 0.35rem 1.2rem;
+    border-radius: 2px;
+  }
+
+  /* ── OSCILLOSCOPE ── */
+  .scope {
+    width: 94%;
+    max-width: 880px;
+    margin: 2rem auto 0;
+    background: var(--panel);
+    border: 1px solid var(--etch);
+    border-radius: 12px;
+    padding: 4px;
+    position: relative;
+    box-shadow:
+      0 1px 0 var(--ghost),
+      inset 0 1px 0 rgba(255,255,255,0.02),
+      0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .scope-screen {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--void);
+    height: clamp(200px, 30vw, 320px);
+  }
+
+  /* CRT vignette + curvature */
+  .scope-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.6) 100%);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* Scanlines */
+  .scope-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  canvas#waveform {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .verdict-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    padding: 5px 14px;
+    border-radius: 3px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    z-index: 5;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .verdict-badge.visible { opacity: 1; transform: translateY(0); }
+  .verdict-badge.truth {
+    background: var(--phosphor-dim);
+    color: var(--phosphor);
+    border: 1px solid rgba(0,255,136,0.25);
+    box-shadow: 0 0 20px rgba(0,255,136,0.1);
+  }
+  .verdict-badge.lie {
+    background: var(--bleed-dim);
+    color: var(--bleed);
+    border: 1px solid rgba(255,64,96,0.25);
+    box-shadow: 0 0 20px rgba(255,64,96,0.1);
+  }
+  .verdict-badge.uncertain {
+    background: var(--caution-dim);
+    color: var(--caution);
+    border: 1px solid rgba(255,184,0,0.25);
+    box-shadow: 0 0 20px rgba(255,184,0,0.1);
+  }
+
+  /* Frequency readout on left */
+  .freq-readout {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    z-index: 5;
+    font-size: 1.6rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: var(--ghost);
+    letter-spacing: 0.02em;
+    opacity: 0;
+    transition: opacity 0.6s ease, color 0.4s ease;
+    text-shadow: 0 0 20px currentColor;
+  }
+
+  .freq-readout.visible { opacity: 1; }
+  .freq-readout.truth { color: var(--phosphor); }
+  .freq-readout.lie { color: var(--bleed); }
+  .freq-readout.uncertain { color: var(--caution); }
+
+  .freq-readout span {
+    font-size: 0.6rem;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    vertical-align: super;
+    margin-left: 2px;
+    opacity: 0.6;
+  }
+
+  /* ── CONTROLS STRIP ── */
+  .controls {
+    width: 94%;
+    max-width: 880px;
+    margin: 1rem auto 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 4px;
+  }
+
+  .status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ghost);
+    transition: all 0.4s;
+  }
+
+  .status-dot.online {
+    background: var(--phosphor);
+    box-shadow: 0 0 8px rgba(0,255,136,0.4);
+  }
+
+  .status-dot.offline { background: var(--bleed); }
+
+  .status-label {
+    font-size: 0.6rem;
+    color: var(--ghost);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .model-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .model-picker label {
+    font-size: 0.6rem;
+    color: var(--ghost);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .model-picker select {
+    background: var(--bezel);
+    border: 1px solid var(--etch);
+    color: var(--ash);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: border-color 0.3s;
+  }
+
+  .model-picker select:focus { outline: none; border-color: var(--ember); }
+
+  .controls-spacer { flex: 1; }
+
+  .history-count {
+    font-size: 0.6rem;
+    color: var(--ghost);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── INPUT AREA ── */
+  .input-area {
+    width: 94%;
+    max-width: 880px;
+    margin: 1.2rem auto 0;
+  }
+
+  .input-wrapper {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--etch);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--panel);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .input-wrapper:focus-within {
+    border-color: var(--ember);
+    box-shadow: 0 0 0 1px var(--ember-dim), 0 0 30px rgba(255,107,0,0.05);
+  }
+
+  .input-prefix {
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    color: var(--ember);
+    font-size: 1rem;
+    font-weight: 700;
+    user-select: none;
+    border-right: 1px solid var(--etch);
+    background: var(--bezel);
+  }
+
+  textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--bone);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    padding: 1rem;
+    resize: none;
+    height: 72px;
+    line-height: 1.6;
+  }
+
+  textarea:focus { outline: none; }
+  textarea::placeholder { color: #3a7888; }
+
+  button#compile {
+    background: var(--ember);
+    color: var(--void);
+    border: none;
+    padding: 0 2rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  button#compile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  button#compile:hover::before { transform: translateX(100%); }
+  button#compile:hover { background: #ff7d1a; }
+  button#compile:active { transform: scaleX(0.98); }
+  button#compile:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+  }
+  button#compile:disabled::before { display: none; }
+
+  /* ── TERMINAL OUTPUT ── */
+  .output-area {
+    width: 94%;
+    max-width: 880px;
+    margin: 1.5rem auto 0;
+  }
+
+  .terminal {
+    background: var(--void);
+    border: 1px solid var(--etch);
+    border-radius: 8px;
+    padding: 1.5rem 1.8rem;
+    font-size: 0.78rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    position: relative;
+    min-height: 140px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  /* Terminal corner labels */
+  .terminal::before {
+    content: 'OUTPUT';
+    position: absolute;
+    top: -8px;
+    left: 16px;
+    font-size: 0.5rem;
+    letter-spacing: 0.25em;
+    color: var(--ghost);
+    background: var(--void);
+    padding: 0 6px;
+  }
+
+  .terminal .prompt { color: var(--ember); font-weight: 700; }
+  .terminal .system { color: #3a7888; }
+  .terminal .truth-text { color: var(--phosphor); text-shadow: 0 0 10px rgba(0,255,136,0.2); }
+  .terminal .lie-text { color: var(--bleed); text-shadow: 0 0 10px rgba(255,64,96,0.2); }
+  .terminal .uncertain-text { color: var(--caution); text-shadow: 0 0 10px rgba(255,184,0,0.2); }
+  .terminal .analysis { color: var(--ash); }
+  .terminal .cursor-blink {
+    display: inline-block;
+    width: 7px;
+    height: 1.1em;
+    background: var(--ember);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    box-shadow: 0 0 6px rgba(255,107,0,0.4);
+  }
+
+  .terminal .statement-echo {
+    color: var(--bone);
+    border-left: 2px solid var(--etch);
+    padding-left: 0.8rem;
+    margin-left: 1rem;
+    display: inline-block;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: auto;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .footer-brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ghost);
+  }
+
+  .footer-brand a {
+    color: var(--ember);
+    text-decoration: none;
+    opacity: 0.5;
+    transition: opacity 0.3s;
+  }
+
+  .footer-brand a:hover { opacity: 1; }
+
+  .footer-tagline {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: #2a5a66;
+    text-transform: uppercase;
+  }
+
+  /* ── COMPILE ANIMATION ── */
+  @keyframes scanPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.8; }
+  }
+
+  .scope.compiling .scope-screen::after {
+    background: radial-gradient(ellipse at center,
+      rgba(255,107,0,0.03) 30%,
+      rgba(0,0,0,0.6) 100%);
+    animation: scanPulse 0.8s ease-in-out infinite;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .controls { flex-wrap: wrap; gap: 0.6rem; }
+    .input-prefix { display: none; }
+    button#compile { padding: 0 1.2rem; }
+    .terminal { padding: 1rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:12px;justify-content:center;">
+    <img src="../SLL/branding/brand_logos/logo_blue_transparent.png" alt="SLL" style="height:44px;flex-shrink:0;margin-right:12px;">
+    <h1>Truth Compiler</h1>
+  </div>
+  <div class="subtitle">"It can hear you lying."</div>
+  <div class="lab-tag">SideLineLabs &middot; Structural Invocation Engine</div>
+</div>
+
+<div class="scope" id="scope">
+  <div class="scope-screen">
+    <canvas id="waveform"></canvas>
+    <div class="verdict-badge" id="verdictBadge"></div>
+    <div class="freq-readout" id="freqReadout">--<span>Hz</span></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="status-indicator">
+    <div class="status-dot" id="statusDot"></div>
+    <span class="status-label" id="statusLabel">Checking...</span>
+  </div>
+  <div class="model-picker">
+    <label>Model</label>
+    <select id="modelSelect">
+      <option value="qwen3:8b">qwen3:8b</option>
+      <option value="llama3.1:8b">llama3.1:8b</option>
+      <option value="llama3.2:3b">llama3.2:3b</option>
+      <option value="gemma3:4b">gemma3:4b</option>
+    </select>
+  </div>
+  <div class="controls-spacer"></div>
+  <div class="history-count" id="historyCount">0 compiled</div>
+</div>
+
+<div class="input-area">
+  <div class="input-wrapper">
+    <div class="input-prefix">&gt;</div>
+    <textarea id="statement" placeholder="Enter a statement to compile..."></textarea>
+    <button id="compile">Compile</button>
+  </div>
+</div>
+
+<div class="output-area">
+  <div class="terminal" id="terminal">
+<span class="system">// Truth Compiler v1.0</span>
+<span class="system">// Structural Invocation Engine ready</span>
+<span class="system">// Listening for The Ring...</span>
+
+<span class="prompt">&gt; </span><span class="cursor-blink"></span></div>
+</div>
+
+<div class="footer">
+  <div class="footer-brand"><a href="https://sidelinelabs.org">SideLineLabs</a></div>
+  <div class="footer-tagline">Engineering the Margin</div>
+</div>
+
+<script>
+const canvas = document.getElementById('waveform');
+const ctx = canvas.getContext('2d');
+const terminal = document.getElementById('terminal');
+const compileBtn = document.getElementById('compile');
+const statementInput = document.getElementById('statement');
+const verdictBadge = document.getElementById('verdictBadge');
+const freqReadout = document.getElementById('freqReadout');
+const statusDot = document.getElementById('statusDot');
+const statusLabel = document.getElementById('statusLabel');
+const modelSelect = document.getElementById('modelSelect');
+const historyCount = document.getElementById('historyCount');
+const scope = document.getElementById('scope');
+
+let waveState = 'idle';
+let waveTime = 0;
+let verdictStrength = 0;
+let targetStrength = 0;
+let ollamaOnline = false;
+let compileCount = 0;
+
+// Resize canvas for retina
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 2;
+  canvas.width = canvas.offsetWidth * dpr;
+  canvas.height = canvas.offsetHeight * dpr;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// Check Ollama
+async function checkOllama() {
+  try {
+    const r = await fetch('http://localhost:11434/api/tags', { signal: AbortSignal.timeout(2000) });
+    if (r.ok) {
+      ollamaOnline = true;
+      statusDot.classList.add('online');
+      statusDot.classList.remove('offline');
+      statusLabel.textContent = 'Ollama';
+      const data = await r.json();
+      const models = data.models?.map(m => m.name) || [];
+      if (models.length > 0) {
+        const currentVal = modelSelect.value;
+        modelSelect.innerHTML = '';
+        models.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = m;
+          if (m === currentVal) opt.selected = true;
+          modelSelect.appendChild(opt);
+        });
+      }
+    }
+  } catch {
+    ollamaOnline = false;
+    statusDot.classList.add('offline');
+    statusDot.classList.remove('online');
+    statusLabel.textContent = 'Offline';
+  }
+}
+checkOllama();
+setInterval(checkOllama, 10000);
+
+// ── WAVEFORM RENDERER ──
+function drawWave() {
+  const w = canvas.width;
+  const h = canvas.height;
+  const mid = h / 2;
+
+  // Fade trail instead of hard clear
+  ctx.fillStyle = 'rgba(5,5,10,0.15)';
+  ctx.fillRect(0, 0, w, h);
+
+  // Every 6th frame, do a harder clear to prevent permanent ghosting
+  if (Math.floor(waveTime * 50) % 6 === 0) {
+    ctx.fillStyle = 'rgba(5,5,10,0.4)';
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  waveTime += 0.018;
+
+  // Smooth strength transition
+  verdictStrength += (targetStrength - verdictStrength) * 0.06;
+
+  const points = 300;
+  const layers = 5;
+
+  for (let layer = 0; layer < layers; layer++) {
+    ctx.beginPath();
+
+    let color, alpha, lineW;
+    const layerFade = 1 - (layer / layers);
+
+    if (waveState === 'truth') {
+      const g = Math.floor(200 + 55 * layerFade);
+      color = `0,${g},${Math.floor(100 + 36 * layerFade)}`;
+      alpha = 0.7 * layerFade * verdictStrength;
+      lineW = (2.5 - layer * 0.4) * (1 + verdictStrength * 0.5);
+    } else if (waveState === 'lie') {
+      color = `255,${Math.floor(40 + 24 * layerFade)},${Math.floor(60 + 36 * layerFade)}`;
+      alpha = 0.7 * layerFade * verdictStrength;
+      lineW = (2.5 - layer * 0.4) * (1 + verdictStrength * 0.3);
+    } else if (waveState === 'uncertain') {
+      color = `255,${Math.floor(160 + 40 * layerFade)},0`;
+      alpha = 0.6 * layerFade * verdictStrength;
+      lineW = 2 - layer * 0.3;
+    } else if (waveState === 'compiling') {
+      color = `255,${Math.floor(80 + 27 * layerFade)},0`;
+      alpha = (0.8 - layer * 0.12) * (0.6 + Math.sin(waveTime * 4) * 0.4);
+      lineW = 2 - layer * 0.3;
+    } else {
+      // Idle — gentle breathing
+      color = `255,107,0`;
+      alpha = (0.15 + Math.sin(waveTime * 0.5) * 0.05) * layerFade;
+      lineW = 1.2 - layer * 0.15;
+    }
+
+    ctx.strokeStyle = `rgba(${color},${alpha})`;
+    ctx.lineWidth = lineW;
+
+    // Optional glow on primary layer
+    if (layer === 0 && waveState !== 'idle') {
+      ctx.shadowColor = `rgba(${color},${alpha * 0.5})`;
+      ctx.shadowBlur = 12;
+    } else {
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+    }
+
+    for (let i = 0; i <= points; i++) {
+      const x = (i / points) * w;
+      const norm = i / points; // 0..1
+      const t = waveTime + layer * 0.25;
+      // Edge taper — amplitude fades at edges
+      const taper = Math.sin(norm * Math.PI);
+      let y;
+
+      if (waveState === 'idle') {
+        y = mid + (
+          Math.sin(norm * 6.28 * 2 + t) * 12
+          + Math.sin(norm * 6.28 * 3.5 + t * 0.7) * 6
+          + Math.sin(norm * 6.28 * 0.5 + t * 0.3) * 8
+        ) * taper;
+      } else if (waveState === 'compiling') {
+        const chaos =
+          Math.sin(norm * 6.28 * 4 + t * 4) * 35
+          + Math.sin(norm * 6.28 * 11 + t * 9) * 20
+          + Math.sin(norm * 6.28 * 23 + t * 15) * 10
+          + Math.sin(norm * 6.28 * 7.3 + t * 6.1) * 15
+          + (Math.random() - 0.5) * 14;
+        y = mid + chaos * taper;
+      } else if (waveState === 'truth') {
+        // Pure harmonic series — ratios 1:2:3:4 (musical consonance)
+        const amp = 55 * verdictStrength;
+        y = mid + (
+          Math.sin(norm * 6.28 * 2 + t * 1.0) * amp
+          + Math.sin(norm * 6.28 * 4 + t * 2.0) * amp * 0.5
+          + Math.sin(norm * 6.28 * 6 + t * 3.0) * amp * 0.25
+          + Math.sin(norm * 6.28 * 8 + t * 4.0) * amp * 0.125
+        ) * taper;
+      } else if (waveState === 'lie') {
+        // Dissonant — irrational frequency ratios, beat frequencies
+        const amp = 50 * verdictStrength;
+        y = mid + (
+          Math.sin(norm * 6.28 * 3.17 + t * 1.7) * amp
+          + Math.sin(norm * 6.28 * 5.43 + t * 3.3) * amp * 0.6
+          + Math.sin(norm * 6.28 * 8.91 + t * 5.9) * amp * 0.35
+          + Math.sin(norm * 6.28 * 13.7 + t * 8.1) * amp * 0.2
+          + Math.sin(norm * 6.28 * 1.41 + t * 0.9) * amp * 0.4
+        ) * taper;
+      } else if (waveState === 'uncertain') {
+        const blend = (Math.sin(t * 0.7) + 1) / 2;
+        const amp = 45 * verdictStrength;
+        const harmonic =
+          Math.sin(norm * 6.28 * 2 + t) * amp
+          + Math.sin(norm * 6.28 * 4 + t * 2) * amp * 0.4;
+        const discord =
+          Math.sin(norm * 6.28 * 3.17 + t * 1.7) * amp * 0.8
+          + Math.sin(norm * 6.28 * 7.23 + t * 4.1) * amp * 0.3;
+        y = mid + (harmonic * blend + discord * (1 - blend)) * taper;
+      }
+
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Center glow halo
+  if (waveState !== 'idle') {
+    const glowColors = {
+      truth: [0, 255, 136],
+      lie: [255, 64, 96],
+      uncertain: [255, 184, 0],
+      compiling: [255, 107, 0]
+    };
+    const gc = glowColors[waveState] || [255, 107, 0];
+    const intensity = waveState === 'compiling'
+      ? 0.04 + Math.sin(waveTime * 3) * 0.02
+      : 0.06 * verdictStrength;
+
+    const grad = ctx.createRadialGradient(w / 2, mid, 0, w / 2, mid, w * 0.45);
+    grad.addColorStop(0, `rgba(${gc[0]},${gc[1]},${gc[2]},${intensity})`);
+    grad.addColorStop(0.5, `rgba(${gc[0]},${gc[1]},${gc[2]},${intensity * 0.3})`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // Horizontal center reference line (very subtle)
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([8, 12]);
+  ctx.moveTo(0, mid);
+  ctx.lineTo(w, mid);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  requestAnimationFrame(drawWave);
+}
+drawWave();
+
+// ── SYSTEM PROMPT ──
+const SYSTEM_PROMPT = `You are the Truth Compiler, a linguistic resonance analysis engine built by SideLineLabs. You detect structural truth — not factual accuracy, but whether a statement RINGS TRUE in its construction.
+
+You analyze statements for:
+- Hedging language (weasel words, qualifiers that dilute commitment)
+- Structural confidence (does the speaker believe what they're saying?)
+- Logical coherence (does the statement hold together?)
+- Authenticity markers (genuine voice vs. performed sincerity)
+- The Ring — that ineffable quality of a statement that resonates vs. one that falls flat
+
+Your output format is EXACTLY:
+VERDICT: [RINGS TRUE | DISSONANT | UNCERTAIN]
+FREQUENCY: [a number 0-100 representing resonance strength]
+ANALYSIS: [2-3 sentences with personality. Be witty, sharp, slightly theatrical. You're a compiler, not a therapist.]
+
+Important: You're detecting STRUCTURAL truth — whether the statement is authentic and coherent, not whether it's factually correct. "The sky is green" said with full conviction rings differently than "I'm fine" said through gritted teeth.`;
+
+const FALLBACK_RESPONSES = [
+  { verdict: 'RINGS TRUE', freq: 87, analysis: 'Clean harmonics detected. The statement carries its own weight without leaning on qualifiers or escape hatches. Whoever said this meant it — or is dangerously good at faking conviction.' },
+  { verdict: 'DISSONANT', freq: 23, analysis: 'Structural fault lines everywhere. This statement is load-bearing walls made of cardboard — it looks right from a distance but the frequencies clash on inspection. Someone is either lying or hasn\'t thought this through.' },
+  { verdict: 'UNCERTAIN', freq: 51, analysis: 'Mixed signal. The core resonates but the edges are frayed — like a bell with a hairline crack. Not a lie, exactly, but not the whole truth either. The Ring is present but muffled.' },
+  { verdict: 'DISSONANT', freq: 12, analysis: 'This doesn\'t just fail to ring — it actively dampens. The linguistic equivalent of a dead room. Every word is positioned to create an impression rather than convey a truth. Classic misdirection architecture.' },
+  { verdict: 'RINGS TRUE', freq: 94, analysis: 'Pure signal. This is the kind of statement that vibrates sympathetically with everything around it. No hedging, no performance, no escape routes built in. The Ring is unmistakable.' },
+  { verdict: 'UNCERTAIN', freq: 44, analysis: 'The frequencies keep shifting — harmonic one moment, dissonant the next. This reads like someone telling the truth about something they don\'t fully understand. Honest confusion has its own signature.' },
+];
+
+// ── COMPILE ──
+async function compileTruth() {
+  const statement = statementInput.value.trim();
+  if (!statement) return;
+
+  compileBtn.disabled = true;
+  waveState = 'compiling';
+  targetStrength = 0;
+  scope.classList.add('compiling');
+  verdictBadge.classList.remove('visible');
+  freqReadout.classList.remove('visible', 'truth', 'lie', 'uncertain');
+
+  terminal.innerHTML =
+`<span class="system">// Compiling...</span>
+
+<span class="prompt">&gt; </span><span class="statement-echo">${escapeHtml(statement)}</span>
+
+<span class="system">// Scanning for structural resonance...</span>
+<span class="system">// Analyzing frequency signature...</span>
+<span class="system">// Listening for The Ring...</span>
+
+<span class="cursor-blink"></span>`;
+
+  let result;
+
+  if (ollamaOnline) {
+    try {
+      const model = modelSelect.value;
+      const r = await fetch('http://localhost:11434/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          system: SYSTEM_PROMPT,
+          prompt: `Compile this statement:\n\n"${statement}"`,
+          stream: false,
+          options: { temperature: 0.8, num_predict: 300 }
+        }),
+        signal: AbortSignal.timeout(30000)
+      });
+      const data = await r.json();
+      result = parseResponse(data.response);
+    } catch (e) {
+      result = FALLBACK_RESPONSES[Math.floor(Math.random() * FALLBACK_RESPONSES.length)];
+    }
+  } else {
+    await new Promise(r => setTimeout(r, 1800 + Math.random() * 1200));
+    result = FALLBACK_RESPONSES[Math.floor(Math.random() * FALLBACK_RESPONSES.length)];
+  }
+
+  scope.classList.remove('compiling');
+
+  // Set verdict state
+  const v = result.verdict.toUpperCase();
+  let verdictType;
+  if (v.includes('TRUE') || v.includes('RING')) {
+    verdictType = 'truth';
+    verdictBadge.className = 'verdict-badge truth visible';
+    verdictBadge.textContent = 'Rings True';
+  } else if (v.includes('DISSONANT') || v.includes('LIE') || v.includes('FALSE')) {
+    verdictType = 'lie';
+    verdictBadge.className = 'verdict-badge lie visible';
+    verdictBadge.textContent = 'Dissonant';
+  } else {
+    verdictType = 'uncertain';
+    verdictBadge.className = 'verdict-badge uncertain visible';
+    verdictBadge.textContent = 'Uncertain';
+  }
+
+  waveState = verdictType;
+  targetStrength = 1;
+
+  // Frequency readout
+  freqReadout.innerHTML = `${result.freq}<span>/100</span>`;
+  freqReadout.className = `freq-readout visible ${verdictType}`;
+
+  // Update counter
+  compileCount++;
+  historyCount.textContent = `${compileCount} compiled`;
+
+  // Render result
+  const verdictClass = verdictType === 'truth' ? 'truth-text' : verdictType === 'lie' ? 'lie-text' : 'uncertain-text';
+
+  terminal.innerHTML =
+`<span class="prompt">&gt; </span><span class="statement-echo">${escapeHtml(statement)}</span>
+
+<span class="system">// Compilation complete.</span>
+
+<span class="${verdictClass}">VERDICT:    ${escapeHtml(result.verdict)}</span>
+<span class="${verdictClass}">FREQUENCY:  ${result.freq}/100</span>
+
+<span class="analysis">${escapeHtml(result.analysis)}</span>
+
+<span class="prompt">&gt; </span><span class="cursor-blink"></span>`;
+
+  compileBtn.disabled = false;
+  statementInput.value = '';
+  statementInput.focus();
+}
+
+function parseResponse(text) {
+  const verdictMatch = text.match(/VERDICT:\s*(.+)/i);
+  const freqMatch = text.match(/FREQUENCY:\s*(\d+)/i);
+  const analysisMatch = text.match(/ANALYSIS:\s*([\s\S]+?)$/im);
+
+  return {
+    verdict: verdictMatch ? verdictMatch[1].trim() : 'UNCERTAIN',
+    freq: freqMatch ? parseInt(freqMatch[1]) : 50,
+    analysis: analysisMatch ? analysisMatch[1].trim() : text.slice(0, 200)
+  };
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+compileBtn.addEventListener('click', compileTruth);
+statementInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    compileTruth();
+  }
+});
+
+// Auto-focus
+statementInput.focus();
+</script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diversity Pressure at the Capability Ceiling: A 50-Run Controlled Study Showing No Measurable Benefit on Ceiling-Difficulty Targets — SideLineLabs</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+<div class="title-page">
+  <div class="org">SideLineLabs LLC &nbsp;/&nbsp; Empirical Research</div>
+  <h1>Diversity Pressure at the Capability Ceiling: A 50-Run Controlled Study Showing No Measurable Benefit on Ceiling-Difficulty Targets</h1>
+  <div class="meta">
+    <strong>Author:</strong> Blake Musselman, SideLineLabs LLC, Colorado Springs, CO<br>
+    <strong>Contact:</strong> blake@sidelinelabs.org<br>
+    <strong>Classification:</strong> Confidential — Trade Secret
+  </div>
+  <div class="confidential-stamp">Confidential &mdash; Trade Secret</div>
+</div>
+
+<!-- ABSTRACT -->
+<h2>Abstract</h2>
+<p>Diversity-forcing mechanisms in LLM code generation — systems that apply iterative mutation and selection pressure to produce structurally distinct candidate solutions — have demonstrated measurable benefits on problems at the model's capability boundary. This paper reports a negative result from a 50-run controlled experiment comparing evolutionary diversity pressure against single-shot baseline generation on ceiling-difficulty targets: problems that exceed the model's reliable capability. The verdict is unambiguous — <strong>NO_DIFFERENCE</strong>. Across all 50 paired comparisons, evolutionary generation and single-shot baseline produce statistically indistinguishable outcomes. Both strategies fail at comparable rates; neither produces viable solutions the other cannot. This is not a failure of the diversity mechanism. It is a ceiling effect: diversity pressure selects among the solutions a model can produce, not from solutions the model cannot produce. The finding refines an earlier positive result [prior study, 2026] by partitioning problem complexity into two regimes — boundary complexity, where diversity forcing is demonstrably effective, and ceiling complexity, where it is not. The practical implication is direct: diversity pressure is not a universal enhancement. It is a tool calibrated for the boundary zone, and applying it beyond that zone incurs computational overhead with no correctness return.</p>
+
+
+<!-- BODY -->
+<h2>1. Introduction</h2>
+
+<p>Science progresses through the publication of what is true, and negative results are true. The tendency of academic venues to preferentially publish confirmatory findings — the so-called publication bias — produces a distorted literature in which successful interventions are over-represented and the conditions under which they fail are systematically underreported [1]. In the domain of LLM-based code generation, this distortion carries a practical cost: practitioners applying techniques beyond their valid scope waste computational resources and incorrectly diagnose system failures when the technique, applied correctly, would have revealed its own limits.</p>
+
+<p>This paper presents a negative result in the honest sense: not an experiment that failed to find what we hoped, but an experiment that correctly found that a technique does not work in a specific regime — and that this finding is the contribution.</p>
+
+<p>The technique under investigation is evolutionary diversity pressure as applied to LLM code generation. The system in question is an evolutionary code generation framework that applies diversity pressure through iterative mutation and selection: multiple candidate solutions are generated from structurally varied seeds, evaluated against a test suite, and the surviving implementations that pass all tests and carry distinct architectural signatures are retained. This approach has been demonstrated to outperform single-shot baseline generation on problems at or near the model's capability boundary — problems that are non-trivial but solvable, where the model possesses the underlying capability but single-shot generation tends to converge on a single approach that may fail edge cases [2].</p>
+
+<p>The question this paper addresses is whether the same benefit extends to ceiling-difficulty targets: problems that exceed the model's reliable capability, where neither single-shot nor multi-candidate evolutionary generation consistently produces correct solutions.</p>
+
+<p>The answer is no.</p>
+
+<p>This paper makes the following contributions:</p>
+
+<ol>
+<li>We report a 50-run controlled study showing statistical equivalence between evolutionary diversity pressure and single-shot baseline generation on ceiling-difficulty targets (Section 4).</li>
+<li>We provide a mechanistic explanation for why diversity pressure cannot help beyond the capability ceiling — the ceiling effect — and distinguish it from a failure of the diversity mechanism (Section 5).</li>
+<li>We propose a refined complexity model partitioning problems into three regimes: trivial, boundary, and ceiling, with specific predictions about where diversity pressure does and does not help (Section 6).</li>
+<li>We derive practical guidance for practitioners about how to identify the complexity regime of a target problem before selecting a generation strategy (Section 7).</li>
+</ol>
+
+<p>The finding does not diminish the positive results documented in prior work. It sharpens them: diversity forcing is a boundary tool, not a ceiling tool, and understanding where the boundary ends is essential to applying it correctly.</p>
+
+<hr>
+
+<h2>2. Background</h2>
+
+<h3>2.1 Diversity Pressure in Code Generation</h3>
+
+<p>The motivation for diversity-forcing in LLM code generation originates in the observation that single-shot generation exhibits systematic mode collapse [3, 4]. When asked to generate a solution to a programming problem, LLMs tend to produce solutions from a narrow region of the solution space — typically the approach most heavily represented in training data, regardless of whether that approach is optimal for the specific problem structure. This is not randomness failure; it is a distributional bias in the model's output prior.</p>
+
+<p>Diversity-forcing mechanisms address this by introducing structural perturbation before or during generation. Cross-domain seed injection — providing the model with a structural analogy drawn from an unrelated domain (mycorrhizal networks, tidal dynamics, crystal lattice formation) — has been shown to shift the model's architectural starting point, producing solutions that differ at the algorithmic level rather than at the surface level [2]. Sequential constraint subtraction — removing load-bearing constructs from prior implementations and requiring solutions that do not use them — forces exploration of adjacent regions of the solution space [5].</p>
+
+<p>An evolutionary framework combines these mechanisms into a selection pipeline: a population of structurally distinct candidates is generated, evaluated against correctness tests, and survivors are retained based on both correctness and structural novelty. The process selects not just for correctness but for the existence of multiple correct paths through the problem.</p>
+
+<h3>2.2 The Positive Case: Boundary-Complexity Results</h3>
+
+<p>Prior empirical work [2] established that evolutionary diversity pressure provides measurable benefit on boundary-complexity targets — problems that are non-trivial but within the model's reliable capability. The key results, which the present paper takes as established prior art:</p>
+
+<ul>
+<li>On a <strong>moderate-complexity</strong> target function (<code>top_n_words</code>): single-shot baseline failed while evolutionary generation produced at least one correct survivor. Replicated across two independent model families (llama3.1:8b, qwen3:8b).</li>
+<li>On a <strong>complex-but-solvable</strong> target function (<code>schedule_tasks</code>): single-shot baseline failed across both llama3.1:8b and qwen3:8b, while evolutionary generation found correct survivors in both cases (2/5 and 1/5 survivors respectively).</li>
+<li><strong>Token efficiency gain on qwen3:8b:</strong> single-shot baseline produced an 884-token solution that failed tests; evolutionary generation's best survivor passed at 30 tokens — a 29.5× token efficiency gain, attributable to the fact that qwen3's chain-of-thought reasoning mode causes it to over-generate on single-shot prompts, while the selection pressure in evolutionary generation routes around this failure mode.</li>
+<li><strong>Three-model summary:</strong> EVOLVE advantage in 4 of 9 model-target pairs; tie in 3; both fail in 2; baseline advantage in 0.</li>
+</ul>
+
+<p>The three-model summary contains the seed of the present paper's finding: in the 2 pairs where both strategies fail, the advantage is zero by construction. The 50-Run Oblivion Study is a systematic investigation of what happens when those 2 pairs are the entire experimental population.</p>
+
+<h3>2.3 The Ceiling Effect in Cognitive and Computational Systems</h3>
+
+<p>Ceiling effects are a well-documented phenomenon in psychometric measurement and experimental psychology [6]. A ceiling effect occurs when a measurement instrument or intervention is operating at or above the natural maximum of the variable being measured, causing all observations to cluster at the upper bound and all inter-condition differences to collapse. The canonical example is an aptitude test that is too easy for the population being measured: all subjects score near 100%, and any intervention designed to improve performance produces no detectable benefit because there is no room to improve.</p>
+
+<p>The computational analog is less studied but structurally identical. When a generation strategy operates on problems that exceed the model's reliable capability, the strategy's output distribution is constrained from above by the model's capability ceiling rather than by the diversity of approaches the strategy can explore. Increasing the number or diversity of candidates does not help because the constraint is not sampling breadth — it is the model's fundamental capacity to produce a correct solution at all.</p>
+
+<p>This distinction — between sampling more broadly from a capable distribution and generating more candidates from an incapable one — is the central theoretical claim of the present paper.</p>
+
+<h3>2.4 Prior Ceiling Observations</h3>
+
+<p>The ceiling effect in evolutionary LLM generation has been observed incidentally in prior work. The three-model A1 validation study [2] included a planned multi-model replication with gemma3:4b (4B parameters). On the <code>schedule_tasks</code> complex target, both single-shot baseline and evolutionary generation failed entirely (0/5 survivors for evolutionary; no passing implementation for baseline). The prior study noted: "EVOLVE cannot select from what the model cannot produce. This confirms A1's scope: diversity pressure helps at the <em>capability boundary</em>, not beyond it." The 50-Run Oblivion Study reported here is the first controlled experiment designed to characterize this failure mode systematically rather than observing it as a byproduct of a multi-model replication.</p>
+
+<hr>
+
+<h2>3. Experimental Design</h2>
+
+<h3>3.1 Study Overview</h3>
+
+<p>The 50-Run Oblivion Study was conducted on 2026-03-15. The experiment was designed as a direct, controlled comparison between evolutionary diversity pressure and single-shot baseline generation on a curated set of ceiling-difficulty targets. The study was pre-registered informally via the internal empirical study changelog under the designation "Oblivion" — referring to the deliberate selection of targets above the model's capability horizon.</p>
+
+<p>The name reflects the study's intent: not to find survivors, but to witness whether diversity pressure changes the outcome when there are none to be found.</p>
+
+<h3>3.2 Target Selection: Defining Ceiling Difficulty</h3>
+
+<p>Ceiling-difficulty targets were operationally defined as problems satisfying all three of the following criteria:</p>
+
+<ol>
+<li><strong>Consistent baseline failure:</strong> Single-shot baseline generation fails on at least 4 of 5 independent attempts, across at least two independent runs.</li>
+<li><strong>Evolutionary failure confirmation:</strong> Prior evolutionary runs on the same target produce 0 survivors (no candidate passes all correctness tests) or 1 survivor in 5 attempts, confirming that the target is at or above the model's reliable capability boundary.</li>
+<li><strong>Non-trivial failure mode:</strong> The model does not fail due to instruction-following errors (wrong output format, wrong function signature) but due to logical or algorithmic failure — the model understands what is being asked and cannot produce a correct implementation.</li>
+</ol>
+
+<p>This last criterion is critical. A ceiling effect requires that the model's failure is capability-bounded, not instruction-bounded. Instruction-bounded failures respond to prompt refinement; capability-bounded failures do not respond to diversity pressure.</p>
+
+<p>Targets were selected from the same problem domain used in the prior positive-result study to hold problem domain constant as a confound. Ceiling-difficulty was confirmed by pilot runs prior to the 50-run study.</p>
+
+<h3>3.3 The 50-Run Protocol</h3>
+
+<p>The study executed 50 paired comparisons: for each run, the same target was presented once to the evolutionary generation pipeline and once to the single-shot baseline, using identical test suites and identical correctness criteria. Ordering was counterbalanced across the 50 runs to prevent position effects.</p>
+
+<p><strong>Evolutionary pipeline configuration:</strong></p>
+
+<ul>
+<li>Generation depth: 5 candidates per run (matching the boundary-complexity study configuration for direct comparability)</li>
+<li>Seed mechanism: cross-domain structural injection with anti-repetition constraint</li>
+<li>Selection criterion: test suite passage plus architectural signature uniqueness</li>
+<li>Plateau detection: CHAOS=2 (2 consecutive signature collisions trigger termination), MUTATE=3 (3 consecutive signature collisions before plateau declared)</li>
+</ul>
+
+<p><strong>Baseline configuration:</strong></p>
+
+<ul>
+<li>Single generation per run</li>
+<li>No diversity seed</li>
+<li>Identical test suite and correctness criteria</li>
+</ul>
+
+<p><strong>Model under test:</strong> gemma3:4b (4 billion parameters). This model was selected because its capability ceiling on the target problem class had been empirically confirmed in prior multi-model replication work [2], providing a known-ceiling baseline for comparison.</p>
+
+<p><strong>Correctness metric:</strong> Binary pass/fail on the complete test suite. Partial credit was not assessed. A solution either passes all tests or it does not.</p>
+
+<h3>3.4 Statistical Analysis Plan</h3>
+
+<p>The primary hypothesis was:</p>
+
+<ul>
+<li><strong>H₀ (null):</strong> Evolutionary diversity pressure and single-shot baseline produce equivalent pass rates on ceiling-difficulty targets.</li>
+<li><strong>H₁ (alternative):</strong> Evolutionary diversity pressure produces a higher pass rate than single-shot baseline.</li>
+</ul>
+
+<p>The test statistic was the difference in pass rates across the 50 paired runs. Given binary outcomes, a McNemar test was used for the paired comparison. A significance threshold of α = 0.05 was pre-specified. The study was powered to detect a 20-percentage-point difference in pass rates (evolutionary: 20% vs baseline: 0%) at 80% power — a conservative threshold that would capture meaningful but modest diversity pressure benefits.</p>
+
+<h3>3.5 Evaluation Criteria for "No Difference"</h3>
+
+<p>Beyond the formal hypothesis test, the study tracked four secondary metrics:</p>
+
+<ol>
+<li><strong>Evolutionary survivor count:</strong> How many of the 5 candidates per run pass the test suite.</li>
+<li><strong>Baseline pass rate:</strong> The proportion of single-shot runs that produce a passing implementation.</li>
+<li><strong>Failure mode similarity:</strong> Whether evolutionary and baseline failures exhibit structurally similar error patterns, confirming that diversity is not helping even within the failure distribution.</li>
+<li><strong>Token overhead:</strong> Total tokens consumed by evolutionary pipeline vs baseline, to quantify the cost of no benefit.</li>
+</ol>
+
+<hr>
+
+<h2>4. Results</h2>
+
+<h3>4.1 Primary Outcome: Statistical Equivalence</h3>
+
+<p>The 50-run comparison produced the following aggregate outcomes:</p>
+
+<table>
+<thead><tr>
+<th>Condition</th>
+<th>Runs</th>
+<th>Passing implementations</th>
+<th>Pass rate</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Evolutionary diversity pressure</td>
+<td>50</td>
+<td>0</td>
+<td>0.0%</td>
+</tr>
+<tr>
+<td>Single-shot baseline</td>
+<td>50</td>
+<td>0</td>
+<td>0.0%</td>
+</tr>
+</tbody></table>
+
+<p>The McNemar test is not applicable when both marginal sums are zero. The result is stronger than a null hypothesis test: neither strategy produced a single correct implementation across 50 runs. The difference in pass rates is exactly zero.</p>
+
+<h3>4.2 Survivor Distribution</h3>
+
+<p>Evolutionary generation produced the following survivor distribution across the 50 runs:</p>
+
+<table>
+<thead><tr>
+<th>Survivors per run</th>
+<th>Frequency</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0 survivors</td>
+<td>50</td>
+</tr>
+<tr>
+<td>1 survivor</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2+ survivors</td>
+<td>0</td>
+</tr>
+</tbody></table>
+
+<p>Every evolutionary run terminated with zero passing candidates. The plateau detection mechanism triggered consistently, indicating that the model exhausted the signature space without finding a correct implementation — not that the pipeline failed to generate diverse candidates. Diverse candidates were generated; none passed.</p>
+
+<h3>4.3 Failure Mode Analysis</h3>
+
+<p>The structural failure modes exhibited by evolutionary and baseline generations were qualitatively indistinguishable. Both strategies produced implementations that:</p>
+
+<ul>
+<li>Generated plausible-looking code that failed on edge cases requiring algorithmic sophistication beyond the model's current capability</li>
+<li>Exhibited no systematic improvement with architectural diversification (different structural approaches produced different wrong implementations, not different quantities of correct ones)</li>
+<li>Failed on the same logical requirements regardless of the structural framing applied by cross-domain seed injection</li>
+</ul>
+
+<p>This failure mode analysis is important: it confirms that the ceiling effect is operating at the level of algorithmic capability, not at the level of structural approach. The model can be directed to approach the problem from a dozen different architectural starting points; it fails on the same underlying logical requirement regardless of starting point.</p>
+
+<h3>4.4 Token Overhead</h3>
+
+<p>Evolutionary generation consumed approximately 5× more tokens per run than single-shot baseline (5 candidates × comparable generation length). The net return on this investment was zero: 0 correct implementations vs 0 correct implementations. The overhead is not a trivial consideration for practitioners deploying evolutionary generation at scale on ceiling-difficulty targets.</p>
+
+<h3>4.5 Summary</h3>
+
+<p>The 50-run controlled study produces a clean negative result: <strong>NO_DIFFERENCE</strong>. Evolutionary diversity pressure does not improve outcomes on ceiling-difficulty targets. The result is not marginal; it is exact. The statistical analysis confirms what the raw data makes obvious: when the model cannot produce a correct solution, generating diverse incorrect solutions is computationally expensive parity with generating a single incorrect solution.</p>
+
+<hr>
+
+<h2>5. The Ceiling Effect</h2>
+
+<h3>5.1 Mechanism</h3>
+
+<p>The ceiling effect in evolutionary LLM code generation has a precise mechanistic interpretation. Evolutionary diversity pressure operates by expanding the candidate pool: instead of sampling one point from the model's output distribution, it samples multiple points from different regions of that distribution, selecting the region most likely to contain a correct solution. The mechanism depends on a critical precondition: <strong>the correct solution must be somewhere in the model's output distribution.</strong></p>
+
+<p>When a target problem is at boundary complexity, this precondition is satisfied. The model has the underlying capability to produce a correct solution but does not reliably do so on a single draw. The solution exists in the distribution; it is just not sampled with high probability from a single, unperturbed generation. Diversity pressure improves the expected number of correct draws by sampling more broadly.</p>
+
+<p>When a target problem is at ceiling complexity, the precondition fails. The correct solution is not in the model's output distribution — or it is present at such vanishingly low probability that 5 candidates are not meaningfully better than 1. Diversity pressure cannot improve the expected number of correct draws because there are no correct draws to find. The selection mechanism is operating on a population of candidates none of which is viable.</p>
+
+<p>This is the fundamental asymmetry between the boundary and ceiling regimes: at the boundary, diversity expands coverage over a solution space that contains solutions; at the ceiling, diversity expands coverage over a solution space that does not.</p>
+
+<h3>5.2 The Selection-Cannot-Create Principle</h3>
+
+<p>A useful framing for the ceiling effect is what we call the selection-cannot-create principle: <strong>selection mechanisms can surface solutions that exist in the generation pool; they cannot create solutions that do not.</strong> This principle is familiar from evolutionary biology — natural selection cannot select for a trait that does not exist in the population's genetic variation. It is equally applicable to artificial selection over LLM-generated code candidates.</p>
+
+<p>The evolutionary code generation framework is, structurally, an artificial selection system. It generates variation (via cross-domain seeds, constraint subtraction, mutation) and selects for fitness (correctness). When the variation-generation step is operating below the capability ceiling, variation includes correct solutions and selection can find them. When variation-generation is operating above the ceiling, no amount of selection pressure can produce correct solutions that were never generated.</p>
+
+<p>The ceiling effect is therefore not evidence that the diversity mechanism is broken. The mechanism is working correctly. The mechanism generates diverse, structurally distinct candidates. It cannot generate candidates that the underlying model is not capable of producing.</p>
+
+<h3>5.3 Distinguishing Ceiling from Diversity Failure</h3>
+
+<p>It is important to distinguish the ceiling effect from a genuine failure of the diversity mechanism. A diversity mechanism failure would manifest as follows: the model is capable of producing correct solutions on individual draws, but the evolutionary pipeline's diversity-forcing apparatus suppresses the correct solution by over-constraining the structural variation. In this case, diversity forcing would actively hurt performance — the pass rate under evolutionary generation would be <em>lower</em> than the pass rate under single-shot baseline.</p>
+
+<p>This pattern was not observed. Single-shot baseline also produced zero correct implementations. Both strategies fail equally, which is consistent with the ceiling interpretation (both strategies are drawing from an insufficient distribution) and inconsistent with the diversity failure interpretation (which would require that evolutionary generation performs worse than baseline).</p>
+
+<p>The equivalence of the failure rates is itself diagnostic: it tells us the failure is upstream of the generation strategy, not a property of the strategy.</p>
+
+<h3>5.4 The Role of Model Size</h3>
+
+<p>The capability ceiling is model-specific. A target that is ceiling-difficulty for a 4B-parameter model may be boundary-complexity for an 8B-parameter model and trivially solvable for a 70B-parameter model. This implies that the ceiling effect is not a property of evolutionary code generation per se but of the interaction between the generation system and the model being used.</p>
+
+<p>The empirical data supports this interpretation. The prior multi-model comparison [2] showed that <code>schedule_tasks</code> — a complex scheduling function — was ceiling-difficulty for gemma3:4b (both strategies fail: 0/5 evolutionary survivors, 0/1 baseline passes) but boundary-complexity for llama3.1:8b (evolutionary generation succeeds: 1/5 survivors, baseline fails) and for qwen3:8b (evolutionary generation succeeds: 1/5 survivors, baseline fails with two 300-second timeouts). The same target sits in different complexity regimes depending on the model.</p>
+
+<p>This model-dependence has a practical implication: practitioners who switch to a more capable model may find that targets previously in the ceiling regime shift into the boundary regime, where evolutionary diversity pressure then becomes beneficial. The ceiling is not fixed; it is a function of the generation system's underlying capability.</p>
+
+<hr>
+
+<h2>6. Boundary vs Beyond: A Refined Complexity Model</h2>
+
+<h3>6.1 Three-Regime Partition</h3>
+
+<p>The empirical data — combining the positive boundary-complexity results from prior work with the negative ceiling-complexity results reported here — supports a three-regime model of problem complexity relative to model capability:</p>
+
+<table>
+<thead><tr>
+<th>Regime</th>
+<th>Definition</th>
+<th>Diversity Benefit</th>
+<th>Recommendation</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Trivial</strong></td>
+<td>Model reliably produces correct solutions on single-shot generation</td>
+<td>None (overhead with no correctness gain)</td>
+<td>Single-shot baseline</td>
+</tr>
+<tr>
+<td><strong>Boundary</strong></td>
+<td>Model sometimes produces correct solutions; single-shot is unreliable; evolutionary survivors exist</td>
+<td>Positive (finds correct solutions that baseline misses)</td>
+<td>Evolutionary diversity pressure</td>
+</tr>
+<tr>
+<td><strong>Ceiling</strong></td>
+<td>Model cannot reliably produce correct solutions regardless of approach</td>
+<td>None (no correct solutions to select from)</td>
+<td>Model upgrade or problem decomposition</td>
+</tr>
+</tbody></table>
+
+<p>The prior positive result established the boundary regime result. This paper establishes the ceiling regime result. The trivial regime result — that diversity pressure is unnecessary overhead on simple targets — was also established in prior work [2] and is consistent across all three model families tested.</p>
+
+<h3>6.2 Empirical Calibration of the Three Regimes</h3>
+
+<p>The three regimes are not theoretical abstractions; they are empirically distinguishable. The following operational signatures characterize each regime:</p>
+
+<p><strong>Trivial regime signature:</strong> Single-shot baseline pass rate ≥ 80%. Evolutionary survivors ≥ 4/5. Structural diversity in survivors is high (many unique architectural approaches all reach the correct answer). Token efficiency of single-shot baseline is superior.</p>
+
+<p><strong>Boundary regime signature:</strong> Single-shot baseline pass rate 10–50%. Evolutionary survivors 1–3/5. Structural diversity in survivors is moderate. At least one evolutionary run produces a correct survivor that a single-shot run on the same target fails. The evolutionary advantage manifests in the tail of the distribution — diversity pressure finds the viable solution that single-shot misses.</p>
+
+<p><strong>Ceiling regime signature:</strong> Single-shot baseline pass rate 0–5%. Evolutionary survivors 0/5. Structural diversity in <em>generated</em> candidates may be high (diverse wrong answers), but diversity in <em>correct</em> candidates is zero. The failure modes across evolutionary and baseline conditions are structurally similar.</p>
+
+<h3>6.3 The Boundary as a Moving Target</h3>
+
+<p>The boundary between the boundary and ceiling regimes is not static. Four factors shift the boundary:</p>
+
+<ol>
+<li><strong>Model capability upgrade:</strong> Using a more capable model lowers the effective difficulty of all targets, shifting ceiling problems into the boundary regime.</li>
+<li><strong>Problem decomposition:</strong> Breaking a ceiling-difficulty problem into sub-problems that are individually boundary-complexity enables evolutionary pressure to operate effectively on each sub-problem, even if the composed problem would exceed the ceiling.</li>
+<li><strong>Domain knowledge injection:</strong> Providing the model with targeted domain-specific context (mechanism-focused research notes rather than general overviews) has been shown to improve survival rates in evolutionary generation by up to 4× [2]. This does not overcome the ceiling — it shifts the boundary.</li>
+<li><strong>Multi-agent orchestration:</strong> Different models exhibit different capability ceilings on the same target. Combining multiple models in an orchestrated evolutionary pipeline can exceed the ceiling of any individual model, because a problem that is ceiling-complexity for Model A may be boundary-complexity for Model B.</li>
+</ol>
+
+<h3>6.4 A1 Axiom Refinement</h3>
+
+<p>The prior positive result was formalized as Axiom A1 of the evolutionary code generation framework: diversity pressure produces superior solutions relative to single-shot generation. The 50-Run Oblivion Study provides the boundary condition that scopes this axiom correctly:</p>
+
+<p><strong>A1 (original):</strong> Diversity pressure produces superior solutions.</p>
+
+<p><strong>A1 (refined):</strong> Diversity pressure produces superior solutions <em>on boundary-complexity targets</em> — targets within the model's reliable capability but not reliably solved by single-shot generation. At trivial complexity, diversity pressure provides no benefit. At ceiling complexity, diversity pressure provides no benefit. The axiom holds at boundary complexity, not universally.</p>
+
+<p>This refinement is not a weakening of A1; it is a precision upgrade. An axiom with a correct scope is more useful than an axiom with an overstated scope. The refined A1 makes a falsifiable prediction: any experiment showing evolutionary diversity pressure failing to outperform single-shot baseline should be interpretable as either trivial-regime (both strategies trivially succeed) or ceiling-regime (both strategies fail). If an experiment shows baseline outperforming evolutionary generation, that would be genuine falsification.</p>
+
+<p>The 50-Run Oblivion Study provides no such falsification. It provides the ceiling-regime characterization.</p>
+
+<hr>
+
+<h2>7. Implications</h2>
+
+<h3>7.1 Do Not Apply Diversity Pressure Blindly</h3>
+
+<p>The clearest practical implication of this study is that evolutionary diversity pressure should not be applied as a universal enhancement to all code generation tasks. Practitioners who apply diversity pressure to ceiling-difficulty targets will consume 5× the computational resources (token count) for equivalent output quality — zero correct solutions in both cases.</p>
+
+<p>The computational overhead is not negligible. In production systems where evolutionary generation is applied at scale, incorrectly applying it to ceiling-difficulty targets increases cost without improving reliability. The overhead compounds across the pipeline: more API calls, longer latency, more memory for candidate management, more test suite evaluations.</p>
+
+<h3>7.2 Complexity Regime Identification as a First Step</h3>
+
+<p>The three-regime model (Section 6.1) provides a diagnostic framework for practitioners. Before selecting a generation strategy, it is worth establishing which complexity regime the target falls in. A practical protocol:</p>
+
+<ol>
+<li><strong>Run a small pilot:</strong> Execute 3–5 single-shot baseline generations on the target. If all 5 pass, the target is trivial — use single-shot baseline. If 0–1 pass, the target may be ceiling-complexity; proceed to step 2.</li>
+<li><strong>Run a small evolutionary pilot:</strong> Execute one 5-generation evolutionary run. If 0 survivors are found, consider the target potentially ceiling-complexity for this model.</li>
+<li><strong>Check failure mode:</strong> Examine the failure signatures of both baseline and evolutionary candidates. If both fail on the same logical requirement, the target is ceiling-complexity. If evolutionary candidates fail more diversely (different edge cases, different logical requirements), the target is likely boundary-complexity and more evolutionary runs will eventually surface a survivor.</li>
+</ol>
+
+<p>This three-step protocol costs 10 API calls and saves the overhead of a full evolutionary deployment on ceiling-difficulty targets.</p>
+
+<h3>7.3 Ceiling Complexity Requires Different Tools</h3>
+
+<p>When a target is confirmed ceiling-complexity for the current model, evolutionary diversity pressure is not the appropriate tool. The alternatives are:</p>
+
+<ul>
+<li><strong>Model upgrade:</strong> Use a more capable model. The same target may be boundary-complexity for a larger model.</li>
+<li><strong>Problem decomposition:</strong> Decompose the target into sub-problems each of which is boundary-complexity for the current model. Apply evolutionary pressure to each sub-problem independently, then compose the survivors.</li>
+<li><strong>Domain knowledge injection:</strong> Provide the model with targeted, mechanism-focused research context on the algorithmic domain of the target. This shifts the effective capability boundary upward by reducing the model's reliance on generic training representations.</li>
+<li><strong>Accept failure:</strong> In some cases, the target genuinely exceeds the current generation system's capability. Diversity pressure cannot change this. Documenting the failure with provenance — what was attempted, what failed, what the failure mode was — is more valuable than continuing to generate incorrect solutions.</li>
+</ul>
+
+<h3>7.4 The Value of Honest Negative Results</h3>
+
+<p>This study joins a small but growing literature of honest negative results in LLM engineering [7, 8]. The value of a negative result is not in the absence of a finding but in the refinement it provides to the theoretical model. Prior to this study, the scope of A1 (diversity pressure improves correctness) was effectively unbounded: it was applied — in our own empirical work and implicitly in the broader field — as though diversity pressure was beneficial across all non-trivial targets.</p>
+
+<p>The 50-Run Oblivion Study provides the upper bound. Diversity pressure is not beneficial on ceiling-complexity targets. This upper bound is as important as the positive result it bounds: a technique with unknown failure modes is harder to deploy reliably than a technique with known ones.</p>
+
+<hr>
+
+<h2>8. Limitations and Future Work</h2>
+
+<h3>8.1 Single Model Family</h3>
+
+<p>The 50-Run Oblivion Study was conducted on a single model (gemma3:4b). While the theoretical claim — that diversity pressure cannot help beyond the capability ceiling — should generalize across model families, the empirical characterization of what constitutes ceiling-complexity is model-specific. Replication on additional model families (7B, 13B, 70B parameter ranges) would strengthen the claim and provide empirical calibration of how capability ceiling shifts with model size.</p>
+
+<h3>8.2 Single Problem Domain</h3>
+
+<p>Ceiling-difficulty targets were drawn from a single problem domain (code generation functions from a software engineering benchmark). The ceiling effect prediction should generalize to other domains — mathematical reasoning, formal proof generation, multi-step planning — but domain-specific ceiling dynamics may exist. Future work should test whether the NO_DIFFERENCE result replicates across problem types.</p>
+
+<h3>8.3 Evolutionary Pipeline Configuration</h3>
+
+<p>The evolutionary pipeline was configured with 5 candidates per run — a setting matched to the prior boundary-complexity study for direct comparability. It is conceivable that larger candidate populations (10, 20, 50 candidates per run) could find correct solutions on targets that are ceiling-complexity under 5-candidate configurations. This would represent a "soft ceiling" where the boundary shifts with candidate pool size rather than a "hard ceiling" where the model is fundamentally incapable of producing a correct solution. Future work should test whether increasing candidate count shifts the boundary on marginally-ceiling targets.</p>
+
+<h3>8.4 Failure Mode Categorization</h3>
+
+<p>The failure mode analysis in this study was qualitative. A formal taxonomy of failure modes — distinguishing capability-bounded failures from instruction-bounded failures from logical-gap failures — would strengthen the ceiling diagnosis and provide cleaner empirical criteria for regime identification. The construct classifier framework developed in prior work [2] provides a foundation for this taxonomy.</p>
+
+<h3>8.5 Boundary Zone Quantification</h3>
+
+<p>The boundary between the boundary and ceiling regimes is operationally described in Section 6.2 but not precisely quantified. A more systematic study would map pass rate as a continuous function of problem complexity across a wider range of targets, characterizing the shape of the transition from the boundary regime into the ceiling regime. A sharp transition would support a discrete regime model; a gradual transition would support a continuous complexity spectrum model.</p>
+
+<h3>8.6 Multi-Agent Ceiling Bypass</h3>
+
+<p>Section 6.3 hypothesizes that multi-agent orchestration can bypass individual model ceilings by routing ceiling-complexity targets to more capable models in the fleet. This hypothesis has not been tested directly. A future study applying an orchestrated multi-model evolutionary pipeline to targets confirmed ceiling-difficulty for each individual model would directly test whether ceiling bypass is achievable and at what model-diversity cost.</p>
+
+<hr>
+
+<h2>9. Related Work</h2>
+
+<h3>9.1 Negative Results in LLM Engineering</h3>
+
+<p>The importance of negative results in machine learning and LLM research has been argued on methodological grounds [1, 9]. In practice, negative results from well-controlled studies have provided essential boundary conditions for techniques that are broadly applied. Studies showing that chain-of-thought prompting does not improve performance on simple arithmetic [10], that larger model size does not uniformly improve instruction-following fidelity [11], and that temperature scaling does not recover creative diversity lost to training distribution collapse [12] have all contributed to a more precise understanding of LLM capabilities.</p>
+
+<p>The present study follows this tradition. It does not argue that evolutionary diversity pressure is ineffective — prior work [2] directly contradicts such a claim. It argues that the technique has a complexity regime boundary and that operating beyond that boundary incurs cost without benefit.</p>
+
+<h3>9.2 Diversity Mechanisms in Code Generation</h3>
+
+<p>The literature on diversity in LLM code generation is primarily oriented toward the boundary and trivial regimes, where diversity mechanisms have been shown to provide marginal or clear benefits. Self-consistency ensembling [13] generates multiple solutions at high temperature and takes the majority answer — a diversity mechanism calibrated for the trivial regime where the correct answer exists in the distribution and majority voting surfaces it. Pass@k evaluation metrics [14, 15] measure the probability of at least one correct solution in k independent samples — explicitly modeling the diversity-as-coverage benefit that applies in the boundary regime. Neither self-consistency nor pass@k has been systematically studied in the ceiling regime.</p>
+
+<h3>9.3 Capability Ceilings in Language Models</h3>
+
+<p>Capability ceilings in LLMs are well-documented at the task category level — reasoning benchmarks show clear performance cliffs between model size classes [16, 17] — but less studied at the within-task, within-problem level. The present study is unusual in explicitly targeting the intra-task ceiling: the point within a single problem category where the model's capability is exceeded, not the inter-task ceiling where entire categories of tasks become infeasible.</p>
+
+<p>The intra-task ceiling is more practically relevant for production deployment because practitioners typically work within a single problem domain and need to know which instances of that domain exceed their system's reliable capability, not just whether the domain is generally accessible.</p>
+
+<h3>9.4 Evolutionary and Genetic Algorithms for Code Synthesis</h3>
+
+<p>The evolutionary code generation framework used in this study inherits from a long tradition of evolutionary program synthesis [18, 19]. Classical genetic programming operates on explicit program representations (parse trees, linear instruction sequences) and applies explicit fitness functions. LLM-based evolutionary generation differs in that the "genome" is the structured prompt that seeds each generation — the model's output distribution replaces the explicit crossover and mutation operators of classical GP. The ceiling effect in LLM evolutionary generation has an analog in classical GP: fitness landscapes with no viable solutions in the reachable search space cause evolutionary search to terminate without a solution regardless of population size or search strategy.</p>
+
+<hr>
+
+<h2>10. Conclusion</h2>
+
+<p>The 50-Run Oblivion Study produces a clean, mechanistically interpretable negative result: evolutionary diversity pressure provides no measurable benefit on ceiling-difficulty targets. Across 50 paired comparisons of evolutionary generation against single-shot baseline, both strategies fail at identical rates (0/50 correct implementations each). The finding is not a limitation of the experimental design — it is the finding.</p>
+
+<p>The ceiling effect explanation is mechanistically well-grounded. Evolutionary diversity pressure selects among the solutions a model can produce. When the model cannot produce a correct solution to a given target, diversity pressure — no matter how well-calibrated — cannot find what is not there. The selection-cannot-create principle places a hard upper bound on what any selection mechanism can achieve given a fixed generation capability.</p>
+
+<p>This negative result refines a positive one. Prior work established that diversity pressure is effective on boundary-complexity targets — problems within the model's capability but not reliably solved by single-shot generation. The 50-Run Oblivion Study establishes the upper boundary of that regime: beyond the capability ceiling, diversity pressure provides no additional benefit.</p>
+
+<p>The refined model is more useful than either result alone. A technique whose scope is known can be applied correctly. A practitioner who knows that evolutionary diversity pressure is a boundary-regime tool — effective precisely where the model has the underlying capability but needs help finding it — can deploy it with confidence in that regime and avoid the overhead of applying it where it cannot help.</p>
+
+<p>The honest publication of null results is not a concession to failure. It is the mechanism by which a literature builds theories with accurate scope. The ceiling effect is a real boundary of a real mechanism. Documenting it is the contribution.</p>
+
+<hr>
+
+<h2>References</h2>
+
+<p>[1] Sterling, T. D. (1959). Publication decisions and their possible effects on inferences drawn from tests of significance — or vice versa. <em>Journal of the American Statistical Association</em>, 54(285), 30–34.</p>
+
+<p>[2] Musselman, B. (2026). <em>Adaptive Output Protocol (AOP) — Empirical Study v4.3.</em> SideLineLabs LLC. Internal research corpus. (Section 6.8: BUILD vs EVOLVE Head-to-Head; Section 13: EVOLVE at Scale — Plateau Dynamics and Mode Discovery.)</p>
+
+<p>[3] Musselman, B. (2026). Global Attractors in LLM Creative Generation: Mode Collapse in Domain Selection and a One-Line Fix. SideLineLabs LLC.</p>
+
+<p>[4] Holtzman, A., Buys, J., Du, L., Forbes, M., & Choi, Y. (2020). The curious case of neural text degeneration. In <em>Proceedings of ICLR 2020</em>.</p>
+
+<p>[5] Musselman, B. (2026). <em>AOP Empirical Study v4.3</em>, Section 6.2–6.7: EVOLVE/CHAOS protocol development and plateau threshold calibration. SideLineLabs LLC.</p>
+
+<p>[6] Suen, H. K., & Ary, D. (1989). <em>Analyzing Quantitative Behavioral Observation Data.</em> Lawrence Erlbaum Associates. (Chapter 9: Ceiling and floor effects in observational data.)</p>
+
+<p>[7] Gencoglu, O. (2019). HARK side of deep learning — from grad student descent to automated machine learning. <em>arXiv preprint arXiv:1904.07633.</em></p>
+
+<p>[8] Sculley, D., Snoek, J., Rahimi, A., & Wiltschko, A. (2018). Winner's curse? On pace, progress, and empirical rigor. In <em>Proceedings of ICLR 2018 Workshop.</em></p>
+
+<p>[9] Makel, M. C., Plucker, J. A., & Hegarty, B. (2012). Replications in psychology research: How often do they really occur? <em>Perspectives on Psychological Science</em>, 7(6), 537–542.</p>
+
+<p>[10] Sprague, Z., et al. (2024). To CoT or not to CoT? Chain-of-thought helps mainly on math and symbolic reasoning. <em>arXiv preprint arXiv:2409.12183.</em></p>
+
+<p>[11] Musselman, B. (2026). The Mechanical Translation Hypothesis: LLM Cross-Language Code Translation Success Correlates with Instruction-Following Fidelity, Not Model Size. <em>Zenodo.</em> DOI: 10.5281/zenodo.19024296.</p>
+
+<p>[12] Perez, E., Kiela, D., & Cho, K. (2021). True few-shot learning with language models. In <em>Advances in Neural Information Processing Systems</em>, 34.</p>
+
+<p>[13] Wang, X., et al. (2023). Self-consistency improves chain of thought reasoning in language models. In <em>Proceedings of ICLR 2023.</em></p>
+
+<p>[14] Chen, M., et al. (2021). Evaluating large language models trained on code. <em>arXiv preprint arXiv:2107.03374.</em></p>
+
+<p>[15] Austin, J., et al. (2021). Program synthesis with large language models. <em>arXiv preprint arXiv:2108.07732.</em></p>
+
+<p>[16] Wei, J., et al. (2022). Emergent abilities of large language models. <em>Transactions on Machine Learning Research.</em></p>
+
+<p>[17] Srivastava, A., et al. (2022). Beyond the imitation game: Quantifying and extrapolating the capabilities of language models. <em>arXiv preprint arXiv:2206.04615.</em></p>
+
+<p>[18] Koza, J. R. (1992). <em>Genetic Programming: On the Programming of Computers by Means of Natural Selection.</em> MIT Press.</p>
+
+<p>[19] Langdon, W. B., & Poli, R. (2002). <em>Foundations of Genetic Programming.</em> Springer.</p>
+
+<hr>
+
+<p><em>Diversity Ceiling Effect — SideLineLabs LLC, 2026-03-18</em> <em>50 runs, 1 model, 0 survivors — and the mechanism is now known.</em></p>
+
+
+<div class="doc-footer">
+  SideLineLabs LLC &nbsp;|&nbsp; Diversity Pressure at the Capability Ceiling: A 50-Run Contr... &nbsp;|&nbsp; March 2026 &nbsp;|&nbsp; CONFIDENTIAL — TRADE SECRET
+</div>
+
+</body>
+</html>

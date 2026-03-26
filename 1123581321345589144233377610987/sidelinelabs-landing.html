@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>//SideLineLabs// — Engineering the Margin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════
+     //SideLineLabs// Brand System v1.0
+     ═══════════════════════════════════════════ */
+  :root {
+    /* Primary */
+    --void-black: #0D0D0D;
+    --signal-green: #00FF88;
+    --clean-white: #FFFFFF;
+    /* Secondary */
+    --electric-cyan: #00D4FF;
+    --hot-pink: #FF3366;
+    --deep-violet: #7B2FFF;
+    /* Neutrals */
+    --near-black: #1A1A1A;
+    --charcoal: #2A2A2A;
+    --graphite: #3D3D3D;
+    --mid-gray: #6B6B6B;
+    --off-white: #F5F5F5;
+    /* Typography */
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    /* Spacing */
+    --space-xs: 0.5rem;
+    --space-sm: 1rem;
+    --space-md: 2rem;
+    --space-lg: 4rem;
+    --space-xl: 8rem;
+  }
+
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    background: var(--void-black);
+    color: var(--clean-white);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--signal-green);
+    color: var(--void-black);
+  }
+
+  /* ═══ NOISE TEXTURE OVERLAY ═══ */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ═══ NAV ═══ */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: var(--space-sm) var(--space-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(13, 13, 13, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: all 0.3s ease;
+  }
+
+  .nav-mark {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    color: var(--clean-white);
+  }
+
+  .nav-mark .slash {
+    color: var(--signal-green);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: var(--space-md);
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.875rem;
+    color: var(--mid-gray);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: color 0.2s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--signal-green);
+  }
+
+  /* ═══ HERO ═══ */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-xl) var(--space-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,255,136,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--graphite), transparent);
+  }
+
+  .hero-pre {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--signal-green);
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-sm);
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+    animation-delay: 0.2s;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 800px;
+    margin-bottom: var(--space-md);
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+    animation-delay: 0.4s;
+  }
+
+  .hero h1 .accent {
+    color: var(--signal-green);
+  }
+
+  .hero-body {
+    font-size: 1.125rem;
+    color: var(--mid-gray);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: var(--space-lg);
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+    animation-delay: 0.6s;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 1rem;
+    color: var(--void-black);
+    background: var(--signal-green);
+    padding: 0.875rem 2rem;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+    animation-delay: 0.8s;
+  }
+
+  .hero-cta:hover {
+    background: var(--electric-cyan);
+    transform: translateY(-1px);
+  }
+
+  .hero-cta .arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .hero-cta:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  /* ═══ SECTION SHARED ═══ */
+  section {
+    padding: var(--space-xl) var(--space-md);
+    position: relative;
+  }
+
+  section::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--graphite), transparent);
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--signal-green);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: var(--space-sm);
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-md);
+    max-width: 640px;
+  }
+
+  .section-body {
+    color: var(--mid-gray);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 640px;
+  }
+
+  /* ═══ PRINCIPLES GRID ═══ */
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    margin-top: var(--space-lg);
+    background: var(--graphite);
+    border: 1px solid var(--graphite);
+  }
+
+  .principle-card {
+    background: var(--near-black);
+    padding: var(--space-md);
+    transition: background 0.3s ease;
+  }
+
+  .principle-card:hover {
+    background: var(--charcoal);
+  }
+
+  .principle-index {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--signal-green);
+    margin-bottom: var(--space-sm);
+  }
+
+  .principle-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  .principle-desc {
+    font-size: 0.875rem;
+    color: var(--mid-gray);
+    line-height: 1.6;
+  }
+
+  .principle-outcome {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--graphite);
+    margin-top: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--charcoal);
+    transition: color 0.3s ease;
+  }
+
+  .principle-card:hover .principle-outcome {
+    color: var(--mid-gray);
+  }
+
+  /* ═══ MANIFESTO ═══ */
+  .manifesto {
+    background: var(--near-black);
+  }
+
+  .manifesto-quote {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    max-width: 720px;
+    margin-top: var(--space-md);
+    padding-left: var(--space-md);
+    border-left: 3px solid var(--signal-green);
+  }
+
+  .manifesto-text {
+    margin-top: var(--space-lg);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .manifesto-text p {
+    color: var(--mid-gray);
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .manifesto-text p strong {
+    color: var(--clean-white);
+    font-weight: 600;
+  }
+
+  /* ═══ WHAT WE BUILD ═══ */
+  .product-block {
+    margin-top: var(--space-lg);
+    background: var(--charcoal);
+    border: 1px solid var(--graphite);
+    padding: var(--space-md);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+    align-items: center;
+  }
+
+  .product-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--signal-green);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: var(--space-xs);
+  }
+
+  .product-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    margin-bottom: var(--space-sm);
+    letter-spacing: -0.01em;
+  }
+
+  .product-desc {
+    color: var(--mid-gray);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .product-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .stack-item {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--mid-gray);
+    padding: 0.5rem 0.75rem;
+    background: var(--near-black);
+    border: 1px solid var(--graphite);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stack-item .tag {
+    font-size: 0.6875rem;
+    color: var(--signal-green);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ═══ MARGIN VARIABLES ═══ */
+  .margin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    margin-top: var(--space-lg);
+    background: var(--graphite);
+    border: 1px solid var(--graphite);
+  }
+
+  .margin-cell {
+    background: var(--void-black);
+    padding: var(--space-md);
+  }
+
+  .margin-var {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--signal-green);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  .margin-def {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .margin-slogan {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--mid-gray);
+    font-style: italic;
+  }
+
+  /* ═══ FOOTER ═══ */
+  footer {
+    padding: var(--space-lg) var(--space-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+
+  .footer-mark {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+  }
+
+  .footer-mark .slash {
+    color: var(--signal-green);
+  }
+
+  .footer-tagline {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    color: var(--mid-gray);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .footer-right {
+    text-align: right;
+  }
+
+  .footer-right p {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--graphite);
+    line-height: 1.8;
+  }
+
+  .footer-right a {
+    color: var(--mid-gray);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-right a:hover {
+    color: var(--signal-green);
+  }
+
+  /* ═══ ANIMATIONS ═══ */
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ═══ RESPONSIVE ═══ */
+  @media (max-width: 768px) {
+    :root {
+      --space-xl: 5rem;
+    }
+
+    nav {
+      padding: var(--space-sm);
+    }
+
+    .nav-links {
+      gap: var(--space-sm);
+    }
+
+    .product-block {
+      grid-template-columns: 1fr;
+    }
+
+    footer {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .footer-right {
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .nav-links a {
+      font-size: 0.75rem;
+    }
+
+    .hero {
+      padding-top: 6rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <img src="../SLL/branding/brand_logos/logo_orange_transparent.png" alt="SLL" style="height:36px;flex-shrink:0;margin-right:12px;">
+    <a href="#" class="nav-mark"><span class="slash">//</span>SideLineLabs<span class="slash">//</span></a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#manifesto">Manifesto</a></li>
+    <li><a href="#principles">Principles</a></li>
+    <li><a href="#product">Product</a></li>
+    <li><a href="#connect">Connect</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-pre">// v1.0 — now shipping</div>
+  <h1>Engineering<br>the <span class="accent">Margin.</span></h1>
+  <p class="hero-body">We build operations software that eliminates friction from industrial workflows. No pilots. No consultants. Just tools that solve the problem and earn their keep.</p>
+  <a href="#manifesto" class="hero-cta">Read the manifesto <span class="arrow">→</span></a>
+</section>
+
+<!-- ═══ MANIFESTO ═══ -->
+<section class="manifesto" id="manifesto">
+  <div class="section-label reveal">// 001 — Manifesto</div>
+  <h2 class="section-title reveal">The Friction of the Mundane</h2>
+
+  <blockquote class="manifesto-quote reveal">
+    Our mission: to engineer the technical infrastructure that transforms operational overhead into human surplus. We build the sideline so you can focus on the center.
+  </blockquote>
+
+  <div class="manifesto-text reveal">
+    <p>Most software is built to occupy time. SideLineLabs is built to evacuate it. In any system—mechanical, structural, or digital—friction represents lost energy. In human workflows, this friction manifests as the mundane: <strong>repetitive data entry, fragmented communication, and manual oversight.</strong> We identify these high-friction zones and re-engineer them.</p>
+    <p>We don't believe in "productivity" as a vague metric of doing more. We believe in <strong>efficiency as a structural requirement.</strong> By leveraging AI logic and automation, we treat digital workflows with the same rigor as precast concrete: structural integrity, calculated tolerances, and optimized loading—ensuring the human element is only applied to tasks requiring high-level cognition.</p>
+  </div>
+
+  <!-- Margin Variables -->
+  <div class="margin-grid reveal">
+    <div class="margin-cell">
+      <div class="margin-var">Time</div>
+      <div class="margin-def">The gap between task start and completion.</div>
+      <div class="margin-slogan">Engineering the Hour.</div>
+    </div>
+    <div class="margin-cell">
+      <div class="margin-var">Error</div>
+      <div class="margin-def">The distance between as-built and as-designed.</div>
+      <div class="margin-slogan">Calculating the Tolerance.</div>
+    </div>
+    <div class="margin-cell">
+      <div class="margin-var">Cognition</div>
+      <div class="margin-def">The mental space freed from menial decision-making.</div>
+      <div class="margin-slogan">Architecting Mental Surplus.</div>
+    </div>
+    <div class="margin-cell">
+      <div class="margin-var">Profit</div>
+      <div class="margin-def">The delta between operational cost and output value.</div>
+      <div class="margin-slogan">Structuring the Spread.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRINCIPLES ═══ -->
+<section id="principles">
+  <div class="section-label reveal">// 002 — Core Principles</div>
+  <h2 class="section-title reveal">Operational Architecture</h2>
+  <p class="section-body reveal">Every tool we ship is governed by four non-negotiable principles. If a solution doesn't measurably expand the user's margin—in time, accuracy, or sanity—it doesn't leave the labs.</p>
+
+  <div class="principles-grid reveal">
+    <div class="principle-card">
+      <div class="principle-index">01</div>
+      <div class="principle-name">Zero-Entry Logic</div>
+      <div class="principle-desc">Automated data capture and AI synthesis. The system does the data entry so the inspector doesn't have to.</div>
+      <div class="principle-outcome">→ Eliminates manual busy work</div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-index">02</div>
+      <div class="principle-name">Systemic Transparency</div>
+      <div class="principle-desc">Immediate data availability across the operation. SharePoint-optimized for real-time visibility at every level.</div>
+      <div class="principle-outcome">→ Ends information silos</div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-index">03</div>
+      <div class="principle-name">The 1% Variable</div>
+      <div class="principle-desc">Continuous, incremental optimization of menial tasks. Small daily gains compound into fiscal-year-scale time recovery.</div>
+      <div class="principle-outcome">→ Compounded margin expansion</div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-index">04</div>
+      <div class="principle-name">Verifiable Accuracy</div>
+      <div class="principle-desc">Data-driven validation protocols. Every output can be traced, audited, and verified against the source.</div>
+      <div class="principle-outcome">→ Confidence in the as-built record</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRODUCT ═══ -->
+<section id="product">
+  <div class="section-label reveal">// 003 — What We Build</div>
+  <h2 class="section-title reveal">Practical Software for Real People</h2>
+  <p class="section-body reveal">Our flagship product targets precast concrete QA operations—an industry where legacy workflows still dominate and the margin for error is measured in fractions of an inch.</p>
+
+  <div class="product-block reveal">
+    <div>
+      <div class="product-label">Flagship</div>
+      <div class="product-name">Stresscon Operations Suite</div>
+      <div class="product-desc">A Microsoft Power Platform-based system designed to improve profit margins and productivity at the QA inspection level. Built by an inspector, for inspectors. Currently in active development.</div>
+    </div>
+    <div class="product-stack">
+      <div class="stack-item">Microsoft Power Apps <span class="tag">Frontend</span></div>
+      <div class="stack-item">SharePoint Online <span class="tag">Data Layer</span></div>
+      <div class="stack-item">Power Automate <span class="tag">Workflows</span></div>
+      <div class="stack-item">AI Builder <span class="tag">Intelligence</span></div>
+      <div class="stack-item">Python + MCP <span class="tag">Automation</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONNECT ═══ -->
+<section id="connect" style="text-align:center; padding-bottom: var(--space-xl);">
+  <div class="section-label reveal" style="text-align:center;">// 004 — Connect</div>
+  <h2 class="section-title reveal" style="margin:0 auto var(--space-sm); text-align:center;">Ship It from the Sideline.</h2>
+  <p class="section-body reveal" style="margin:0 auto var(--space-md); text-align:center;">SideLineLabs is currently in build mode. If you're in the precast industry or interested in operational tooling, let's talk.</p>
+  <a href="mailto:blake@sidelinelabs.org" class="hero-cta reveal" style="display:inline-flex;">Get in touch <span class="arrow">→</span></a>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div>
+    <div class="footer-mark"><span class="slash">//</span>SideLineLabs<span class="slash">//</span></div>
+    <div class="footer-tagline">Practical software for real people.</div>
+  </div>
+  <div class="footer-right">
+    <p>© 2026 SideLineLabs LLC</p>
+    <p>Engineering the Margin.</p>
+    <p style="margin-top: 0.5rem;"><a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></p>
+  </div>
+</footer>
+
+<!-- ═══ SCROLL REVEAL ═══ -->
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

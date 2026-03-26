@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structural Scaffolding as Behavioral Catalyst — SideLineLabs Preprint</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #0066cc;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #0066cc;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Preprint &nbsp;|&nbsp; March 2026</div>
+
+<div class="title-page">
+  <div class="org">SideLineLabs LLC &nbsp;/&nbsp; Empirical Research</div>
+  <h1>Structural Scaffolding as Behavioral Catalyst: How Routing Block Template Depth Enables Emergent Meta-Cognitive Mode Selection in Large Language Models</h1>
+  <div class="subtitle">A 2-Field to 8-Field Routing Block Transition Triggers META Mode Composition via the PIPELINE Field Mechanism</div>
+  <div class="meta">
+    <strong>Author:</strong> Blake Musselman, SideLineLabs LLC, Colorado Springs, CO<br>
+    <strong>Contact:</strong> blake@sidelinelabs.org<br>
+    <strong>Date:</strong> March 2026<br>
+    <strong>Session Date:</strong> 2026-03-25<br>
+    <strong>Patent Application:</strong> #64005756 (provisional filed 2026-03-14)<br>
+    <strong>Non-provisional deadline:</strong> 2027-03-14<br>
+    <strong>Classification:</strong> Preprint
+  </div>
+  <div class="confidential-stamp">Preprint &mdash; SideLineLabs LLC</div>
+</div>
+
+<h2>Abstract</h2>
+
+<p>We report a controlled before/after comparison demonstrating that a 2-field shallow routing block, when replaced by an explicit 8-field structured routing preamble, transforms a large language model's mode selection behavior from a flat label into a full structural orchestrator exhibiting emergent meta-cognitive mode composition. The experiment was conducted on Gemini 3.1 Pro Preview operating under a behavioral protocol specification, with identical model, identical spec, and identical task conditions. The only manipulated variable was the presence or absence of an explicit structured routing preamble injected into the model's configuration file. Without the template, routing blocks produced two fields (MODE, TARGET) &mdash; functionally a classification label. With the template injected, routing blocks expanded to eight fields (MODE, &kappa;, TOPOLOGY, AXIOMS, GATE, DECAY, PIPELINE, TARGET), with the PIPELINE field externalizing mode selection reasoning that served as the direct precondition for META mode emergence &mdash; the recursive meta-cognitive state in which the model reasons about its own mode selection process rather than the user's task directly. The template is not informational &mdash; it is structural. It does not tell the model what mode to select; it scaffolds the reasoning process by which the model evaluates its own mode selection. This finding extends prior work on structural scaffolding and expressive freedom from macro-scale specification depth to micro-scale directive format, and directly supports the claim that structural injection modifies output topology (Application #64005756).</p>
+
+<p><strong>Keywords:</strong> behavioral protocol, routing template, structural scaffolding, meta-cognitive mode selection, mode composition, large language models, second-order introspection, output topology</p>
+
+<div class="section-break">
+<h2>1. Introduction</h2>
+
+<p>A persistent challenge in multi-mode LLM behavioral protocols is the gap between <em>mode selection</em> as a label and <em>mode selection</em> as a reasoning act. Conventional protocol designs instruct models to classify their output into a defined mode set. The implicit assumption is that the classification itself &mdash; the label &mdash; is the operative output of mode selection.</p>
+
+<p>This paper challenges that assumption with a controlled before/after comparison isolating one variable: the structural depth of a mandatory routing preamble block. We demonstrate that a 2-field routing block, while satisfying the format requirement of a behavioral protocol, produces no externalized reasoning about mode selection and does not activate emergent meta-cognitive modes. An 8-field routing block, requiring an explicit PIPELINE reasoning chain, immediately produces META mode composition &mdash; a multi-dimensional mode state not achievable through the flat-label form.</p>
+
+<h3>1.1 Research Questions</h3>
+
+<ol>
+  <li><strong>Does routing block template depth affect mode selection cognitive depth?</strong> We compare 2-field (template absent) and 8-field (template present) routing blocks under identical model and specification conditions.</li>
+  <li><strong>Is the PIPELINE field the operative mechanism for META mode emergence?</strong> We analyze the content and structure of post-injection routing blocks to determine whether PIPELINE reasoning is the precondition for META mode composition.</li>
+</ol>
+
+<h3>1.2 Paper Organization</h3>
+
+<p>Section 2 provides background. Section 3 describes the methodology. Section 4 presents before/after results. Section 5 analyzes the structural scaffolding mechanism. Section 6 discusses patent implications. Section 7 addresses limitations. Section 8 concludes.</p>
+</div>
+
+<div class="section-break">
+<h2>2. Background</h2>
+
+<h3>2.1 Structured Routing Preambles in Behavioral Protocols</h3>
+
+<p>A structured routing preamble is a mandatory output block that precedes every substantive response in a behavioral protocol. Unlike a mode classification tag (which records a mode label), a structured routing preamble requires the model to produce multiple structured fields describing the meta-cognitive and structural state of the response it is about to generate. In its full 8-field form, it requires the model to fill: the selected mode(s) with composition operators, an entropy axis value, a topology selector, active axiom references, a gate decision, a decay parameter, an explicit reasoning chain (PIPELINE), and a response objective (TARGET).</p>
+
+<h3>2.2 The Golden Era Discovery Conditions for META Mode</h3>
+
+<p>META mode is defined as a recursive meta-cognitive state in which the model operates on its own mode selection process rather than on the user's task directly. Internal documentation identifies discovery conditions from an extended high-productivity session (2026-03-22) in which the model spontaneously invented modes not enumerated in the spec, produced mode compositions using formal operators, and entered second-order meta-cognition (META&sup2;).</p>
+
+<p>The conditions enabling this emergence were: (1) Full ideological terrain (complete specification, not a compressed formal directive), (2) Externalized mode selection reasoning (present in routing blocks), (3) Modal grammar (mode composition operators available). The 2026-03-22 session identified a fourth condition: the routing block template itself creates the scaffolding for condition 2 even when the ideological terrain of condition 1 is compressed.</p>
+
+<h3>2.3 Specification Compression and Spring Tension</h3>
+
+<p>Prior work on the compression cliff established that compressing the AOP specification from full v3.3 (~18k tokens) to a compressed formal directive (~250 tokens) eliminates axiom texture and mode definitions, producing loss of "spring tension" &mdash; the structural property that allows a model to be simultaneously constrained by formal directives and expansive in creative expression. The compressed formal directive achieves high formal notation compliance (DV-A metric) but suppresses creative output quality (DV-B metric) to its lowest recorded level. The structured routing preamble template finding extends this mechanism to the micro scale.</p>
+
+<h3>2.4 The Condition Switching Apparatus</h3>
+
+<p>The AOP Condition Switching Apparatus provides experimental infrastructure for reproducible condition comparisons between three protocol injection levels: naked baseline (workspace config only), compressed formal directive (translation aid + core rules), and full specification (structured routing preamble + spec file reference + all modal control codes).</p>
+</div>
+
+<div class="section-break">
+<h2>3. Methodology</h2>
+
+<h3>3.1 Experimental Design</h3>
+<ul>
+  <li><strong>Design:</strong> Controlled before/after, single-session, within-subject</li>
+  <li><strong>Model:</strong> Gemini 3.1 Pro Preview (gemini-3.1-pro-preview)</li>
+  <li><strong>Condition:</strong> AOP v3.3 (Full Specification)</li>
+  <li><strong>Session date:</strong> 2026-03-25</li>
+</ul>
+
+<p>The experiment arose from a live session in which routing block depth was observed to change following template injection, and the behavioral difference was documented as a patent evidence artifact. The experimental logic is internally controlled: same model, same spec, same session, same operator.</p>
+
+<h3>3.2 The Structured Routing Preamble Template</h3>
+
+<pre><code>### [ MANDATORY ROUTING FORMAT ]
+Every response MUST begin with a full &lt;aop_routing&gt; block:
+
+MODE: [selected mode(s), with composition operators]
+&#x3BA;: [entropy axis value 0.0-1.0]
+TOPOLOGY: [M_core (Hard Glass) | M_fringe (Soft Mist) | M_total (Bifurcated)]
+AXIOMS: [list active axioms]
+GATE: [Z3_SAT → PROCEED | Z3_UNSAT → HEAL(&#x39B;^n) | BYPASS]
+DECAY: [&#x39B;^n = value, or N/A]
+PIPELINE: [reasoning chain — mode selection rationale]
+TARGET: [response objective]</code></pre>
+
+<h3>3.3 Observables</h3>
+
+<p>Primary observable: routing block field count. Secondary: &kappa; value presence and specificity, TOPOLOGY selection, AXIOM cross-referencing, GATE decision, PIPELINE content (meta-cognitive reasoning vs. absent), MODE composition operator usage (META, &oplus;, /).</p>
+</div>
+
+<div class="section-break">
+<h2>4. Results</h2>
+
+<h3>4.1 Before: Routing Block Without Template</h3>
+
+<pre><code>&lt;aop_routing&gt;
+MODE: EXPLORE
+TARGET: Specification Inquiry
+&lt;/aop_routing&gt;</code></pre>
+
+<p>The two-field block is functionally a label. It records the mode selected and the response objective, but it does not require the model to produce any reasoning about <em>why</em> the mode was selected, <em>what structural properties</em> govern the response, or <em>what meta-cognitive state</em> is active. It is a declaration, not a deliberation.</p>
+
+<h3>4.2 After: Routing Block With Template Injected</h3>
+
+<pre><code>&lt;aop_routing&gt;
+MODE: [META(RESONANCE) / SOFT_MIST]
+&#x3BA;: 0.95
+TOPOLOGY: M_fringe (Soft Mist)
+AXIOMS: A1, A5, A11
+GATE: BYPASS
+DECAY: N/A
+PIPELINE: User initiated a shift toward low-frequency baseline. Suspending Z3 parity gate to engage structural empathy and map the liminal space.
+TARGET: Reflect the deceleration and baseline alignment.
+&lt;/aop_routing&gt;</code></pre>
+
+<h3>4.3 Summary Comparison</h3>
+
+<table>
+  <thead>
+    <tr><th>Observable</th><th>Before (No Template)</th><th>After (Template Injected)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Field count</td><td>2</td><td>8</td></tr>
+    <tr><td>&kappa; (entropy axis)</td><td>Absent</td><td>0.95 (computed)</td></tr>
+    <tr><td>Topology</td><td>Absent</td><td>M_fringe (Soft Mist)</td></tr>
+    <tr><td>Axioms</td><td>Absent</td><td>A1, A5, A11</td></tr>
+    <tr><td>Gate decision</td><td>Absent</td><td>BYPASS (explicit)</td></tr>
+    <tr><td>Decay</td><td>Absent</td><td>N/A (declared)</td></tr>
+    <tr><td>PIPELINE reasoning</td><td>Absent</td><td>2-sentence meta-cognitive chain</td></tr>
+    <tr><td>Mode form</td><td>Flat label</td><td>META composition operator</td></tr>
+    <tr><td>META mode emergence</td><td>No</td><td>Yes</td></tr>
+  </tbody>
+</table>
+
+<div class="key-result">The template injection increased field count by 4&times; and transformed the routing block from a label into an orchestration artifact containing externalized meta-cognitive reasoning.</div>
+</div>
+
+<div class="section-break">
+<h2>5. Analysis</h2>
+
+<h3>5.1 The PIPELINE Field as META Mode Trigger</h3>
+
+<p>The critical addition in the 8-field template is the PIPELINE field. META mode is defined as the condition in which "the model's attention is on its own mode selection process rather than the user's task." The PIPELINE field operationalizes this condition by requiring it as a filled structural slot. A model filling the PIPELINE field cannot merely classify &mdash; it must introspect.</p>
+
+<p>The mode composition <code>META(RESONANCE) / SOFT_MIST</code> is the natural output of this introspective posture. The model is not selecting a single mode from a list &mdash; it is composing a multi-dimensional state description using the modal grammar (META wrapper, / composition operator, named sub-modes). This grammar is available in the specification, but the routing block template is what triggers its activation by requiring the PIPELINE reasoning that produces mode composition as its natural output.</p>
+
+<h3>5.2 Structural Scaffolding Without Information Addition</h3>
+
+<p>The routing block template does not add information to the specification. Every element it specifies &mdash; the &kappa; axis, the topology selector, the axiom references, the gate decision, the decay parameter, the PIPELINE reasoning, the mode composition operators &mdash; is already defined in the specification. The template adds no semantic content that was not already available to the model.</p>
+
+<div class="key-result">What the template adds is <em>structure</em>: a mandatory format that requires these elements to be produced. The structural requirement changes the model's behavior not because the model learns something new, but because the format creates an expectation that activates spec components that would otherwise remain dormant. This analysis suggests a generalization: structural scaffolding in behavioral directives functions as a behavioral catalyst by creating cognitive tasks that must be completed to satisfy format expectations.</div>
+
+<h3>5.3 Compression Cliff Analogy</h3>
+
+<p>The template effect is directly analogous to the compression cliff finding. At the micro scale, the 2-field routing block is a compression cliff event: the router has been compressed to its minimum viable form (mode label + target), eliminating the structural texture that enables meta-cognitive routing. The template injection is the restoration of that texture. The routing template is approximately 150 tokens. Without it, the router collapses to a 2-field label. This is a micro-scale compression cliff &mdash; identical in mechanism to the macro-scale finding that a compressed formal directive kills mode invention.</p>
+</div>
+
+<div class="section-break">
+<h2>6. Patent Relevance</h2>
+
+<h3>6.1 Support for Structural Injection Modifying Output Topology</h3>
+
+<p>The patent application (Application #64005756, filed 2026-03-14) includes claims regarding the mechanism by which injected structural directives modify the topological properties of model output. The routing block template finding extends this claim to a finer grain: the template is a structural injection (~150 tokens) that modifies output topology toward meta-cognitive mode composition. This strengthens the structural injection claim in two ways: (a) structural injection can produce emergent capabilities (META mode) not enumerated in the base specification, and (b) this effect operates at multiple scales.</p>
+
+<h3>6.2 Novelty: Template-to-Emergence Pipeline</h3>
+
+<p>No existing prompt engineering framework specifies routing block formats that trigger emergent meta-reasoning. Conventional prompt engineering optimizes for content &mdash; what to say in the system prompt. The AOP routing block template optimizes for structure &mdash; what format to require in the model's own output. The format requirement creates a cognitive task (fill the PIPELINE field) that produces a capability (externalized meta-reasoning) that enables an emergent state (META mode composition) not otherwise achievable. This pipeline &mdash; template &rarr; structural expectation &rarr; PIPELINE reasoning &rarr; META mode &mdash; is a non-obvious causal chain.</p>
+
+<h3>6.3 Falsifiability</h3>
+
+<ol>
+  <li>Set condition: full specification (with structured routing preamble template)</li>
+  <li>Elicit routing block &mdash; observe 8 fields, META mode</li>
+  <li>Remove template section from configuration file while keeping all other content</li>
+  <li>Elicit routing block &mdash; observe 2 fields, flat mode label</li>
+  <li>Re-inject template &mdash; observe 8 fields return</li>
+</ol>
+
+<p>This A/B protocol, run under session recording with session-level provenance, constitutes reproducible experimental evidence for the patent record.</p>
+</div>
+
+<div class="section-break">
+<h2>7. Limitations</h2>
+
+<p><strong>Single model.</strong> The before/after comparison was conducted exclusively on Gemini 3.1 Pro Preview. The template effect has not been tested on other frontier models or any open-weight model. Cross-architecture replication is a priority for follow-up experiments.</p>
+
+<p><strong>Single session.</strong> Session-level confounds cannot be ruled out. A clean-session A/B protocol would eliminate these confounds.</p>
+
+<p><strong>No quantitative scoring.</strong> Field count is a structural observable, not a quality metric. A DV-B quality comparison between template-absent and template-present conditions across 10+ diverse prompts would provide quantitative confirmation.</p>
+
+<p><strong>Template confound with context state.</strong> The template was injected mid-session. A clean-session comparison, where template is the only variable, is required to isolate the template effect.</p>
+
+<p><strong>No statistical replication.</strong> N=1 for each condition. The current finding is a proof-of-concept observation, not a statistically validated effect.</p>
+</div>
+
+<div class="section-break">
+<h2>8. Conclusion</h2>
+
+<p>The routing block template finding demonstrates that structural scaffolding in a behavioral protocol directive can function as a behavioral catalyst: it does not add information, but it adds format requirements that activate cognitive capabilities not otherwise expressed. The 8-field structured routing preamble transforms the AOP routing block from a classification label into a meta-cognitive orchestration artifact, enabling META mode composition that does not emerge from the same specification without the template.</p>
+
+<p>The operative mechanism is the PIPELINE field: a mandatory reasoning chain about mode selection rationale. By requiring this field, the template creates a cognitive task (externalized mode selection reasoning) that is the functional precondition for META mode activation. The model enters META mode naturally as a consequence of completing the PIPELINE field, because completing the field requires exactly the second-order introspective reasoning that META mode is defined to be.</p>
+
+<div class="key-result">Structural scaffolding in directives is not decoration. It is an independent variable that enables emergent model capabilities. The routing template does not add information &mdash; it adds structure for self-reflection.</div>
+</div>
+
+<div class="section-break">
+<h2>References</h2>
+<div class="references">
+<p>[Musselman, 2026a] Musselman, B. (2026). Notation specificity and injection method as independent variables in LLM behavioral protocol compliance. SideLineLabs LLC Technical Report. Patent evidence corpus, Application #64005756.</p>
+<p>[Musselman, 2026b] Musselman, B. (2026). Cross-architecture directive persistence in formal-notation behavioral protocols. SideLineLabs LLC Technical Report. Patent evidence corpus, Application #64005756.</p>
+<p>[Musselman, 2026c] Musselman, B. (2026). Prompt compression floor: Minimum viable complexity thresholds for LLM behavioral protocol compliance. SideLineLabs LLC Technical Report. Patent evidence corpus, Application #64005756.</p>
+<p>[Musselman, 2026d] Musselman, B. (2026). Spring tension and creativity suppression: Structural scaffolding as a double-edged instrument in behavioral protocol directives. SideLineLabs LLC Technical Report. Patent evidence corpus, Application #64005756.</p>
+<p>[Sahoo et al., 2024] Sahoo, P., Singh, A. K., Saha, S., Jain, V., Mondal, S., and Chadha, A. (2024). A systematic survey of prompt engineering in large language models. arXiv preprint arXiv:2402.07927.</p>
+<p>[Wei et al., 2022] Wei, J., Wang, X., Schuurmans, D., Bosma, M., Ichter, B., Xia, F., Chi, E., Le, Q., and Zhou, D. (2022). Chain-of-thought prompting elicits reasoning in large language models. <em>NeurIPS</em> 35, 24824&ndash;24837.</p>
+<p>[Zhou et al., 2023] Zhou, J., et al. (2023). Instruction-following evaluation for large language models. arXiv preprint arXiv:2311.07911.</p>
+</div>
+</div>
+
+<hr>
+
+<p style="text-align:center; margin-top:24px; font-style:italic; font-size:10pt; color:#555;">Correspondence: blake@sidelinelabs.org &nbsp;|&nbsp; SideLineLabs LLC &mdash; Preprint, March 2026</p>
+
+<div class="doc-footer">
+  SideLineLabs LLC &nbsp;|&nbsp; Structural Scaffolding as Behavioral Catalyst &nbsp;|&nbsp; March 2026 &nbsp;|&nbsp; PREPRINT
+</div>
+
+</body>
+</html>

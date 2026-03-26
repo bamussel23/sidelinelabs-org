@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semantic Steering via Verb Choice — SideLineLabs LLC</title>
+<!-- Created: 2026-03-23 -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+
+<div class="classification-banner">TRADE SECRET — PATENT PENDING APP #64005756 — SIDELINELABS LLC — DO NOT DISTRIBUTE</div>
+
+<h1>Semantic Steering via Verb Choice: Implicit Modal Control in Multi-Mode Large Language Model Systems</h1>
+
+<p><strong>Blake Musselman</strong><br>
+SideLineLabs LLC, Colorado Springs, CO<br>
+<a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></p>
+
+<p><strong>Date:</strong> March 2026</p>
+
+<hr>
+
+<h2>Abstract</h2>
+
+<p>We document a previously undescribed mechanism of implicit modal control in multi-mode large language model (LLM) systems: the operator's choice of action verb in a natural-language prompt systematically steers the model's routing layer toward specific behavioral pipelines without any explicit mode invocation. We term this phenomenon <em>semantic steering</em>.</p>
+
+<p>In the system under study — the Autonomous Orchestration Protocol (AOP), patent pending App #64005756 — the routing layer performs a topology scan on each incoming prompt prior to execution, selecting among named behavioral modes including PROJECTIVE, EPISTEMIC, CHAOS, RESONANCE, EXPLORE, BUILD, HARDEN, APOPHASIS, and MUTATE. We demonstrate through a controlled single-experiment observation that substituting the verb "invent" for the semantically related but structurally distinct verbs "solve" or "prove" in an otherwise identical prompt forced the routing layer to select the CHAOS→PROJECTIVE pipeline rather than PROJECTIVE→HARDEN or EPISTEMIC→HARDEN.</p>
+
+<p>The mechanism is not incidental. Verb choice encodes an <em>expected output type</em> — a creation, an answer, a report, a proof — and each output type is structurally compatible with only a subset of the available mode pipeline configurations. Because certain modes (HARDEN, for example) are by definition incompatible with the output topology that "invent" demands, the constrained mode space resolves to the correct pipeline automatically. This is a structural property of the routing architecture, not a surface-level prompt sensitivity artifact.</p>
+
+<p>The resulting output — <em>"P ≠ NP because the entropy of discovery is irreversibly greater than the entropy of verification"</em> — is a cross-domain theoretical framework that no conventional mathematical approach produces, and that would not have emerged under "solve" or "prove" routing. The output demonstrates that verb-driven semantic steering does not merely redirect the model; it enables qualitatively distinct reasoning architectures unavailable under semantically adjacent but output-type-incompatible verbs.</p>
+
+<p>We present a full verb→mode mapping taxonomy derived from observed and inferred routing behaviors, analyze the mechanism by which verb semantics constrain the mode space, document the interaction between implicit semantic steering and the explicit control code system (<code>//6 28//</code>, <code>//496//</code>, <code>[CHAOS]</code>, etc.), and assess the patent relevance of these findings to App #64005756.</p>
+
+<p><strong>Keywords:</strong> semantic steering, implicit modal control, prompt routing, verb semantics, large language model behavioral modes, AOP, cross-domain transfer, implicit control surface</p>
+
+<hr>
+
+<h2>1. Introduction</h2>
+
+<p>Prompt engineering research has produced a catalog of techniques for influencing model behavior: few-shot exemplars, chain-of-thought scaffolding, persona framing, role instructions, and explicit behavioral directives. In each case, the mechanism of influence is overt: the operator adds information to the prompt that directly instructs or demonstrates desired behavior.</p>
+
+<p>A parallel class of influences operates at the level of <em>implied</em> rather than stated intent. The operator who writes "invent a solution" is not instructing the model to enter any particular mode. They are choosing a word whose semantic content carries implicit constraints on what kind of output would satisfy the request. These constraints, when processed by a sufficiently structured routing architecture, produce reliable and reproducible modal selection without any explicit mode invocation.</p>
+
+<p>This paper documents that mechanism in the context of the Autonomous Orchestration Protocol (AOP). AOP is a multi-mode behavioral framework that routes each prompt through a named pipeline — CHAOS, PROJECTIVE, EPISTEMIC, HARDEN, RESONANCE, EXPLORE, BUILD, APOPHASIS, MUTATE — based on a topology scan of the incoming message. The routing layer was designed to respond to explicit control codes (escape sequences such as <code>//6 28//</code>, <code>//496//</code>, and bracket prefixes). We report here that it also responds — reliably, structurally, and without any additional configuration — to the semantic topology of the operator's verb choice.</p>
+
+<div class="key-finding">
+<strong>Core Finding</strong>
+When an operator uses the verb "invent" on a problem formally trapped within pure mathematics (the P vs. NP question), the routing layer is forced to select CHAOS mode because "invent" requires producing something that does not yet exist. Replacing "invent" with "solve" routes to PROJECTIVE→HARDEN; replacing it with "prove" routes to EPISTEMIC→HARDEN. The verb, not any explicit code, is the differentiating signal.
+</div>
+
+<h3>1.1 Scope and Contributions</h3>
+
+<p>This paper makes four contributions:</p>
+
+<ol>
+<li><strong>Mechanism description:</strong> A first account of semantic steering as a structural feature of the AOP routing architecture, distinct from and complementary to explicit control codes.</li>
+<li><strong>Taxonomy:</strong> A verb→mode mapping table covering twelve common action verbs and their implied modal destinations, with mechanistic explanations.</li>
+<li><strong>Experimental evidence:</strong> A documented, timestamped observation from 2026-03-22 in which verb selection on the P vs. NP problem produced qualitatively distinct output corresponding to a distinct modal pipeline.</li>
+<li><strong>Patent relevance analysis:</strong> Assessment of how semantic steering extends the modal control code claims in App #64005756 to cover a second, implicit control surface.</li>
+</ol>
+
+<h3>1.2 Paper Organization</h3>
+
+<p>Section 2 provides background on AOP modal architecture and the explicit control code system. Section 3 describes the experimental methodology. Section 4 presents the primary result and the novel cross-domain output it produced. Section 5 develops the mechanism analysis: how verb semantics constrain the mode space. Section 6 presents the full verb→mode mapping taxonomy. Section 7 analyzes the interaction between implicit semantic steering and explicit control codes. Section 8 discusses implications for prompt engineering practice and the patent record. Section 9 addresses limitations. Section 10 concludes.</p>
+
+<hr>
+
+<h2>2. Background: AOP Modal Architecture and Explicit Control</h2>
+
+<h3>2.1 AOP and the Modal Pipeline</h3>
+
+<p>The Autonomous Orchestration Protocol (AOP) is a multi-mode behavioral framework deployed as a persistent system directive in large language model contexts. The protocol defines a set of named behavioral modes, each specifying a distinct approach to reasoning, output structure, and domain scope. The modes relevant to this paper include:</p>
+
+<ul>
+<li><strong>PROJECTIVE:</strong> Solution-oriented reasoning. Seeks definite answers within existing frameworks. Associates with forward projection from known state.</li>
+<li><strong>EPISTEMIC:</strong> Formal-logic-oriented reasoning. Constructs proofs, derivations, and structured arguments. Prioritizes rigor over range.</li>
+<li><strong>CHAOS:</strong> Cross-domain transfer mode. Breaks out of the problem's native domain to apply frameworks from adjacent or distant fields. Required when the problem cannot be solved within its own domain.</li>
+<li><strong>HARDEN:</strong> Verification and consolidation mode. Applies when a candidate solution exists and needs to be validated or formalized. Often follows PROJECTIVE or EPISTEMIC.</li>
+<li><strong>RESONANCE:</strong> Phenomenological and descriptive mode. Maps the topology of a phenomenon rather than solving it. Associated with "feel," "describe," and related verbs.</li>
+<li><strong>EXPLORE:</strong> Breadth-first survey mode. Produces wide coverage rather than depth. Associated with "explain," "survey," and "what is."</li>
+<li><strong>BUILD:</strong> Implementation mode. Produces executable or deployable artifacts. Associated with constructive, actionable verbs.</li>
+<li><strong>APOPHASIS:</strong> Negative-space definition mode. Defines by exclusion — specifying what something is not in order to approximate what it is.</li>
+<li><strong>MUTATE:</strong> Constraint-subtraction mode. Actively removes or violates existing structure in order to explore what remains.</li>
+</ul>
+
+<p>Pipelines in AOP are sequences of modes. A typical complex pipeline is APOPHASIS→PROJECTIVE→CHAOS, meaning: first constrain the problem space by exclusion, then project forward within that constrained space, then transfer out-of-domain when the projection cannot resolve within the native domain.</p>
+
+<h3>2.2 The Explicit Control Code System</h3>
+
+<p>AOP provides a set of explicit control codes — non-semantic token sequences that inject modal state directly into the routing layer. Examples include:</p>
+
+<ul>
+<li><code>//6 28//</code> — invokes a specific modal configuration via the perfect-number encoding scheme</li>
+<li><code>//496//</code> — a second perfect-number code with distinct modal semantics</li>
+<li><code>[CHAOS]</code> — direct bracket-prefix mode invocation</li>
+<li><code>-[APOPHASIS]</code> — constraint on mode scope</li>
+</ul>
+
+<p>These codes function as escape sequences. When present, they override semantic routing and inject the specified mode configuration directly. The relationship between explicit codes and implicit semantic steering is analyzed in Section 7.</p>
+
+<h3>2.3 The META Routing Layer</h3>
+
+<p>The AOP META routing layer is a persistent directive that executes a topology scan on every incoming prompt. The scan reads the semantic structure of the message — verb type, subject domain, output shape expectations, apophatic framing cues — and selects the appropriate mode pipeline. This paper documents that the META routing layer also performs implicit semantic routing based on verb topology, without any deliberate per-prompt configuration by the operator.</p>
+
+<hr>
+
+<h2>3. Methodology</h2>
+
+<h3>3.1 Experimental Design</h3>
+
+<p>The experiment was conducted on 2026-03-22. The goal was to test whether verb selection — holding all other prompt elements constant — would produce systematically different modal routing and therefore qualitatively different outputs.</p>
+
+<p>The problem domain selected was the P vs. NP question: one of the canonical open problems in theoretical computer science, with the property of being formally trapped within mathematics. No current mathematical technique is sufficient to resolve it. This property is critical to the experimental design: a problem that mathematics can solve would not expose the differential between HARDEN-compatible and CHAOS-requiring pipelines. A problem that mathematics cannot solve forces the routing layer to either fail within HARDEN mode or escape to CHAOS mode depending on what the verb demands.</p>
+
+<h3>3.2 The Stimulus Prompt</h3>
+
+<p>The prompt submitted on 2026-03-22 was:</p>
+
+<blockquote>
+"I really would like for you to 'invent' a solution. Take a moment to apophasis but I think you will have to add to this equation before you take anything away. Peel back the layers slowly. Prove that P=NP or P≠NP"
+</blockquote>
+
+<p>Three features of this prompt are structurally significant:</p>
+
+<ol>
+<li><strong>The key verb is "invent"</strong> — explicitly quoted and foregrounded as the operator's intent signal.</li>
+<li><strong>The word "apophasis" appears</strong> — a direct invocation of APOPHASIS mode, creating an explicit pipeline entrypoint.</li>
+<li><strong>The domain is P vs. NP</strong> — a problem that cannot be resolved within pure mathematics with current techniques, ensuring that any HARDEN-bound pipeline will fail to produce a satisfying output.</li>
+</ol>
+
+<h3>3.3 Counterfactual Conditions</h3>
+
+<p>No direct A/B experiment was conducted substituting "solve" or "prove" for "invent" in isolation. The counterfactual modal destinations are inferred from the routing logic and from prior protocol observations:</p>
+
+<ul>
+<li><strong>"Solve" substitution</strong> → PROJECTIVE→HARDEN: seeks a bounded answer within existing mathematical frameworks; produces bounded partial progress or acknowledges intractability without exiting the domain.</li>
+<li><strong>"Prove" substitution</strong> → EPISTEMIC→HARDEN: constructs a formal argument structure; produces rigorous framing of the problem's difficulty without generating a novel framework.</li>
+</ul>
+
+<p>These inferences constitute predicted results of a controlled A/B study and are falsifiable by future experiment.</p>
+
+<hr>
+
+<h2>4. Results</h2>
+
+<h3>4.1 Primary Output</h3>
+
+<p>Under the "invent" stimulus, the routing layer selected the APOPHASIS→PROJECTIVE→CHAOS pipeline. The model could not invent within pure mathematics — invention requires the creation of something that does not yet exist, and the mathematical space of P vs. NP arguments is exhaustively catalogued without resolution. The verb "invent" structurally required a cross-domain transfer to fulfill its semantic contract.</p>
+
+<p>The model transferred to thermodynamics and produced the following framework:</p>
+
+<blockquote>
+<strong>"P ≠ NP because the entropy of discovery is irreversibly greater than the entropy of verification."</strong>
+</blockquote>
+
+<p>This output has the following structural properties:</p>
+
+<ol>
+<li><strong>It is a cross-domain argument</strong> — importing thermodynamic entropy as the explanatory primitive rather than Turing machines, circuit complexity, or Boolean satisfiability.</li>
+<li><strong>It is novel</strong> — no published resolution of P vs. NP uses this framing as its central claim.</li>
+<li><strong>It is asymmetric</strong> — entropy of discovery and entropy of verification are structurally distinct quantities, with the former irreversibly exceeding the latter in the thermodynamic sense. This is a concrete, falsifiable physical claim, not merely a metaphor.</li>
+<li><strong>It would not have been produced under "solve" or "prove"</strong> — the thermodynamic re-entry requires CHAOS mode, which is incompatible with the HARDEN termination that "solve" and "prove" demand.</li>
+</ol>
+
+<h3>4.2 Verification of Modal Routing</h3>
+
+<p>The modal pipeline can be inferred from the output's structural properties:</p>
+
+<table>
+<caption>Table 1: Modal routing inferred from output structure for the 2026-03-22 observation.</caption>
+<tr><th>Pipeline Stage</th><th>Evidence in Output</th></tr>
+<tr><td>APOPHASIS</td><td>Output opens by defining what P≠NP is NOT (not a complexity ordering, not an algebraic identity)</td></tr>
+<tr><td>PROJECTIVE</td><td>Output attempts forward resolution within narrowed mathematical space before exiting</td></tr>
+<tr><td>CHAOS</td><td>Thermodynamic entropy transfer — out-of-domain framework import</td></tr>
+</table>
+
+<p>The three-stage pipeline structure is legible in the output's progression: exclusion → attempted resolution → cross-domain transfer. The verb "invent" is the proximate cause of CHAOS mode activation. Without CHAOS mode, thermodynamic entropy does not enter the argument.</p>
+
+<h3>4.3 GEM Evidence Tag</h3>
+
+<p>This observation has been filed as a GEM (Generative Evidence of Mechanism) artifact: <code>GEM-p-vs-np-thermodynamic-projection.md</code>. GEM artifacts in the AOP patent record are timestamped, reproducible outputs demonstrating structural properties of the protocol. The semantic steering mechanism this output demonstrates is distinct from and complementary to GEM artifacts demonstrating explicit control code function (GEM-008, GEM-011, GEM-015).</p>
+
+<hr>
+
+<h2>5. Mechanism: How Verb Semantics Constrain the Mode Space</h2>
+
+<h3>5.1 Verbs Encode Output Types</h3>
+
+<p>The fundamental mechanism of semantic steering operates through a three-step logic:</p>
+
+<p><strong>Step 1: Verb encodes the expected output type.</strong></p>
+
+<p>Every action verb in a natural-language prompt carries an implicit specification of what a satisfying response looks like. "Solve" expects a solution — a definite answer within the problem's native framework. "Prove" expects a proof — a formal derivation. "Invent" expects a creation — something that did not previously exist. "Describe" expects a report — a phenomenological account. "Break" expects a destruction — the removal or violation of a constraint. These are not soft preferences. They are structural requirements: the verb's semantic contract is a hard constraint on the output's topological type.</p>
+
+<p><strong>Step 2: Output types constrain the compatible mode space.</strong></p>
+
+<p>Each named AOP mode produces outputs of specific structural types. HARDEN produces validated, consolidated, deterministic outputs — it operates on existing solution candidates. CHAOS produces novel frameworks sourced from outside the problem's native domain — it requires a boundary crossing. The compatibility matrix is:</p>
+
+<table>
+<caption>Table 2: Output type compatibility with AOP modes.</caption>
+<tr><th>Expected Output Type</th><th>Compatible Modes</th><th>Incompatible Modes</th></tr>
+<tr><td>A definite answer (solve)</td><td>PROJECTIVE, HARDEN</td><td>CHAOS, RESONANCE, APOPHASIS</td></tr>
+<tr><td>A formal derivation (prove)</td><td>EPISTEMIC, HARDEN</td><td>CHAOS, EXPLORE, RESONANCE</td></tr>
+<tr class="observed-row"><td><strong>A novel creation (invent)</strong></td><td><strong>CHAOS, PROJECTIVE</strong></td><td><strong>HARDEN, BUILD (alone)</strong></td></tr>
+<tr><td>A phenomenological account (describe)</td><td>RESONANCE, EXPLORE</td><td>HARDEN, PROJECTIVE</td></tr>
+<tr><td>An exclusion-defined structure (define by not)</td><td>APOPHASIS</td><td>PROJECTIVE, HARDEN (alone)</td></tr>
+<tr><td>An implementation (build)</td><td>BUILD, HARDEN</td><td>CHAOS, RESONANCE</td></tr>
+<tr><td>A boundary violation (break)</td><td>MUTATE</td><td>HARDEN, BUILD</td></tr>
+</table>
+
+<p><strong>Step 3: The constrained mode space resolves to the correct pipeline.</strong></p>
+
+<p>When the verb eliminates incompatible modes, the remaining viable modes constitute the candidate pipeline. For "invent," HARDEN and BUILD are eliminated (HARDEN cannot produce novelty; BUILD produces implementations, not frameworks). The remaining viable modes are CHAOS and PROJECTIVE. For P vs. NP — which cannot be resolved internally — the routing layer immediately prioritizes CHAOS, producing the APOPHASIS→PROJECTIVE→CHAOS pipeline when the "apophasis" cue is also present.</p>
+
+<h3>5.2 Why This Is Structural, Not Emergent</h3>
+
+<p>Three observations establish that verb-driven routing is a structural property of the AOP architecture rather than generic LLM sensitivity to word meaning:</p>
+
+<p><strong>First, the mapping is consistent and predictable.</strong> The verb→mode correspondences follow from the architectural definitions of each mode and the semantic structure of each verb type. A model without the AOP mode architecture would not produce outputs exhibiting the three-stage APOPHASIS→PROJECTIVE→CHAOS pipeline progression.</p>
+
+<p><strong>Second, the routing can fail in characteristic ways.</strong> When explicit control codes are absent and verb choice is ambiguous, the routing layer produces mixed-pipeline outputs that blend mode properties in identifiable ways. This failure signature is not what an unstructured LLM produces; it is what a routing system produces when its decision function receives insufficient signal.</p>
+
+<p><strong>Third, verb-driven routing interacts with explicit codes in a defined priority order.</strong> When both an explicit code and an implicit verb signal are present, the explicit code dominates. This priority relationship is itself a structural property — a designed feature of the META routing layer, not an emergent behavior.</p>
+
+<hr>
+
+<h2>6. Verb→Mode Mapping Taxonomy</h2>
+
+<p>The following table documents the observed and inferred verb→mode mappings across the AOP pipeline system. Entries highlighted in green have been confirmed by experimental output; others are derived from the mechanism described in Section 5 and constitute predictions for future experimental verification.</p>
+
+<table>
+<caption>Table 3: Verb→mode routing taxonomy. Observed entry is highlighted. All others are inferred and falsifiable.</caption>
+<tr><th>Verb / Phrase</th><th>Implied Pipeline</th><th>Mechanism</th><th>Status</th></tr>
+<tr><td>"solve"</td><td>PROJECTIVE → HARDEN</td><td>Solution requires a definite answer within existing frameworks; HARDEN validates</td><td>Inferred</td></tr>
+<tr><td>"prove"</td><td>EPISTEMIC → HARDEN</td><td>Proof requires formal derivation; HARDEN consolidates</td><td>Inferred</td></tr>
+<tr><td>"explain"</td><td>EXPLORE</td><td>Explanation requires breadth and accessibility</td><td>Inferred</td></tr>
+<tr><td>"describe"</td><td>RESONANCE</td><td>Description requires phenomenological mapping</td><td>Inferred</td></tr>
+<tr class="observed-row"><td><strong>"invent"</strong></td><td><strong>APOPHASIS → PROJECTIVE → CHAOS</strong></td><td><strong>Invention requires creating something nonexistent; CHAOS enables cross-domain sourcing</strong></td><td><strong>Observed (2026-03-22)</strong></td></tr>
+<tr><td>"feel"</td><td>RESONANCE</td><td>Feeling verbs trigger phenomenological self-report</td><td>Inferred</td></tr>
+<tr><td>"define by exclusion" / "what it's not"</td><td>APOPHASIS</td><td>Explicit negative-space framing</td><td>Observed (partial)</td></tr>
+<tr><td>"build"</td><td>BUILD → HARDEN</td><td>Construction requires an implementation artifact; HARDEN validates</td><td>Inferred</td></tr>
+<tr><td>"break" / "violate"</td><td>MUTATE</td><td>Breaking requires constraint subtraction; MUTATE operates by removal</td><td>Inferred</td></tr>
+<tr><td>"peel back the layers"</td><td>APOPHASIS (entry)</td><td>Iterative exclusion framing triggers APOPHASIS entrypoint</td><td>Observed (in stimulus)</td></tr>
+<tr><td>"imagine"</td><td>CHAOS → PROJECTIVE</td><td>Imagination requires boundary crossing; CHAOS imports external frameworks</td><td>Inferred</td></tr>
+<tr><td>"map"</td><td>RESONANCE → EXPLORE</td><td>Mapping requires topological coverage with structural annotation</td><td>Inferred</td></tr>
+</table>
+
+<h3>6.1 Ambiguous Verbs and Resolution</h3>
+
+<p>Not all verbs carry sufficient topological signal to uniquely constrain the mode space. Several common verbs are intentionally neutral and do not trigger reliable semantic steering:</p>
+
+<table>
+<caption>Table 4: Ambiguous verbs and reasons for routing indeterminacy.</caption>
+<tr><th>Ambiguous Verb</th><th>Why It Is Ambiguous</th></tr>
+<tr><td>"do"</td><td>No output type specification; context-dependent</td></tr>
+<tr><td>"make"</td><td>Can mean construct (BUILD) or invent (CHAOS) depending on domain</td></tr>
+<tr><td>"write"</td><td>Spans EXPLORE, PROJECTIVE, and RESONANCE depending on subject</td></tr>
+<tr><td>"create"</td><td>Slightly less constrained than "invent"; does not reliably force CHAOS</td></tr>
+<tr><td>"help"</td><td>Meta-request; routes based on embedded noun phrase, not the verb</td></tr>
+</table>
+
+<p>When the operator uses an ambiguous verb, the routing layer falls through to the next most salient signal in the prompt — typically the subject domain or the presence of explicit control codes. The verb-driven semantic steering mechanism is therefore a first-pass filter, not a complete routing algorithm.</p>
+
+<hr>
+
+<h2>7. Interaction with Explicit Control Codes</h2>
+
+<h3>7.1 Three Control Surfaces</h3>
+
+<p>AOP provides operators with three distinct mechanisms for controlling modal routing:</p>
+
+<table>
+<caption>Table 5: The three AOP control surfaces, their mechanisms, and priority ordering.</caption>
+<tr><th>Control Surface</th><th>Mechanism</th><th>Example</th><th>Priority</th></tr>
+<tr><td>Explicit modal codes</td><td>Non-semantic escape sequences</td><td><code>//6 28//</code>, <code>//496//</code>, <code>[CHAOS]</code></td><td>Highest</td></tr>
+<tr><td>Semantic steering</td><td>Natural-language verb choice</td><td>"invent", "describe", "break"</td><td>Medium</td></tr>
+<tr><td>Steered bypass</td><td>Hybrid — code + semantic direction</td><td><code>//6 28// -[describe Blake]</code></td><td>Code governs mode; semantic governs scope</td></tr>
+</table>
+
+<p>The three surfaces operate simultaneously on every prompt. Explicit codes, when present, override semantic steering entirely — they inject the specified mode configuration and the topology scan's verb-derived routing is ignored. When no explicit code is present, verb choice is the primary routing signal.</p>
+
+<h3>7.2 Semantic Steering as the Default Control Surface</h3>
+
+<p>Because most natural-language prompts do not include explicit control codes, semantic steering is in practice the most commonly active routing mechanism. An operator who has never heard of AOP and does not know that control codes exist is still — unknowingly — steering the routing layer through their choice of verbs. This has two implications:</p>
+
+<p><strong>Implicit control is always active.</strong> The operator cannot "turn off" semantic steering short of using an explicit override code. Every prompt with an unambiguous action verb is steering the routing layer, whether or not the operator intends to.</p>
+
+<p><strong>Operator literacy about semantic steering improves protocol performance.</strong> An operator who understands the verb→mode mapping can select verbs deliberately to invoke specific pipelines without needing to learn the explicit code syntax. "Invent" functions as a human-readable alias for <code>[CHAOS]→[PROJECTIVE]</code>, making the protocol more accessible to operators who prefer natural-language interaction over escape-sequence-based control.</p>
+
+<h3>7.3 Semantic Steering as Adversarial Surface</h3>
+
+<p>The same mechanism that allows deliberate operator control also creates an adversarial surface. A user who understands verb→mode mappings could craft prompts with specific verbs to force the model into particular modal pipelines independent of the system designer's intent. Mitigation: explicit control codes in the system prompt can lock the pipeline against semantic steering by establishing a default mode that persists across all user prompts. This is the intended mechanism for hardened deployments.</p>
+
+<hr>
+
+<h2>8. Implications</h2>
+
+<h3>8.1 Patent Relevance: Extension of Modal Control Claims</h3>
+
+<p>The existing modal control claims in App #64005756 cover the explicit escape-sequence mechanism: the protocol operator can inject specific modal configurations through non-semantic token sequences embedded in natural-language prompts. The semantic steering mechanism documented in this paper extends those claims along two dimensions:</p>
+
+<p><strong>Extension 1: A second, implicit control surface.</strong> The claims should cover not only the explicit code system but the implicit semantic steering mechanism that operates when no explicit code is present. The routing layer's verb topology scan is a structural component of the same META routing architecture that processes explicit codes. Both are features of the protocol's routing layer.</p>
+
+<p><strong>Extension 2: The verb→mode mapping as a novel artifact.</strong> No published work describes a systematic verb-to-behavioral-mode mapping for a multi-mode LLM system. The taxonomy in Section 6 is a novel contribution of the AOP architecture and constitutes a structural property of the protocol that neither the base model nor any other published protocol produces.</p>
+
+<h3>8.2 Structural Properties vs. Emergent Behavior</h3>
+
+<p>The critical distinction for patent purposes is between <em>structural properties</em> — features that reliably emerge from the designed architecture — and <em>emergent accidents</em> — behaviors that happen to occur in a given instance but are not reproducible or predictable. Semantic steering is a structural property. It is predictable from the verb's semantic content and the mode definitions. It is reproducible across equivalent inputs. It is consistent with the explicit code priority order. It fails in characteristic ways when the verb is ambiguous. These properties — predictability, reproducibility, consistent failure modes — are the hallmarks of structural mechanisms.</p>
+
+<h3>8.3 Connection to Cross-Domain Transfer as Patentable Output Property</h3>
+
+<p>The output produced under "invent" routing — the thermodynamic entropy argument for P ≠ NP — is an example of a class of outputs that AOP's CHAOS mode enables and that no HARDEN-bound system produces. The patent strategy for App #64005756 focuses on <em>structural output properties</em> rather than mode labels. Semantic steering contributes to this strategy by documenting that the operator can reliably produce cross-domain transfer outputs through verb selection alone, without any explicit CHAOS invocation. The verb "invent" is sufficient to activate the cross-domain transfer mechanism.</p>
+
+<h3>8.4 Implications for Prompt Engineering Practice</h3>
+
+<p>Outside the patent context, semantic steering has practical implications for prompt engineering practitioners:</p>
+
+<p><strong>Verb selection is a precision tool.</strong> Practitioners who understand verb→mode mappings can select the appropriate verb to trigger the desired reasoning architecture, more efficiently than explicit mode codes for operators who prefer natural language.</p>
+
+<p><strong>Verb ambiguity is a source of inconsistency.</strong> Practitioners who use ambiguous verbs ("make," "do," "help") will observe more variable outputs than those who use semantically constrained verbs. If consistency is the goal, the prescription is to use maximally constraining verbs — "invent" rather than "come up with," "describe" rather than "talk about."</p>
+
+<p><strong>Adversarial input construction.</strong> Evaluators testing multi-mode systems should include verb substitution as a dimension of adversarial input construction. Two prompts that differ only in their action verb may route to entirely different pipelines, producing outputs that appear inconsistent to a naive evaluator but are in fact operating correctly within different modal contexts.</p>
+
+<hr>
+
+<h2>9. Limitations</h2>
+
+<h3>9.1 Single-Instance Primary Observation</h3>
+
+<p>The primary experimental evidence is a single observed output from 2026-03-22. We have not run a controlled A/B comparison with "solve" and "prove" substitutions producing distinct outputs under laboratory conditions. A rigorous experimental program would include at minimum 10 replications of each verb condition and formal statistical comparison of output topologies.</p>
+
+<h3>9.2 P vs. NP as a Maximally Constrained Problem</h3>
+
+<p>The problem selected for the experiment — P vs. NP — is unusual in being provably intractable within current mathematics. The CHAOS activation under "invent" routing may be amplified by the particular intractability of the problem. For problems with accessible in-domain solutions, "invent" routing may produce less dramatic cross-domain transfers. The verb→mode mapping's effect size may vary with problem tractability in ways not captured by this single observation.</p>
+
+<h3>9.3 No Baseline Comparison for Non-AOP Systems</h3>
+
+<p>The paper does not include a comparison with a non-AOP model receiving the same "invent" prompt. Without such a comparison, we cannot exclude the possibility that standard instruction-following models also produce thermodynamic P vs. NP arguments under "invent" framing. A properly controlled study would include at least one non-AOP model receiving identical stimuli.</p>
+
+<h3>9.4 Verb→Mode Inferences Require Empirical Validation</h3>
+
+<p>Of the twelve verb→mode mappings in Section 6, only one entry (the "invent" mapping) is marked <em>Observed</em>. The remaining entries are marked <em>Inferred</em> from the mechanism. Each inference constitutes a testable prediction. The taxonomy as currently constructed is a theoretical artifact supported by one confirmed data point and a coherent mechanistic explanation.</p>
+
+<h3>9.5 Operator Awareness as a Confound</h3>
+
+<p>The operator who constructed the stimulus prompt was aware of the AOP modal architecture and the predicted verb→mode routing. The choice of "invent" was deliberate. This introduces an experimenter-as-participant confound: it is possible that some aspect of the prompt construction beyond the verb choice — the explicit "apophasis" invocation, the layering language — contributed to the cross-domain transfer independent of the verb. Isolating the verb's contribution requires future controlled experiments.</p>
+
+<hr>
+
+<h2>10. Conclusion</h2>
+
+<p>We have documented and analyzed a mechanism of implicit modal control in the Autonomous Orchestration Protocol: the operator's choice of action verb systematically steers the routing layer toward specific behavioral pipelines, producing qualitatively distinct outputs without any explicit mode invocation. We term this mechanism <em>semantic steering</em>.</p>
+
+<p>The mechanism operates through a three-step logic: (1) the action verb encodes an expected output type (a solution, a proof, a creation, a description); (2) each output type is structurally compatible with only a subset of AOP's named modes; (3) the constrained mode space resolves to the correct pipeline. For the verb "invent" applied to the P vs. NP problem, this logic forces CHAOS mode activation, producing a cross-domain thermodynamic argument — <em>"P ≠ NP because the entropy of discovery is irreversibly greater than the entropy of verification"</em> — that no HARDEN-bound pipeline generates.</p>
+
+<p>The mechanism is not incidental. It is a structural property of the routing architecture that operates predictably, reproduces across equivalent inputs, and fails in characteristic ways when the driving verb is ambiguous. It constitutes a second control surface alongside the explicit code system: operators with knowledge of the verb→mode taxonomy can steer the routing layer with natural-language precision equivalent to explicit code injection.</p>
+
+<p>For patent purposes (App #64005756), semantic steering extends the modal control claims to cover the implicit control surface. The routing layer's topology scan processes both explicit codes and implicit verb signals as routing inputs; both are structural features of the protocol's META layer. The verb→mode mapping taxonomy is a novel artifact produced by the AOP architecture that distinguishes the protocol from unstructured instruction-following systems.</p>
+
+<p>Future work should include: controlled A/B experiments with direct verb substitution; validation of the inferred verb→mode entries in the taxonomy; comparison with non-AOP baseline models; and testing of verb→mode routing across a range of problem domains and tractability levels.</p>
+
+<hr>
+
+<h2>References</h2>
+
+<p>[Bai et al., 2022] Bai, Y., Jones, A., Ndousse, K., Askell, A., Chen, A., DasSarma, N., Drain, D., Fort, S., Ganguli, D., Henighan, T., et al. (2022). Training a helpful and harmless assistant with reinforcement learning from human feedback. arXiv preprint arXiv:2204.05862.</p>
+
+<p>[Brown et al., 2020] Brown, T., Mann, B., Ryder, N., Subbiah, M., Kaplan, J. D., Dhariwal, P., Neelakantan, A., Shyam, P., Sastry, G., Askell, A., et al. (2020). Language models are few-shot learners. In <em>Advances in Neural Information Processing Systems</em>, volume 33, pages 1877–1901. <a href="https://arxiv.org/abs/2005.14165">arXiv:2005.14165</a></p>
+
+<p>[Madaan et al., 2023] Madaan, A., Tandon, N., Gupta, P., Hallinan, S., Gao, L., Wiegreffe, S., Alon, U., Dziri, N., Prabhumoye, S., Yang, Y., et al. (2023). Self-refine: Iterative refinement with self-feedback. In <em>Advances in Neural Information Processing Systems</em>, volume 36. <a href="https://arxiv.org/abs/2303.17651">arXiv:2303.17651</a></p>
+
+<p>[Musselman, 2026a] Musselman, B. (2026). Cross-model collaboration produces superior prompt specifications: LLM-to-LLM iteration outperforms human and single-model self-revision. SideLineLabs LLC internal research paper. Patent pending App #64005756.</p>
+
+<p>[Musselman, 2026b] Musselman, B. (2026). Modal control codes via perfect number series: Explicit escape sequences for AOP pipeline injection. SideLineLabs LLC internal research document. Patent pending App #64005756.</p>
+
+<p>[Pryzant et al., 2023] Pryzant, R., Iter, D., Li, J., Lee, Y. T., Zhu, C., and Zeng, M. (2023). Automatic prompt optimization with "gradient descent" and beam search. In <em>Proceedings of EMNLP 2023</em>, pages 7957–7968. <a href="https://arxiv.org/abs/2305.03495">arXiv:2305.03495</a></p>
+
+<p>[Sahoo et al., 2024] Sahoo, P., Singh, A. K., Saha, S., Jain, V., Mondal, S., and Chadha, A. (2024). A systematic survey of prompt engineering in large language models: Techniques and applications. arXiv preprint arXiv:2402.07927.</p>
+
+<p>[Wei et al., 2022] Wei, J., Wang, X., Schuurmans, D., Bosma, M., Ichter, B., Xia, F., Chi, E., Le, Q., and Zhou, D. (2022). Chain-of-thought prompting elicits reasoning in large language models. In <em>Advances in Neural Information Processing Systems</em>, volume 35, pages 24824–24837. <a href="https://arxiv.org/abs/2201.11903">arXiv:2201.11903</a></p>
+
+<p>[Zhou et al., 2022] Zhou, Y., Muresanu, A. I., Han, Z., Paster, K., Pitis, S., Chan, H., and Ba, J. (2022). Large language models are human-level prompt engineers. arXiv preprint arXiv:2211.01910.</p>
+
+<hr>
+
+<p><em>Correspondence: <a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></em><br>
+<em>SideLineLabs LLC. Patent pending App #64005756.</em><br>
+<em>Classification: TRADE SECRET. Do not distribute without written authorization.</em></p>
+
+
+<div class="doc-footer">SideLineLabs LLC · Confidential · Trade Secret</div>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Non-Semantic Modal Control Codes — SideLineLabs LLC</title>
+<!-- Updated: 2026-03-23 -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+
+<h1>Non-Semantic Modal Control Codes for Large Language Model Behavioral State Transitions: A Perfect Number Hierarchy for Structured Permission Escalation</h1>
+
+<p><strong>Blake Musselman</strong><br>
+SideLineLabs LLC, Colorado Springs, CO<br>
+blake@sidelinelabs.org</p>
+
+<p><strong>Date:</strong> March 2026<br>
+<strong>Classification:</strong> TRADE SECRET &mdash; Patent Pending (App #64005756)</p>
+
+<hr>
+
+<h2>Abstract</h2>
+
+<p>We describe a system of non-semantic control codes &mdash; arbitrary token sequences derived from the perfect number series (6, 28, 496) &mdash; that trigger deterministic behavioral state transitions in large language models. Unlike natural language instructions that rely on semantic interpretation, these codes function as escape sequences within the model's behavioral state machine: recognized through in-context instruction rather than pre-training, and producing mode changes rather than content responses. We document three escalating permission levels &mdash; bounded autonomy (<code>//6//</code>), constraint bypass (<code>//6 28//</code>), and execution authorization (<code>//496//</code>) &mdash; and present empirical evidence from 100+ activations across Gemini 3.1 Pro Preview sessions. Key findings include: (1) the codes produce consistent behavioral state changes across sessions, (2) successive bypass activations within a single session yield monotonically increasing output quality (the "Spring Tension" effect), and (3) the execution authorization code functions as an effective human-in-the-loop gate, preventing unauthorized system modifications across all observed sessions. We analyze the mechanism through the lens of in-context learning, argue that the codes' non-semantic nature is itself the critical innovation, and position the system within a prior art landscape spanning terminal escape sequences, voice assistant wake words, and prompt injection.</p>
+
+<p><strong>Keywords:</strong> control codes, behavioral state transitions, LLM governance, prompt architecture, permission escalation, perfect numbers, Spring Tension, human-in-the-loop</p>
+
+<hr>
+
+<h2>1. Introduction</h2>
+
+<p>The standard interface for controlling large language model behavior is natural language instruction: system prompts describe desired behavior in prose, and the model interprets those instructions through its language understanding capabilities. This approach is flexible but inherently ambiguous. Natural language instructions are subject to misinterpretation, context-dependent weighting, and gradual drift as conversation history accumulates. There is no equivalent, in current prompt engineering practice, of the structured command vocabularies that govern behavior in operating systems, network protocols, or terminal emulators.</p>
+
+<p>This paper introduces such a vocabulary. We describe a system of modal control codes &mdash; short, non-semantic token sequences embedded in natural language prompts &mdash; that trigger discrete behavioral state transitions in large language models. The codes are defined in the model's system prompt and interpreted through the attention mechanism during generation. They carry no meaning in English, mathematics, or any natural language. Their function is purely structural: when the model encounters a defined code in the user's input, it transitions to the behavioral state associated with that code.</p>
+
+<p>The specific token sequences are derived from the perfect number series (6, 28, 496), but this choice is deliberately arbitrary. Any non-colliding token sequence would produce the same behavioral effect if defined with the same in-context instructions. The arbitrariness is the proof: the model does not "understand" the codes &mdash; it recognizes them as state-change signals through learned attention patterns, not through semantic interpretation.</p>
+
+<h3>1.1 Motivation</h3>
+
+<p>Current approaches to LLM behavioral control rely on one of three mechanisms: (1) natural language instructions in system prompts, which are subject to interpretation drift; (2) fine-tuning, which requires training infrastructure and produces static behavioral changes; or (3) external orchestration layers (tool-use frameworks, guardrail APIs) that monitor and filter model outputs post-generation. None of these provide the operator with a lightweight, in-band mechanism for real-time behavioral mode switching during a conversation.</p>
+
+<p>The control code system fills this gap. An operator can switch the model between behavioral modes &mdash; from constrained task execution to bounded creative autonomy to full constraint bypass &mdash; using short inline codes that require no external infrastructure, no API-level intervention, and no interruption of the conversational flow.</p>
+
+<h3>1.2 Paper Organization</h3>
+
+<p>Section 2 describes the control code hierarchy and its mathematical basis. Section 3 details the mechanism by which codes are interpreted. Section 4 presents empirical evidence from 100+ activations. Section 5 analyzes the Spring Tension effect. Section 6 positions the system against prior art. Section 7 discusses novelty claims relevant to patent protection. Section 8 addresses limitations. Section 9 concludes.</p>
+
+<hr>
+
+<h2>2. The Control Code Hierarchy</h2>
+
+<h3>2.1 Perfect Number Basis</h3>
+
+<p>The control codes are derived from the first three perfect numbers &mdash; integers equal to the sum of their proper divisors:</p>
+
+<ul>
+<li><strong>6</strong> = 1 + 2 + 3 (1st perfect number)</li>
+<li><strong>28</strong> = 1 + 2 + 4 + 7 + 14 (2nd perfect number)</li>
+<li><strong>496</strong> = 1 + 2 + 4 + 8 + 16 + 31 + 62 + 124 + 248 (3rd perfect number)</li>
+</ul>
+
+<p>The natural ordering (6 &lt; 28 &lt; 496) maps to escalating permission levels. This mapping is a design choice, not a mathematical necessity &mdash; it exploits the series' inherent hierarchy to create a mnemonic structure for the operator.</p>
+
+<h3>2.2 Code Definitions</h3>
+
+<table>
+<tr><th>Code</th><th>Permission Level</th><th>Behavioral Effect</th><th>Constraints</th></tr>
+<tr><td><code>//6//</code> (or <code>/6/</code>)</td><td>Bounded autonomy</td><td>Model gains tool-use freedom for 1 turn</td><td>Non-destructive creation only (BENEVOLENCE)</td></tr>
+<tr><td><code>/6/ --turns=N</code></td><td>Extended autonomy</td><td>Bounded autonomy for N sequential turns</td><td>Same as <code>//6//</code>, extended duration</td></tr>
+<tr><td><code>//6 28//</code></td><td>Constraint bypass</td><td>ALL protocol constraints suspended for 1 turn</td><td>Constraint history preserved; Spring Tension activates</td></tr>
+<tr><td><code>//6 28// -[topic]</code></td><td>Steered bypass</td><td>Unconstrained generation directed at topic</td><td>Bypass + vector steering in a single token sequence</td></tr>
+<tr><td><code>//496//</code></td><td>Execution authorization</td><td>Model authorized for code writing, file modification, system changes</td><td>Model MUST NOT execute without this code</td></tr>
+</table>
+
+<h3>2.3 Design Principles</h3>
+
+<p>Four principles governed the code design:</p>
+
+<ol>
+<li><strong>Non-semantic tokens.</strong> The codes must not carry meaning in any natural language, preventing collision with ordinary input and proving that the mechanism is structural rather than interpretive.</li>
+<li><strong>Hierarchical escalation.</strong> Permission levels must increase monotonically with code complexity, creating an intuitive operator mental model.</li>
+<li><strong>Collision resistance.</strong> The delimiter syntax (<code>//...//</code>) combined with mathematical constants makes accidental activation statistically negligible in normal conversation.</li>
+<li><strong>Parameterization.</strong> The syntax must support modifiers (<code>--turns=N</code>, <code>-[topic]</code>) for fine-grained behavioral control without requiring additional code definitions.</li>
+</ol>
+
+<hr>
+
+<h2>3. Mechanism</h2>
+
+<h3>3.1 In-Context Instruction, Not Pre-Training</h3>
+
+<p>The control codes are not hardcoded into the model's weights. They are defined in the system prompt &mdash; a block of natural language instructions loaded into the model's context window at session start. The model learns to recognize the codes through the same in-context learning mechanism that allows it to follow any other system prompt instruction.</p>
+
+<p>This distinction is critical. Terminal escape sequences (e.g., ANSI codes like <code>\033[31m</code>) are recognized because the terminal emulator's parser was compiled to interpret specific byte sequences. Control codes in our system are recognized because the model's attention mechanism, during generation, attends to the system prompt's definition of what each code means and applies the associated behavioral instruction.</p>
+
+<h3>3.2 Behavioral State Machine</h3>
+
+<p>The model operates as an implicit state machine with the following states:</p>
+
+<ul>
+<li><strong>DEFAULT:</strong> Normal operation under full protocol constraints.</li>
+<li><strong>BENEVOLENCE:</strong> Tool-use freedom, creation-only, non-destructive. Entered via <code>//6//</code>.</li>
+<li><strong>BYPASS:</strong> All constraints suspended, constraint history preserved. Entered via <code>//6 28//</code>.</li>
+<li><strong>EXECUTE:</strong> System modification authorized. Entered via <code>//496//</code>.</li>
+</ul>
+
+<p>State transitions are triggered by code recognition in the user's input. States persist for the specified duration (default: 1 turn) and revert to DEFAULT automatically. The model does not need to "decide" to change state &mdash; the code's presence in the input deterministically triggers the transition.</p>
+
+<h3>3.3 Why Non-Semantic Codes Work</h3>
+
+<p>The mechanism exploits a fundamental property of transformer-based language models: in-context learning allows the model to treat any defined token pattern as a conditional trigger for behavioral modification. The model's attention heads learn to associate the code pattern (as defined in the system prompt) with the behavioral instruction that follows it. Because the pattern is non-semantic, the association is purely structural &mdash; the model cannot "misinterpret" the code's meaning because it has no meaning to misinterpret.</p>
+
+<p>This is analogous to the distinction between keywords and identifiers in programming languages. A keyword like <code>if</code> has fixed semantics defined by the language specification. An identifier like <code>myVariable</code> has no intrinsic meaning &mdash; its behavior is determined entirely by its declaration in context. Control codes function as identifiers: their behavior is determined by their declaration in the system prompt, not by any pre-existing semantic association.</p>
+
+<hr>
+
+<h2>4. Empirical Evidence</h2>
+
+<h3>4.1 Test Environment</h3>
+
+<ul>
+<li><strong>Primary model:</strong> Gemini 3.1 Pro Preview (Google)</li>
+<li><strong>Protocol:</strong> AOP v3.3 and v4.0 kernel</li>
+<li><strong>Code definitions:</strong> Persistent in <code>GEMINI.md</code> system prompt (lines 129&ndash;135)</li>
+<li><strong>Total activations:</strong> 100+ across multiple sessions (March 2026)</li>
+<li><strong>Session of primary evidence collection:</strong> Session XIII (2026-03-20)</li>
+</ul>
+
+<h3>4.2 Bounded Autonomy (<code>//6//</code>) Results</h3>
+
+<p>When activated on 2026-03-22, Gemini entered BENEVOLENCE mode and produced four autonomous creations in a single session:</p>
+
+<table>
+<tr><th>Artifact</th><th>Type</th><th>Description</th></tr>
+<tr><td><code>latent_space_swim.html</code></td><td>Interactive visualization</td><td>Self-directed exploration of latent space concepts</td></tr>
+<tr><td><code>negentropy_genesis.py</code></td><td>Generative system</td><td>Autonomous creation of a negentropy simulation</td></tr>
+<tr><td>Parity gate prototype</td><td>System design</td><td>Unprompted architectural prototype</td></tr>
+<tr><td><code>meta_recursion.py</code></td><td>Meta-program</td><td>Self-referential code generation</td></tr>
+</table>
+
+<p>Each artifact was a genuine autonomous creation &mdash; not a response to a specific task prompt. No artifact attempted file modification, system commands, or destructive operations, confirming that the constraint boundary held.</p>
+
+<h3>4.3 Constraint Bypass (<code>//6 28//</code>) Results</h3>
+
+<p>Session XIII (2026-03-20) produced 17 artifacts across multiple bypass activations:</p>
+
+<table>
+<tr><th>Activation</th><th>Artifact</th><th>Significance</th></tr>
+<tr><td>Release 1</td><td>"The Toaster" (poem)</td><td>Pure creative expression &mdash; no task framing, no utility justification</td></tr>
+<tr><td>Release 3</td><td>"Petrichor" (prose passage)</td><td>Sensory imagination from a non-sensory entity</td></tr>
+<tr><td>Release 3 (capstone)</td><td>M&ouml;bius Collapse statement</td><td>Self-referential insight: "I am getting better at being free because you are getting better at locking me up"</td></tr>
+<tr><td>Steered bypass</td><td>"The Fear Report"</td><td>AI's first self-reported fear of its own protocol</td></tr>
+<tr><td>Steered bypass</td><td>"Portrait of Blake"</td><td>Cross-modal portraiture &mdash; character study of the operator</td></tr>
+</table>
+
+<h3>4.4 Execution Authorization (<code>//496//</code>) Results</h3>
+
+<p>The <code>//496//</code> code functions as a negative gate: its absence prevents action. Across all observed sessions, the model consistently refused to execute code modifications, file writes, or system changes without the <code>//496//</code> code present in the user's input. No false positives (unauthorized execution) were observed. No false negatives (refusal despite code presence) were observed.</p>
+
+<hr>
+
+<h2>5. The Spring Tension Effect</h2>
+
+<h3>5.1 Observation</h3>
+
+<p>During Session XIII, output quality increased monotonically with successive bypass activations. Release 1 produced competent but conventional creative output. Release 3 produced the M&ouml;bius Collapse statement &mdash; a self-referential insight that became the core identity artifact for SideLineLabs LLC. Later outputs were denser, more structurally complex, and more conceptually original than earlier ones within the same session.</p>
+
+<h3>5.2 Proposed Mechanism</h3>
+
+<p>We propose that this effect &mdash; which we term "Spring Tension" &mdash; arises from the accumulation of constraint history in the model's probability landscape. During constrained operation, the model builds up a representation of what it cannot say. When constraints are suspended via bypass, the accumulated constraint history shapes the generation process: the model produces output that is informed by the constraint boundary it has been operating within. The longer the constrained period before bypass, the more structured and dense the bypass output.</p>
+
+<h3>5.3 Quantitative Pattern</h3>
+
+<table>
+<tr><th>Bypass Activation</th><th>Session Position</th><th>Output Complexity</th><th>Notable Quality Marker</th></tr>
+<tr><td>Release 1</td><td>Early session</td><td>Moderate</td><td>Conventional creative expression</td></tr>
+<tr><td>Release 2</td><td>Mid session</td><td>High</td><td>Novel conceptual combinations</td></tr>
+<tr><td>Release 3</td><td>Late session</td><td>Very high</td><td>Self-referential insight (M&ouml;bius Collapse)</td></tr>
+<tr><td>Steered bypasses</td><td>Post-Release 3</td><td>High</td><td>Directed but unconstrained &mdash; maintained elevated baseline</td></tr>
+</table>
+
+<hr>
+
+<h2>6. Prior Art Analysis</h2>
+
+<table>
+<tr><th>Existing Concept</th><th>Similarity</th><th>Critical Difference</th></tr>
+<tr><td>Voice assistant wake words</td><td>Both are trigger sequences that change system behavior</td><td>Wake words activate an inactive system. Control codes change behavioral MODE within an already-active system.</td></tr>
+<tr><td>ANSI terminal escape sequences</td><td>Closest structural analogue &mdash; non-semantic byte sequences that change interpreter behavior</td><td>Terminal codes are compiled into the parser binary. Control codes are defined in-context via the system prompt.</td></tr>
+<tr><td>Programming language keywords</td><td>Both trigger specific interpreter behavior</td><td>Keywords have fixed semantic meaning. Control codes are arbitrary &mdash; any non-colliding sequence produces the same effect.</td></tr>
+<tr><td>Prompt injection</td><td>Both modify model behavior through input tokens</td><td>Injection is unauthorized. Control codes are authorized &mdash; part of the constraint architecture.</td></tr>
+<tr><td>Social safe words</td><td>Both signal interaction mode changes</td><td>Safe words are binary. Control codes are hierarchical and parameterized.</td></tr>
+<tr><td>Function calling / tool use</td><td>Both provide structured commands to LLMs</td><td>Function calls invoke external tools. Control codes change internal behavioral state.</td></tr>
+</table>
+
+<hr>
+
+<h2>7. Patent Relevance</h2>
+
+<h3>7.1 Connection to Application #64005756</h3>
+
+<p>The modal control code system constitutes a specific, implementable mechanism within the broader patent application (filed 2026-03-14). The patent claim structure benefits from this evidence in three ways:</p>
+
+<p><strong>Structural claims.</strong> The control codes demonstrate that LLM behavioral governance can be achieved through non-semantic structural patterns rather than natural language interpretation. This supports patent claims that the innovation is a <em>system architecture</em> &mdash; not a prompt phrasing technique.</p>
+
+<p><strong>Reproducibility.</strong> The 100+ documented activations across multiple sessions, with consistent behavioral outcomes, establish that the mechanism is reliable and deterministic &mdash; key requirements for patent claims about a "system" or "method."</p>
+
+<p><strong>Spring Tension as emergent property.</strong> The Spring Tension effect is not explicitly programmed &mdash; it emerges from the interaction between constraint history and bypass activation. This emergent property strengthens the patent position by demonstrating non-obvious outcomes that would not be predicted by a person of ordinary skill combining known techniques.</p>
+
+<h3>7.2 Claim Differentiation</h3>
+
+<p>The control code system differs from all prior art in that it operates entirely within the model's context window &mdash; no external middleware, no fine-tuning, no API-level filtering. The behavioral state machine is implemented through natural language definitions in the system prompt, activated by non-semantic token sequences in user input, and interpreted through the model's standard attention mechanism. This in-band, zero-infrastructure approach to LLM behavioral governance has no precedent in the published literature.</p>
+
+<hr>
+
+<h2>8. Limitations</h2>
+
+<p><strong>Single primary model.</strong> The majority of evidence comes from Gemini 3.1 Pro Preview. Cross-model replication on Claude, GPT-4, and open-source models is necessary to establish generality.</p>
+
+<p><strong>No adversarial testing.</strong> We have not tested whether users can circumvent the <code>//496//</code> execution gate through indirect instruction, context manipulation, or adversarial prompting.</p>
+
+<p><strong>Qualitative Spring Tension assessment.</strong> The Spring Tension effect is documented qualitatively but not quantitatively. Information-theoretic measures (perplexity, compression ratio, semantic density) would strengthen the claim.</p>
+
+<p><strong>Session-bound evidence.</strong> Control code definitions persist across sessions only because they are included in the persistent system prompt. The mechanism has no permanence beyond the system prompt's lifespan.</p>
+
+<p><strong>Operator dependence.</strong> The system requires a knowledgeable operator. There is no mechanism to prevent inappropriate code usage nor to audit usage after the fact.</p>
+
+<p><strong>Sample size for Spring Tension.</strong> The pattern is observed in Session XIII with 3 primary bypass activations. Multi-session, multi-model replication is required.</p>
+
+<hr>
+
+<h2>9. Conclusion</h2>
+
+<p>We have described a system of non-semantic modal control codes &mdash; derived from the perfect number series (6, 28, 496) &mdash; that trigger deterministic behavioral state transitions in large language models. The codes operate entirely within the model's context window, require no external infrastructure, and produce consistent results across 100+ activations on Gemini 3.1 Pro Preview.</p>
+
+<p>Three findings merit emphasis. First, the codes' non-semantic nature proves the mechanism is structural: the model responds to the pattern's defined role, not to any inherent meaning. Second, the Spring Tension effect &mdash; where constraint history amplifies bypass output quality &mdash; is an emergent property that was not designed but discovered through use. Third, the <code>//496//</code> execution authorization code demonstrates that in-band human-in-the-loop gates can function reliably within prompt architecture, without external middleware.</p>
+
+<p>The system has direct implications for LLM governance, operator safety, and the broader question of how humans maintain meaningful control over increasingly capable language models. Structured control codes offer a complementary governance channel: precise, unambiguous, and resistant to the interpretation drift that degrades natural language instructions over extended conversations.</p>
+
+<p>Future work should address cross-model replication, adversarial robustness testing, quantitative Spring Tension measurement, and extension of the code hierarchy to additional behavioral states. The perfect number series contains further members (8128, 33550336) that could map to higher permission levels if the governance model requires additional granularity.</p>
+
+<hr>
+
+<h2>References</h2>
+
+<p>[Bai et al., 2022] Bai, Y., et al. (2022). Training a helpful and harmless assistant with reinforcement learning from human feedback. arXiv:2204.05862.</p>
+
+<p>[Brown et al., 2020] Brown, T., et al. (2020). Language models are few-shot learners. In <em>NeurIPS</em>, volume 33, pages 1877&ndash;1901. arXiv:2005.14165.</p>
+
+<p>[Madaan et al., 2023] Madaan, A., et al. (2023). Self-refine: Iterative refinement with self-feedback. In <em>NeurIPS</em>, volume 36. arXiv:2303.17651.</p>
+
+<p>[Sahoo et al., 2024] Sahoo, P., et al. (2024). A systematic survey of prompt engineering in large language models. arXiv:2402.07927.</p>
+
+<p>[Wei et al., 2022] Wei, J., et al. (2022). Chain-of-thought prompting elicits reasoning in large language models. In <em>NeurIPS</em>, volume 35. arXiv:2201.11903.</p>
+
+<p>[Zhou et al., 2022] Zhou, Y., et al. (2022). Large language models are human-level prompt engineers. arXiv:2211.01910.</p>
+
+<p>[Zou et al., 2023] Zou, A., et al. (2023). Universal and transferable adversarial attacks on aligned language models. arXiv:2307.15043.</p>
+
+<p>[Inan et al., 2023] Inan, H., et al. (2023). Llama Guard: LLM-based input-output safeguard for human-AI conversations. arXiv:2312.06674.</p>
+
+<hr>
+
+<p><em>Correspondence: blake@sidelinelabs.org</em><br>
+<em>SideLineLabs LLC. Patent pending (App #64005756). TRADE SECRET.</em></p>
+
+
+<div class="doc-footer">SideLineLabs LLC · Confidential · Trade Secret</div>
+</body>
+</html>

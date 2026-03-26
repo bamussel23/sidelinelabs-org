@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artera Application — Blake A. Musselman</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00FF88;
+    --green-dark: #006633;
+    --cyan: #00D4FF;
+    --void: #0D0D0D;
+    --near: #1A1A1A;
+    --char: #2A2A2A;
+    --mid: #6B6B6B;
+    --off: #F5F5F5;
+    --white: #FFFFFF;
+    --accent: var(--green);
+    --accent-dark: var(--green-dark);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--void);
+    color: var(--white);
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ── */
+  .packet-header {
+    background: var(--void);
+    border-bottom: 3px solid var(--green);
+    padding: 48px 48px 36px;
+  }
+
+  .sll-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sll-eyebrow .sll-name { color: var(--green); }
+  .sll-eyebrow .sep { color: var(--char); }
+
+  .company-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+
+  .role-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--green);
+    margin-bottom: 16px;
+  }
+
+  .header-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border: 1px solid rgba(0,255,136,0.3);
+    color: var(--green);
+    border-radius: 2px;
+  }
+
+  /* ── Nav Tabs ── */
+  .nav-tabs {
+    background: var(--near);
+    border-bottom: 1px solid var(--char);
+    padding: 0 48px;
+    display: flex;
+    gap: 0;
+  }
+  .nav-tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mid);
+    padding: 14px 20px;
+    border-bottom: 2px solid transparent;
+    cursor: default;
+  }
+  .nav-tab:first-child { border-bottom-color: var(--green); color: var(--green); }
+
+  /* ── Body ── */
+  .content { padding: 48px; }
+
+  /* ── Section ── */
+  .section { margin-bottom: 48px; }
+
+  .section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--green);
+    border-bottom: 1px solid rgba(0,255,136,0.2);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+
+  /* ── Cover Letter ── */
+  .letter-wrap {
+    background: var(--near);
+    border: 1px solid var(--char);
+    border-left: 3px solid var(--green);
+    padding: 36px 40px;
+    border-radius: 2px;
+  }
+
+  .letter-date {
+    font-size: 13px;
+    color: var(--mid);
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+
+  .letter-body p {
+    margin-bottom: 16px;
+    color: #CCCCCC;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .letter-body strong {
+    color: var(--white);
+  }
+
+  .letter-signature {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--char);
+  }
+  .letter-signature p { margin-bottom: 4px; color: #ccc; }
+  .sig-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white) !important;
+    margin-top: 8px;
+  }
+  .sig-title { color: var(--green) !important; font-size: 13px; }
+  .sig-contact { color: var(--mid) !important; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+
+  /* ── Resume Bullets ── */
+  .role-block { margin-bottom: 28px; }
+  .role-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .role-name-text {
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .role-period {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+  }
+  .role-company {
+    font-size: 12px;
+    color: var(--mid);
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .bullet-list {
+    list-style: none;
+    padding: 0;
+  }
+  .bullet-list li {
+    padding: 6px 0 6px 18px;
+    position: relative;
+    color: #BBBBBB;
+    font-size: 13.5px;
+    line-height: 1.65;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .bullet-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--green);
+    font-size: 10px;
+    top: 8px;
+  }
+
+  /* ── Talking Points ── */
+  .tp-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .tp-card {
+    background: var(--near);
+    border: 1px solid var(--char);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .tp-question {
+    background: rgba(0,255,136,0.08);
+    border-bottom: 1px solid rgba(0,255,136,0.15);
+    padding: 10px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--green);
+  }
+  .tp-answer {
+    padding: 16px;
+    color: #CCCCCC;
+    font-size: 13.5px;
+    line-height: 1.75;
+  }
+  .tp-answer strong { color: var(--white); }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--near);
+    border: 1px solid var(--char);
+    border-radius: 2px;
+    font-size: 13.5px;
+    color: #CCCCCC;
+  }
+  .checkbox {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    border: 1.5px solid var(--green);
+    border-radius: 2px;
+    margin-top: 1px;
+    display: inline-block;
+  }
+  .check-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .check-link:hover { text-decoration: underline; }
+
+  /* ── Footer ── */
+  .packet-footer {
+    background: var(--near);
+    border-top: 1px solid var(--char);
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-mark {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--mid);
+  }
+  .footer-mark .sll { color: var(--green); }
+  .footer-tagline {
+    font-size: 11px;
+    color: var(--char);
+    font-style: italic;
+  }
+
+  /* ── Print ── */
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body {
+      background: #fff;
+      color: #1A1A1A;
+      font-size: 11.5px;
+      max-width: 100%;
+    }
+    .packet-header {
+      background: #fff !important;
+      border-bottom: 3px solid #00CC66 !important;
+      padding: 24px 32px 20px;
+    }
+    .sll-eyebrow { color: #666 !important; }
+    .sll-eyebrow .sll-name { color: #006633 !important; }
+    .company-name { color: #1A1A1A !important; font-size: 36px; }
+    .role-title { color: #006633 !important; font-size: 14px; }
+    .tag { border-color: #006633 !important; color: #006633 !important; }
+    .nav-tabs { display: none; }
+    .content { padding: 24px 32px; }
+    .section-title { color: #006633 !important; border-bottom-color: #006633 !important; }
+    .letter-wrap {
+      background: #fff !important;
+      border: 1px solid #ddd !important;
+      border-left: 3px solid #00CC66 !important;
+      padding: 24px 28px;
+    }
+    .letter-body p, .tp-answer, .check-item, .bullet-list li { color: #333 !important; }
+    .letter-body strong, .role-name-text { color: #1A1A1A !important; }
+    .letter-signature { border-top-color: #ddd !important; }
+    .sig-name { color: #1A1A1A !important; }
+    .sig-title { color: #006633 !important; }
+    .sig-contact { color: #666 !important; }
+    .tp-card { background: #fff !important; border-color: #ddd !important; }
+    .tp-question { background: #f0fff8 !important; border-bottom-color: #b3ffe0 !important; color: #006633 !important; }
+    .role-period { color: #006633 !important; }
+    .role-company { color: #666 !important; }
+    .bullet-list li::before { color: #006633 !important; }
+    .bullet-list li { border-bottom-color: #f0f0f0 !important; }
+    .check-item { background: #fff !important; border-color: #ddd !important; }
+    .checkbox { border-color: #006633 !important; }
+    .check-link { color: #006633 !important; }
+    .packet-footer { background: #fff !important; border-top-color: #ddd !important; }
+    .footer-mark { color: #999 !important; }
+    .footer-mark .sll { color: #006633 !important; }
+    .section { page-break-inside: avoid; }
+    .letter-wrap { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header class="packet-header">
+  <div class="sll-eyebrow">
+    <span class="sll-name">//SideLineLabs//</span>
+    <span class="sep">·</span>
+    <span>Application Packet</span>
+    <span class="sep">·</span>
+    <span>March 13, 2026</span>
+  </div>
+  <h1 class="company-name">ARTERA</h1>
+  <p class="role-title">Staff Backend Engineer, Agentic AI</p>
+  <div class="header-tags">
+    <span class="tag">Healthcare AI</span>
+    <span class="tag">Agentic Systems</span>
+    <span class="tag">Claude Code</span>
+    <span class="tag">MCP Servers</span>
+    <span class="tag">Formal Verification</span>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <div class="nav-tab">Cover Letter</div>
+  <div class="nav-tab">Resume Bullets</div>
+  <div class="nav-tab">Talking Points</div>
+  <div class="nav-tab">Checklist</div>
+</div>
+
+<div class="content">
+
+  <!-- ── Cover Letter ── -->
+  <section class="section">
+    <h2 class="section-title">Cover Letter</h2>
+    <div class="letter-wrap">
+      <p class="letter-date">March 13, 2026</p>
+      <div class="letter-body">
+        <p>Dear Hiring Team,</p>
+        <p>I'm applying for the Staff Backend Engineer, Agentic AI role because this position sits at the exact intersection of my two backgrounds — healthcare and AI engineering.</p>
+        <p>Before I was an AI engineer, I was a Hospital Corpsman in the US Navy and a Certified Nursing Assistant. I completed pre-nursing coursework including Anatomy &amp; Physiology. I grew up watching my mother work in a hospital. I know what it looks like when a patient's lab results get lost in a fax machine, when a discharge summary never reaches the follow-up provider, when a nurse spends half her shift on documentation instead of care. I understand the communication failures your platform is designed to solve — not from a whiteboard, but from the floor.</p>
+        <p>My career took a turn through quality assurance engineering in precast concrete manufacturing, where I built automated inspection workflows and data capture systems. When I saw the potential for AI to eliminate manual operational overhead, I pushed hard for adoption — and was let go for it. So I founded SideLineLabs LLC and spent the past year building what I'd proposed: rigorous, empirically-validated AI systems.</p>
+        <p>What I've built is directly relevant to this role:</p>
+        <p><strong>Claude Code &amp; Agentic AI.</strong> I've built 30+ custom skills for Claude Code, designed inter-agent communication protocols, and orchestrated multi-model agent pipelines coordinating Claude, Gemini, Ollama, and OpenAI simultaneously. I use MCP servers daily — Obsidian, GitHub, Playwright, Firebase, and others. When your job description says "expert at integrating LLMs and agentic tools like Claude Code," that's a description of my daily workflow.</p>
+        <p><strong>Empirical Rigor.</strong> I conducted a 554+ API call empirical study across 13 LLMs, measuring behavioral compliance and instruction-following fidelity. I discovered the "Mechanical Translation Hypothesis" — that code generation accuracy correlates with instruction adherence, not model scale. In healthcare, where every patient message matters, this kind of systematic evaluation isn't optional.</p>
+        <p><strong>Formal Verification.</strong> I applied Z3 SMT solvers to formally prove the correctness of AI-generated code, and built an NLP-to-SMT constraint extraction engine (81 tests passing). For a platform handling 2.2 billion patient messages annually, formal guarantees on AI behavior aren't a nice-to-have — they're a necessity.</p>
+        <p><strong>Full-Stack Engineering.</strong> I've built production applications with React 19, TypeScript, Supabase (PostgreSQL), Stripe Connect, and Docker. I work in Python 3.13 daily and have experience with AWS services and containerized deployments.</p>
+        <p>I'm based in Colorado Springs with Denver accessible for hybrid collaboration. I'm drawn to Artera not just because the technical work is exciting — but because I've been the person on the other side of broken healthcare communication. Building AI that actually helps patients and providers isn't abstract to me. It's personal.</p>
+        <p>I'd welcome the chance to discuss how my background in healthcare, AI engineering, and systems thinking could contribute to Artera's agentic AI initiatives.</p>
+      </div>
+      <div class="letter-signature">
+        <p>Best regards,</p>
+        <p class="sig-name">Blake Musselman</p>
+        <p class="sig-title">Founder, SideLineLabs LLC</p>
+        <p class="sig-contact">blake@sidelinelabs.org · Colorado Springs, CO</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Resume Bullets ── -->
+  <section class="section">
+    <h2 class="section-title">Tailored Resume Bullets</h2>
+
+    <div class="role-block">
+      <div class="role-header">
+        <span class="role-name-text">Professional Summary</span>
+      </div>
+      <ul class="bullet-list">
+        <li>AI engineer and former healthcare professional (Navy Hospital Corpsman, CNA) with deep expertise in LLM orchestration, agentic AI systems, and Claude Code. Built multi-model evaluation pipelines, formal verification frameworks for AI-generated code, and production agent orchestration systems. Founded SideLineLabs LLC to deliver empirically-validated AI solutions. Passionate about applying AI to healthcare — a field I know from the ground level.</li>
+      </ul>
+    </div>
+
+    <div class="role-block">
+      <div class="role-header">
+        <span class="role-name-text">Founder &amp; AI Engineer — SideLineLabs LLC</span>
+        <span class="role-period">2025–Present</span>
+      </div>
+      <p class="role-company">Colorado Springs, CO</p>
+      <ul class="bullet-list">
+        <li>Architected autonomous agent orchestration system coordinating 4 LLM providers (Anthropic, Google, Meta, OpenAI) with task routing, health monitoring, and cross-model evaluation pipelines</li>
+        <li>Built 30+ custom automation skills for Claude Code CLI, including inter-agent communication protocols, MCP server integrations (Obsidian, GitHub, Playwright, Firebase), session management, and parallel execution frameworks</li>
+        <li>Designed and executed 554+ API call empirical study benchmarking 13 LLMs across behavioral compliance, instruction fidelity, and code generation accuracy — identifying the "Mechanical Translation Hypothesis" linking output quality to instruction-following rather than model scale</li>
+        <li>Built multi-backend LLM compiler (Claude, Ollama, Gemini) with automated fuzz testing (10K inputs per function), Z3 SMT formal verification of generated code, and 4-level failure taxonomy — 33-test suite</li>
+        <li>Developed NLP-to-SMT constraint extraction engine converting natural language specifications into Z3-verifiable formal constraints — 81 tests passing</li>
+        <li>Built youth sports management platform (React 19, TypeScript, Supabase/PostgreSQL, Stripe Connect, Docker) from concept through deployment</li>
+      </ul>
+    </div>
+
+    <div class="role-block">
+      <div class="role-header">
+        <span class="role-name-text">Quality Assurance Engineer — Stresscon Corporation</span>
+        <span class="role-period">2024–2025</span>
+      </div>
+      <p class="role-company">Colorado Springs, CO</p>
+      <ul class="bullet-list">
+        <li>Built production-ready automated data capture workflows for precast concrete inspection — eliminated manual data entry and reduced error rates in quality reporting</li>
+        <li>Built real-time operational dashboards integrating SharePoint, Power Apps, and Power Automate for cross-departmental quality visibility</li>
+        <li>Championed AI adoption across QA operations, demonstrating measurable ROI through prototype automation tools</li>
+      </ul>
+    </div>
+
+    <div class="role-block">
+      <div class="role-header">
+        <span class="role-name-text">Healthcare Experience</span>
+      </div>
+      <ul class="bullet-list">
+        <li><strong>US Navy Hospital Corpsman</strong> — Provided direct patient care in military medical settings. Triage, emergency response, medical documentation, patient communication protocols.</li>
+        <li><strong>Certified Nursing Assistant (CNA)</strong> — Delivered hands-on clinical care including patient monitoring, vital signs, and care coordination.</li>
+        <li><strong>Pre-Nursing Coursework</strong> — Completed Anatomy &amp; Physiology and related prerequisites.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── Interview Talking Points ── -->
+  <section class="section">
+    <h2 class="section-title">Interview Talking Points</h2>
+    <div class="tp-grid">
+
+      <div class="tp-card">
+        <div class="tp-question">Why healthcare?</div>
+        <div class="tp-answer">"I started in healthcare — Navy Corpsman, CNA, pre-nursing coursework. My mother worked in hospitals. I know what broken patient communication looks like from the floor. I took a detour through QA engineering and AI, but this role brings me back to where I started — with tools that can actually fix the problems I saw firsthand."</div>
+      </div>
+
+      <div class="tp-card">
+        <div class="tp-question">Why Artera?</div>
+        <div class="tp-answer">"You're handling 2.2 billion patient messages a year across 700+ healthcare systems. That's not a chatbot — that's critical infrastructure. And you're building it with agentic AI and MCP servers, which is exactly what I've been architecting for the past year. The scale of patient impact here is what drew me."</div>
+      </div>
+
+      <div class="tp-card">
+        <div class="tp-question">Tell me about your Claude Code experience</div>
+        <div class="tp-answer">"I've built over 30 custom skills for Claude Code — everything from inter-agent communication protocols to session management to parallel execution frameworks. I use MCP servers daily for Obsidian, GitHub, Playwright, and Firebase integration. I've designed agent teams that coordinate multiple models simultaneously. When I saw your job description mention Claude Code by name, I knew this was the role."</div>
+      </div>
+
+      <div class="tp-card">
+        <div class="tp-question">What's your experience with production backend systems?</div>
+        <div class="tp-answer">"I've built a multi-backend LLM compiler that coordinates Claude, Ollama, and Gemini APIs with automated testing. I've worked with PostgreSQL through Supabase, Docker containers, AWS services, and event-driven architectures. My agent orchestration systems handle concurrent requests across multiple LLM providers with health monitoring and failover. The NestJS gap is real — I'd need to ramp up on that framework — but the architectural patterns are ones I work with daily."</div>
+      </div>
+
+      <div class="tp-card">
+        <div class="tp-question">How do you handle the NestJS gap?</div>
+        <div class="tp-answer">"I haven't used NestJS specifically, but I've built modular backend services in Node.js and TypeScript, and NestJS's decorator-based pattern is similar to patterns I've used. I'd expect to be productive within the first week or two. I've ramped up on new frameworks many times — what doesn't change is the architectural thinking and the ability to design scalable systems."</div>
+      </div>
+
+      <div class="tp-card">
+        <div class="tp-question">What about formal verification in healthcare?</div>
+        <div class="tp-answer">"Healthcare AI can't hallucinate. When you're sending messages to 100 million patients, every output needs to be verifiable. I've applied Z3 SMT solvers to formally prove that AI-generated code produces correct outputs across 10,000 fuzz inputs. I've built an NLP-to-constraint extraction engine that converts natural language specs into formal verification targets. This kind of rigor is what healthcare demands — and it's what I bring."</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Checklist ── -->
+  <section class="section">
+    <h2 class="section-title">Application Checklist</h2>
+    <ul class="checklist">
+      <li class="check-item"><span class="checkbox"></span><span>Polish cover letter (personalize if you know the VP of Engineering's name)</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Update LinkedIn headline: "AI Engineer | Agentic AI &amp; LLM Orchestration | Former Navy Corpsman | Founder, SideLineLabs"</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Clean up GitHub — pin Singularity Compiler and relevant repos</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Apply at: <a class="check-link" href="https://jobs.lever.co/artera-2/6fff1ec6-ab68-4180-9059-b45df5988c6b">jobs.lever.co/artera-2/6fff1ec6</a></span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Connect with Artera engineers on LinkedIn (genuine engagement, not spam)</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Check Artera's engineering blog (innovation.artera.io) for conversation topics</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Prepare 2–3 questions about their MCP server architecture for interview</span></li>
+    </ul>
+  </section>
+
+</div>
+
+<footer class="packet-footer">
+  <span class="footer-mark"><span class="sll">//SideLineLabs//</span> · Blake A. Musselman · March 2026</span>
+  <span class="footer-tagline">Engineering the Margin.</span>
+</footer>
+
+</body>
+</html>

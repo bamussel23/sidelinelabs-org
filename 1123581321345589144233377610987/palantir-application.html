@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palantir Application — Blake A. Musselman</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #FF3366;
+    --accent-dark: #CC1144;
+    --accent-muted: rgba(255,51,102,0.15);
+    --void: #0D0D0D;
+    --near: #140808;
+    --char: #2A1010;
+    --mid: #8A5060;
+    --off: #FFF5F8;
+    --white: #FFFFFF;
+    --green: #00FF88;
+    --green-dark: #006633;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: #100A0C;
+    color: var(--white);
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .packet-header {
+    background: linear-gradient(135deg, #0D0508 0%, #150A0F 100%);
+    border-bottom: 3px solid var(--accent);
+    padding: 48px 48px 36px;
+  }
+
+  .sll-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sll-eyebrow .sll-name { color: var(--green); }
+  .sll-eyebrow .sep { color: var(--char); }
+
+  .company-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+
+  .role-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .header-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border: 1px solid rgba(255,51,102,0.3);
+    color: var(--accent);
+    border-radius: 2px;
+  }
+
+  .priority-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,51,102,0.1);
+  }
+  .priority-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    border-radius: 2px;
+  }
+  .priority-1 { background: rgba(255,51,102,0.2); color: var(--accent); border: 1px solid rgba(255,51,102,0.3); }
+  .priority-2 { background: rgba(255,51,102,0.1); color: rgba(255,51,102,0.7); border: 1px solid rgba(255,51,102,0.2); }
+  .priority-3 { background: rgba(255,255,255,0.04); color: var(--mid); border: 1px solid rgba(255,255,255,0.08); }
+
+  .correction-banner {
+    background: rgba(255,200,0,0.1);
+    border: 1px solid rgba(255,200,0,0.3);
+    border-left: 3px solid #FFD700;
+    padding: 10px 16px;
+    margin: 16px 0;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: #FFD700;
+  }
+  .correction-banner strong { color: #FFE44D; }
+
+  .nav-tabs {
+    background: rgba(0,0,0,0.5);
+    border-bottom: 1px solid var(--char);
+    padding: 0 48px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mid);
+    padding: 14px 16px;
+    border-bottom: 2px solid transparent;
+  }
+  .nav-tab:first-child { border-bottom-color: var(--accent); color: var(--accent); }
+
+  .content { padding: 48px; }
+  .section { margin-bottom: 48px; }
+
+  .section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    border-bottom: 1px solid rgba(255,51,102,0.2);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+
+  /* Role table */
+  .roles-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .roles-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--accent-muted);
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,51,102,0.2);
+  }
+  .roles-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #BBBBBB;
+    vertical-align: top;
+  }
+  .roles-table td:first-child { color: #EEEEEE; font-weight: 600; }
+  .roles-table td.salary { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .roles-table tr:last-child td { border-bottom: none; }
+
+  /* Fellowship cards */
+  .fellowship-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .fellowship-card {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--char);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .fellowship-card.recommended { border-color: rgba(255,51,102,0.3); }
+  .fellowship-header {
+    padding: 12px 16px;
+    background: rgba(255,51,102,0.06);
+    border-bottom: 1px solid rgba(255,51,102,0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .fellowship-name { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; color: var(--white); }
+  .fellowship-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    background: rgba(255,51,102,0.2);
+    color: var(--accent);
+    border-radius: 2px;
+  }
+  .fellowship-body { padding: 14px 16px; font-size: 13px; line-height: 1.65; color: #BBBBBB; }
+  .fellowship-body strong { color: var(--white); }
+  .fellowship-stat { display: flex; gap: 8px; margin-bottom: 6px; }
+  .fellowship-stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; color: var(--mid); min-width: 80px; }
+  .fellowship-stat-value { font-size: 12px; color: #CCCCCC; }
+  .fellowship-rec {
+    padding: 10px 16px;
+    background: rgba(255,51,102,0.05);
+    border-top: 1px solid rgba(255,51,102,0.1);
+    font-size: 12px;
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  /* ATF correction */
+  .atf-correction {
+    background: rgba(255,200,0,0.08);
+    border: 1px solid rgba(255,200,0,0.25);
+    border-left: 3px solid #FFD700;
+    border-radius: 2px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+  .atf-correction .atf-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; color: #FFD700; margin-bottom: 6px; }
+  .atf-correction p { color: #DDBB00; line-height: 1.6; }
+
+  .letter-wrap {
+    background: rgba(255,51,102,0.02);
+    border: 1px solid var(--char);
+    border-left: 3px solid var(--accent);
+    padding: 36px 40px;
+    border-radius: 2px;
+  }
+  .letter-date { font-size: 13px; color: var(--mid); margin-bottom: 24px; }
+  .letter-body p { margin-bottom: 16px; color: #CCCCCC; font-size: 14px; line-height: 1.8; }
+  .letter-body strong { color: var(--white); }
+  .letter-signature { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--char); }
+  .letter-signature p { margin-bottom: 4px; color: #ccc; }
+  .sig-name { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 700; color: var(--white) !important; margin-top: 8px; }
+  .sig-title { color: var(--accent) !important; font-size: 13px; }
+  .sig-contact { color: var(--mid) !important; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+
+  .role-block { margin-bottom: 28px; }
+  .role-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; flex-wrap: wrap; gap: 4px; }
+  .role-name-text { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; color: var(--white); }
+  .role-period { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); }
+  .role-company { font-size: 12px; color: var(--mid); margin-bottom: 10px; font-style: italic; }
+  .bullet-list { list-style: none; padding: 0; }
+  .bullet-list li {
+    padding: 6px 0 6px 18px;
+    position: relative;
+    color: #BBBBBB;
+    font-size: 13.5px;
+    line-height: 1.65;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .bullet-list li::before { content: '▸'; position: absolute; left: 0; color: var(--accent); font-size: 10px; top: 8px; }
+
+  .tp-grid { display: flex; flex-direction: column; gap: 16px; }
+  .tp-card { background: rgba(0,0,0,0.4); border: 1px solid var(--char); border-radius: 2px; overflow: hidden; }
+  .tp-question {
+    background: rgba(255,51,102,0.07);
+    border-bottom: 1px solid rgba(255,51,102,0.12);
+    padding: 10px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .tp-answer { padding: 16px; color: #CCCCCC; font-size: 13.5px; line-height: 1.75; }
+  .tp-answer .context { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; color: var(--mid); margin-bottom: 8px; }
+
+  /* Questions */
+  .question-block { margin-bottom: 16px; background: rgba(0,0,0,0.3); border: 1px solid var(--char); border-radius: 2px; overflow: hidden; }
+  .q-header { display: flex; align-items: flex-start; padding: 14px 16px; background: rgba(255,51,102,0.05); border-bottom: 1px solid rgba(255,51,102,0.1); gap: 10px; }
+  .q-number {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px;
+    background: var(--accent); color: var(--white);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    border-radius: 2px; flex-shrink: 0;
+  }
+  .q-title { font-size: 13.5px; font-weight: 600; color: var(--white); }
+  .q-body { padding: 14px 16px; color: #BBBBBB; font-size: 13px; line-height: 1.75; font-style: italic; }
+  .q-why { padding: 8px 16px 14px; font-size: 12px; color: var(--mid); border-top: 1px solid rgba(255,255,255,0.04); }
+  .q-why strong { color: var(--accent); }
+
+  /* Clearance */
+  .clearance-box {
+    background: rgba(255,51,102,0.04);
+    border: 1px solid rgba(255,51,102,0.15);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .clearance-title { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .clearance-box p { color: #BBBBBB; font-size: 13px; line-height: 1.7; margin-bottom: 8px; }
+  .clearance-box strong { color: var(--white); }
+  .strength-list { list-style: none; padding: 0; margin-top: 8px; }
+  .strength-list li { padding: 5px 0 5px 18px; position: relative; color: #BBBBBB; font-size: 13px; line-height: 1.5; }
+  .strength-list li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-size: 11px; top: 6px; }
+  .risk-list li::before { content: '⚠'; color: #FFAA00 !important; }
+
+  /* Interview process */
+  .process-steps { display: flex; flex-direction: column; gap: 8px; }
+  .process-step {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--char);
+    border-radius: 2px; padding: 12px 16px;
+  }
+  .step-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    color: var(--accent); min-width: 24px; margin-top: 2px;
+  }
+  .step-title { font-size: 13.5px; font-weight: 600; color: var(--white); margin-bottom: 3px; }
+  .step-desc { font-size: 12.5px; color: #AAAAAA; }
+
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--char);
+    border-radius: 2px; font-size: 13.5px; color: #CCCCCC;
+  }
+  .check-item.priority { border-left: 2px solid var(--accent); }
+  .checkbox { width: 16px; height: 16px; min-width: 16px; border: 1.5px solid var(--accent); border-radius: 2px; margin-top: 1px; display: inline-block; }
+  .check-link { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); text-decoration: none; word-break: break-all; }
+
+  .key-links { display: flex; flex-direction: column; gap: 8px; }
+  .link-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--char);
+    padding: 10px 14px; border-radius: 2px;
+  }
+  .link-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; color: var(--mid); min-width: 140px; }
+  .link-url a { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); text-decoration: none; word-break: break-all; }
+
+  .packet-footer {
+    background: rgba(0,0,0,0.5);
+    border-top: 1px solid var(--char);
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-mark { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mid); }
+  .footer-mark .sll { color: var(--green); }
+  .footer-tagline { font-size: 11px; color: var(--char); font-style: italic; }
+
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; color: #1A1A1A; font-size: 11.5px; max-width: 100%; }
+    .packet-header { background: #fff !important; border-bottom: 3px solid #CC1144 !important; padding: 24px 32px 20px; }
+    .sll-eyebrow { color: #666 !important; }
+    .sll-eyebrow .sll-name { color: #006633 !important; }
+    .company-name { color: #1A1A1A !important; font-size: 36px; }
+    .role-title { color: #CC1144 !important; font-size: 14px; }
+    .tag { border-color: #CC1144 !important; color: #CC1144 !important; }
+    .priority-row { border-top-color: #ddd !important; }
+    .priority-1 { background: #fff0f3 !important; color: #CC1144 !important; border-color: #ffb3c1 !important; }
+    .priority-2 { background: #fff8f9 !important; color: #CC3355 !important; border-color: #ffd6e0 !important; }
+    .priority-3 { background: #f9f9f9 !important; color: #666 !important; border-color: #ddd !important; }
+    .correction-banner { background: #fffbf0 !important; border-color: #ffdd88 !important; color: #996600 !important; }
+    .atf-correction { background: #fffbf0 !important; border-color: #ffdd88 !important; border-left-color: #FFD700 !important; }
+    .atf-correction .atf-label { color: #996600 !important; }
+    .atf-correction p { color: #6B4A00 !important; }
+    .nav-tabs { display: none; }
+    .content { padding: 24px 32px; }
+    .section-title { color: #CC1144 !important; border-bottom-color: #CC1144 !important; }
+    .roles-table th { background: #fff0f3 !important; color: #CC1144 !important; border-bottom-color: #ffb3c1 !important; }
+    .roles-table td { color: #333 !important; }
+    .roles-table td:first-child { color: #1A1A1A !important; }
+    .roles-table td.salary { color: #CC1144 !important; }
+    .fellowship-card, .fellowship-card.recommended { background: #fff !important; border-color: #ddd !important; }
+    .fellowship-header { background: #fff0f3 !important; border-bottom-color: #ffb3c1 !important; }
+    .fellowship-name { color: #1A1A1A !important; }
+    .fellowship-badge { background: #fff0f3 !important; color: #CC1144 !important; }
+    .fellowship-stat-label { color: #666 !important; }
+    .fellowship-stat-value { color: #333 !important; }
+    .fellowship-body { color: #333 !important; }
+    .fellowship-body strong { color: #1A1A1A !important; }
+    .fellowship-rec { background: #fff0f3 !important; border-top-color: #ffb3c1 !important; color: #CC1144 !important; }
+    .letter-wrap { background: #fff !important; border-color: #ddd !important; border-left-color: #CC1144 !important; padding: 24px 28px; }
+    .letter-body p, .tp-answer, .clearance-box p, .check-item, .bullet-list li, .strength-list li, .q-body, .step-desc { color: #333 !important; }
+    .letter-body strong, .role-name-text { color: #1A1A1A !important; }
+    .letter-date { color: #666 !important; }
+    .letter-signature { border-top-color: #ddd !important; }
+    .sig-name { color: #1A1A1A !important; }
+    .sig-title { color: #CC1144 !important; }
+    .sig-contact { color: #666 !important; }
+    .tp-card { background: #fff !important; border-color: #ddd !important; }
+    .tp-question { background: #fff0f3 !important; border-bottom-color: #ffb3c1 !important; color: #CC1144 !important; }
+    .tp-answer .context { color: #666 !important; }
+    .question-block { background: #fff !important; border-color: #ddd !important; }
+    .q-header { background: #fff0f3 !important; border-bottom-color: #ffb3c1 !important; }
+    .q-number { background: #CC1144 !important; }
+    .q-title { color: #1A1A1A !important; }
+    .q-why { color: #666 !important; border-top-color: #f0f0f0 !important; }
+    .q-why strong { color: #CC1144 !important; }
+    .clearance-box { background: #fff0f3 !important; border-color: #ffb3c1 !important; border-left-color: #CC1144 !important; }
+    .clearance-title { color: #CC1144 !important; }
+    .clearance-box strong { color: #1A1A1A !important; }
+    .strength-list li::before { color: #006633 !important; }
+    .risk-list li::before { color: #996600 !important; }
+    .process-step { background: #fff !important; border-color: #ddd !important; }
+    .step-num { color: #CC1144 !important; }
+    .step-title { color: #1A1A1A !important; }
+    .role-period { color: #CC1144 !important; }
+    .role-company { color: #666 !important; }
+    .bullet-list li::before { color: #CC1144 !important; }
+    .check-item { background: #fff !important; border-color: #ddd !important; }
+    .check-item.priority { border-left-color: #CC1144 !important; }
+    .checkbox { border-color: #CC1144 !important; }
+    .check-link { color: #CC1144 !important; }
+    .link-item { background: #fff !important; border-color: #ddd !important; }
+    .link-label { color: #666 !important; }
+    .link-url a { color: #CC1144 !important; }
+    .packet-footer { background: #fff !important; border-top-color: #ddd !important; }
+    .footer-mark { color: #999 !important; }
+    .footer-mark .sll { color: #006633 !important; }
+    .section { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="packet-header">
+  <div class="sll-eyebrow">
+    <span class="sll-name">//SideLineLabs//</span>
+    <span class="sep">·</span>
+    <span>Application Packet</span>
+    <span class="sep">·</span>
+    <span>March 13, 2026</span>
+  </div>
+  <h1 class="company-name">PALANTIR</h1>
+  <p class="role-title">Deployment Strategist + ATF Fellowship</p>
+  <div class="header-tags">
+    <span class="tag">AIP Platform</span>
+    <span class="tag">Colorado Springs</span>
+    <span class="tag">Defense AI</span>
+    <span class="tag">Builder Path</span>
+    <span class="tag">Navy Veteran</span>
+    <span class="tag">Self-Taught</span>
+  </div>
+  <div class="priority-row">
+    <span class="priority-badge priority-1">① ATF — Apply First</span>
+    <span class="priority-badge priority-2">② DS Build to Apply</span>
+    <span class="priority-badge priority-3">③ Meritocracy Fellowship</span>
+    <span class="priority-badge priority-3">④ FDSE (clearance needed)</span>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <div class="nav-tab">Roles &amp; Fellowships</div>
+  <div class="nav-tab">Cover Letter</div>
+  <div class="nav-tab">Resume</div>
+  <div class="nav-tab">Talking Points</div>
+  <div class="nav-tab">Clearance</div>
+  <div class="nav-tab">Checklist</div>
+</div>
+
+<div class="content">
+
+  <!-- ATF Correction -->
+  <div class="atf-correction">
+    <div class="atf-label">⚠ ATF Details — Corrected</div>
+    <p>American Tech Fellowship is <strong>unpaid</strong>, <strong>virtual</strong>, <strong>12 weeks</strong>. Primary value: AIP certification + Palantir pipeline access. Still worth applying — contact: <strong>atf@palantir.com</strong></p>
+  </div>
+
+  <!-- COS Roles -->
+  <section class="section">
+    <h2 class="section-title">Colorado Springs Roles (Active March 2026)</h2>
+    <table class="roles-table">
+      <thead>
+        <tr><th>Role</th><th>Salary</th><th>Clearance</th><th>Apply</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Forward Deployed Software Engineer — US Gov</td>
+          <td class="salary">$135K–$200K + RSUs</td>
+          <td>Top Secret (required)</td>
+          <td><a class="check-link" href="https://jobs.lever.co/palantir/dab396d4-2f14-4796-aac0-0d82883dccf0">Lever</a></td>
+        </tr>
+        <tr>
+          <td>Deployment Strategist — US Gov</td>
+          <td class="salary">$110K–$170K + RSUs</td>
+          <td>Top Secret (required)</td>
+          <td><a class="check-link" href="https://jobs.lever.co/palantir/ead4e034-e6e1-4993-86d1-ad9b8e2933a5">Lever</a></td>
+        </tr>
+        <tr>
+          <td>Deployment Strategist, Build to Apply — US Gov</td>
+          <td class="salary">$110K–$170K + RSUs</td>
+          <td>Top Secret (may vary)</td>
+          <td><a class="check-link" href="https://jobs.lever.co/palantir/ec006383-f48c-452c-a124-88657b5e3277">Lever</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Fellowship Assessment -->
+  <section class="section">
+    <h2 class="section-title">Fellowship Assessment</h2>
+    <div class="fellowship-grid">
+      <div class="fellowship-card recommended">
+        <div class="fellowship-header">
+          <span class="fellowship-name">American Tech Fellowship</span>
+          <span class="fellowship-badge">Best Fit</span>
+        </div>
+        <div class="fellowship-body">
+          <div class="fellowship-stat"><span class="fellowship-stat-label">Compensation</span><span class="fellowship-stat-value">Unpaid</span></div>
+          <div class="fellowship-stat"><span class="fellowship-stat-label">Duration</span><span class="fellowship-stat-value">12 weeks, virtual</span></div>
+          <div class="fellowship-stat"><span class="fellowship-stat-label">Clearance</span><span class="fellowship-stat-value">Not required</span></div>
+          <div class="fellowship-stat"><span class="fellowship-stat-label">Cohort</span><span class="fellowship-stat-value">150 fellows</span></div>
+          <div class="fellowship-stat"><span class="fellowship-stat-label">Contact</span><span class="fellowship-stat-value">atf@palantir.com</span></div>
+          <p style="margin-top:10px">Explicitly targets: transitioning military veterans, self-taught technologists, startup founders. Blake hits all three.</p>
+        </div>
+        <div class="fellowship-rec">Strongest path: fellowship → prove value → pursue clearance internally with Palantir's legal support</div>
+      </div>
+      <div class="fellowship-card">
+        <div class="fellowship-header">
+          <span class="fellowship-name">Meritocracy Fellowship</span>
+          <span class="fellowship-badge">Apply Anyway</span>
+        </div>
+        <div class="fellowship-body">
+          <div class="fellowship-stat"><span class="fellowship-stat-label">Compensation</span><span class="fellowship-stat-value">$5,400/month</span></div>
+          <div class="fellowship-stat"><span class="fellowship-stat-label">Duration</span><span class="fellowship-stat-value">5 months (Aug–Dec 2026)</span></div>
+          <div class="fellowship-stat"><span class="fellowship-stat-label">Location</span><span class="fellowship-stat-value">New York (primary)</span></div>
+          <div class="fellowship-stat"><span class="fellowship-stat-label">Acceptance</span><span class="fellowship-stat-value">4.4% (22/500+)</span></div>
+          <div class="fellowship-stat"><span class="fellowship-stat-label">Degree Req</span><span class="fellowship-stat-value">No — HS diploma only</span></div>
+          <p style="margin-top:10px">Youth-focused but anti-credential by design. Frame: "I'm not a teenager avoiding college — I'm a founder who built the portfolio that proves the fellowship's thesis."</p>
+        </div>
+        <div class="fellowship-rec">Worth applying. Worst outcome is rejection.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cover Letter -->
+  <section class="section">
+    <h2 class="section-title">Cover Letter — Deployment Strategist / ATF</h2>
+    <div class="letter-wrap">
+      <p class="letter-date">March 2026</p>
+      <div class="letter-body">
+        <p>Dear Palantir Hiring Team,</p>
+        <p>I am applying for the Deployment Strategist, Build to Apply — US Government position in Colorado Springs, and separately for the American Tech Fellowship. I am a self-taught AI engineer, Navy veteran, and founder of SideLineLabs LLC — and every non-traditional step in my career has been preparation for work like yours.</p>
+        <p><strong>Navy to concrete to AI — each step built on the last.</strong> As a Hospital Corpsman embedded with Marines at Quantico, I learned to work in high-stakes environments where precision matters and failure is not theoretical. As a QA Inspector at a precast concrete plant, I built automation prototypes using SharePoint, Power Apps, and Power Automate to replace paper-based inspection workflows for multi-million dollar projects. When I was let go for pushing AI adoption too aggressively, I did not pivot away from the thesis — I founded a company and proved it.</p>
+        <p><strong>What I built at SideLineLabs maps directly to Palantir's mission.</strong> My work sits at the intersection of multi-model AI orchestration, formal verification, and operational deployment — the same intersection Palantir occupies with AIP:</p>
+        <p><strong>Multi-model orchestration → AIP's model integration.</strong> I built systems that coordinate 4 LLM providers (Anthropic, Google, Meta, OpenAI) with intelligent task routing, health monitoring, and cross-model evaluation. Palantir's AIP platform does the same thing at enterprise scale. I understand the architectural decisions this requires because I have made them.</p>
+        <p><strong>Formal verification → government-grade correctness.</strong> I built a Z3 SMT formal verification pipeline that proves functional equivalence of AI-generated code translations at the proof level — not "it looks right" but "it is mathematically verified." Your government clients cannot afford ambiguity in AI outputs. I have built tooling that eliminates it.</p>
+        <p><strong>554+ API call empirical study → systematic evaluation methodology.</strong> I benchmarked 13 LLMs across behavioral compliance and instruction fidelity, discovered the "Mechanical Translation Hypothesis," and published a 4-level failure taxonomy. This is the same rigor your Deployment Strategists need when evaluating which models serve which customer workflows.</p>
+        <p><strong>NLP-to-SMT constraint extraction → translating requirements into verifiable specs.</strong> This is literally what Deployment Strategists do: take a customer's unstructured pain points and convert them into structured, testable solutions.</p>
+        <p>I am already in Colorado Springs. I do not need relocation. I built SideLineLabs here, I understand the defense community here, and I am ready to be on customer sites 5 days a week. I do not have a college degree. I have a portfolio that speaks louder than one.</p>
+      </div>
+      <div class="letter-signature">
+        <p>Respectfully,</p>
+        <p class="sig-name">Blake A. Musselman</p>
+        <p class="sig-title">Founder, SideLineLabs LLC · United States Navy Veteran</p>
+        <p class="sig-contact">blake@sidelinelabs.org · 719-453-5815 · Colorado Springs, CO</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resume Bullets -->
+  <section class="section">
+    <h2 class="section-title">Tailored Resume Bullets — Palantir Version</h2>
+    <div class="role-block">
+      <div class="role-header">
+        <span class="role-name-text">Founder &amp; AI Engineer — SideLineLabs LLC</span>
+        <span class="role-period">2025–Present</span>
+      </div>
+      <p class="role-company">Colorado Springs, CO</p>
+      <ul class="bullet-list">
+        <li>Architected multi-provider LLM orchestration system coordinating 4 AI backends (Anthropic, Google, Meta, OpenAI) with intelligent task routing, health monitoring, and cross-model evaluation — directly analogous to Palantir AIP's multi-model integration architecture</li>
+        <li>Designed and executed 554+ API call empirical study benchmarking 13 LLMs across behavioral compliance metrics, discovering the "Mechanical Translation Hypothesis" and publishing a 4-level failure taxonomy — systematic evaluation methodology applicable to government AI deployments</li>
+        <li>Built Z3 SMT formal verification pipeline proving functional equivalence of AI-generated code translations at proof level, with 10K-input fuzz testing and WASM binary compilation — provable correctness standards for AI outputs in high-stakes environments</li>
+        <li>Developed NLP-to-SMT constraint extraction engine converting unstructured natural language specifications into Z3-verifiable formal constraints (81 tests passing) — automating translation of ambiguous requirements into mathematically rigorous specifications</li>
+        <li>Built autonomous task routing daemon with multi-model agent coordination, health monitoring, and intelligent failover — event-driven architecture ensuring operational continuity across heterogeneous AI infrastructure</li>
+        <li>Created 30+ custom automation skills for CLI-based AI tooling including inter-agent communication protocols, MCP server integrations, and parallel agent execution frameworks</li>
+      </ul>
+    </div>
+    <div class="role-block">
+      <div class="role-header">
+        <span class="role-name-text">Quality Assurance Engineer — Stresscon Corporation</span>
+        <span class="role-period">2024–2025</span>
+      </div>
+      <p class="role-company">Colorado Springs, CO</p>
+      <ul class="bullet-list">
+        <li>Built automated data capture workflows and real-time operational dashboards replacing paper-based QA inspection processes for multi-million dollar architectural precast projects — embedded with operational teams to deliver technology that transforms existing workflows</li>
+        <li>Identified and prototyped AI automation opportunities across manufacturing QA operations, designing ROI-backed proposals for C-suite review — translating technical capabilities into business value for non-technical stakeholders</li>
+      </ul>
+    </div>
+    <div class="role-block">
+      <div class="role-header">
+        <span class="role-name-text">US Navy — Hospital Corpsman</span>
+        <span class="role-period">Honorable Discharge</span>
+      </div>
+      <p class="role-company">Marine Corps Base Quantico, VA</p>
+      <ul class="bullet-list">
+        <li>Served embedded with USMC at MCB Quantico — operated in high-stakes military environment requiring precision, adaptability, and mission focus under pressure</li>
+        <li>Performed triage, clinical documentation (SOAP notes), and patient communication workflows in high-volume military medical environment</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Talking Points -->
+  <section class="section">
+    <h2 class="section-title">Interview Talking Points</h2>
+    <div class="tp-grid">
+      <div class="tp-card">
+        <div class="tp-question">The Translation Problem — Unstructured to Structured</div>
+        <div class="tp-answer">
+          <p class="context">Use when: they ask about technical work, or in analytical/case-study round</p>
+          "The hardest problem in AI deployment is not building models — it is translating messy, unstructured human requirements into structured, verifiable specifications. That is what my NLP-to-SMT engine does: it takes natural language constraints and converts them into Z3-verifiable formal logic. This is the same problem Deployment Strategists solve every day — a customer says 'I need to find anomalies in our supply chain data' and you have to translate that into a precise technical specification that a Foundry pipeline can execute."
+        </div>
+      </div>
+      <div class="tp-card">
+        <div class="tp-question">Why I Was Fired Is Why I Belong Here</div>
+        <div class="tp-answer">
+          <p class="context">Use when: they ask about your background, career transitions, or the Stresscon gap</p>
+          "I was a QA Inspector at a precast concrete plant. I built automation prototypes — dashboards, data capture workflows, AI-assisted inspection tools. The company let me go because I was pushing AI adoption too aggressively for their risk tolerance. Two weeks later I founded SideLineLabs and built the systems I had been proposing. Palantir exists because you believe technology transforms operations. I was fired for believing the same thing. The difference is that at Palantir, that instinct is the job description."
+        </div>
+      </div>
+      <div class="tp-card">
+        <div class="tp-question">Multi-Model Orchestration Is Operational, Not Academic</div>
+        <div class="tp-answer">
+          <p class="context">Use when: they ask about AIP relevance, technical depth, or your specific systems</p>
+          "I did not build multi-model orchestration as a research project. I built it because different models are good at different things, and real operational systems need to route tasks to the right model at the right time with the right fallback. This is exactly what AIP does at enterprise scale: integrate LLMs from multiple providers into governed operational workflows. I have made the same architectural tradeoffs at a smaller scale — provider failover, model selection heuristics, output verification — and I can speak to them concretely."
+        </div>
+      </div>
+      <div class="tp-card">
+        <div class="tp-question">Formal Verification Is a Competitive Moat for Government AI</div>
+        <div class="tp-answer">
+          <p class="context">Use when: they discuss government clients, trust, or AI safety concerns</p>
+          "Government clients cannot deploy AI systems where the only validation is 'it looks right.' My Z3 SMT verification pipeline proves — mathematically proves — that AI-generated code translations are functionally equivalent. Ten thousand fuzz inputs, formal proofs, WASM binary compilation for deployment. When your defense customers ask 'how do we know this AI output is correct?' I have built the tooling that answers that question."
+        </div>
+      </div>
+      <div class="tp-card">
+        <div class="tp-question">Navy Background = Mission-First Operations Mindset</div>
+        <div class="tp-answer">
+          <p class="context">Use when: they discuss government work culture, the mission, or team dynamics</p>
+          "I served as a Hospital Corpsman embedded with Marines at Quantico. That experience taught me three things Palantir values: operate in ambiguous environments with incomplete information, deliver results under time pressure, and prioritize mission over ego. When I am on a customer site in Colorado Springs working with a defense team, I am not a software vendor trying to sell a product — I am someone who understands military culture from the inside, speaks the language, and knows that 'good enough on time' beats 'perfect but late.'"
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Questions to Ask -->
+  <section class="section">
+    <h2 class="section-title">Questions to Ask Palantir</h2>
+
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-number">1</span>
+        <span class="q-title">AIP Model Governance at Scale</span>
+      </div>
+      <div class="q-body">"AIP supports models from multiple providers — Anthropic, OpenAI, Google, Meta, xAI — plus bring-your-own-model. When a government customer is evaluating which LLM to use for a specific workflow, what does Palantir's model selection and governance process look like? Is that decision driven by the Deployment Strategist, the customer, or a joint evaluation?"</div>
+      <div class="q-why"><strong>Why this works:</strong> Shows you understand AIP's architecture, positions you as someone who has made model selection decisions, and demonstrates you think about governance.</div>
+    </div>
+
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-number">2</span>
+        <span class="q-title">Colorado Springs Customer Ecosystem</span>
+      </div>
+      <div class="q-body">"The Colorado Springs roles require 4–5 days on customer sites. Can you tell me more about the customer ecosystem here — is it primarily NORAD/NORTHCOM, Space Force, or a mix of defense and intelligence? And how much latitude does the on-site team have to propose new Foundry/AIP implementations versus executing pre-scoped work?"</div>
+      <div class="q-why"><strong>Why this works:</strong> Shows you know the COS defense landscape, you are ready for on-site work, and you care about agency in the role.</div>
+    </div>
+
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-number">3</span>
+        <span class="q-title">Path from DS to Engineering</span>
+      </div>
+      <div class="q-body">"For someone with my technical background — formal verification, multi-model orchestration, NLP-to-SMT — what does the internal growth path look like from a Deployment Strategist role into a Forward Deployed Software Engineer or product engineering role?"</div>
+      <div class="q-why"><strong>Why this works:</strong> Signals long-term commitment, frames your technical depth as an asset rather than an overqualification concern.</div>
+    </div>
+  </section>
+
+  <!-- Clearance -->
+  <section class="section">
+    <h2 class="section-title">Security Clearance — Honest Assessment</h2>
+
+    <div class="clearance-box">
+      <div class="clearance-title">The Honest Picture</div>
+      <p><strong>Does a felony automatically disqualify you?</strong> No. A felony conviction is a significant factor but is not an automatic, lifetime disqualifier. The only automatic disqualifiers are: current drug use, mental incompetency ruling, dishonorable discharge, or conviction for espionage/treason. The federal government uses a "whole-person" concept.</p>
+      <p><strong>Blake's specific strengths:</strong></p>
+      <ul class="strength-list">
+        <li>Honorable military service (Navy Hospital Corpsman) — strong positive factor</li>
+        <li>Time elapsed — the older the conviction, the less weight it carries</li>
+        <li>Rehabilitation evidence — founded a company, technical portfolio, stable employment</li>
+        <li>Honesty — being upfront is always better than concealment (concealment is independently disqualifying)</li>
+        <li>No pattern — single incident with clean record before and after</li>
+      </ul>
+      <p style="margin-top:12px"><strong>Risks to acknowledge:</strong></p>
+      <ul class="strength-list risk-list">
+        <li>Top Secret is a higher bar than Secret — more scrutiny, longer investigation</li>
+        <li>Active COS roles require existing TS clearance — they want you to already have it</li>
+        <li>Investigation timeline: TS already takes 6–12+ months; felony adds adjudication complexity</li>
+      </ul>
+    </div>
+
+    <div class="clearance-box">
+      <div class="clearance-title">Practical Strategy</div>
+      <p><strong>Recommended path:</strong> Fellowship first (ATF — no clearance needed) → prove value inside Palantir → pursue clearance with their institutional support. If the conviction is old, non-violent, and isolated, the odds improve substantially.</p>
+      <p>For the "Build to Apply" DS role, ask explicitly: "Is there a path to start on unclassified work while clearance processes?" — this variant sometimes has different clearance timing.</p>
+      <p>If the topic comes up in interview: "I have a felony conviction from [year]. Since then, I served in the Navy, built a career in QA, founded a company, and have had no further involvement with the criminal justice system. I'm prepared to be fully forthcoming on the SF-86. I'm confident the record since that time speaks for itself." — Then move on. Do not over-explain.</p>
+      <p>Optional: Consult a security clearance attorney ($200–500 consultation) before applying to TS-required roles for a professional assessment of your specific conviction's impact on TS eligibility.</p>
+    </div>
+  </section>
+
+  <!-- Interview Process -->
+  <section class="section">
+    <h2 class="section-title">Interview Process — Deployment Strategist</h2>
+    <div class="process-steps">
+      <div class="process-step"><span class="step-num">01</span><div><div class="step-title">Recruiter Screen</div><div class="step-desc">Background, motivation, clearance discussion — be upfront about felony here</div></div></div>
+      <div class="process-step"><span class="step-num">02</span><div><div class="step-title">Peer Conversation (30 min)</div><div class="step-desc">Resume walkthrough with a current DS — conversational, relationship-building</div></div></div>
+      <div class="process-step"><span class="step-num">03</span><div><div class="step-title">On-Site / Virtual Panel (3 × 45 min)</div><div class="step-desc">Open-ended problem solving, analytical/data case study, behavioral interview</div></div></div>
+      <div class="process-step"><span class="step-num">04</span><div><div class="step-title">Hiring Manager Round</div><div class="step-desc">Free-form, mission alignment — this is where military culture and builder narrative lands</div></div></div>
+    </div>
+    <p style="margin-top:12px; font-size:12px; color:#888; font-family:'JetBrains Mono',monospace;">Average timeline: ~35 days from application to decision</p>
+  </section>
+
+  <!-- Checklist -->
+  <section class="section">
+    <h2 class="section-title">Application Checklist</h2>
+    <ul class="checklist">
+      <li class="check-item priority"><span class="checkbox"></span><span>Apply to <strong>American Tech Fellowship</strong> (atf@palantir.com) — best profile match, do this first</span></li>
+      <li class="check-item priority"><span class="checkbox"></span><span>Apply to <strong>Deployment Strategist, Build to Apply — US Gov</strong> on Lever: <a class="check-link" href="https://jobs.lever.co/palantir/ec006383-f48c-452c-a124-88657b5e3277">lever link</a></span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Apply to <strong>Meritocracy Fellowship</strong> on Lever (Cohort 2, Aug–Dec 2026)</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Update resume with Palantir-tailored bullets from this document</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Prepare GitHub profile — pin Singularity Compiler, Parity Gate, Night Watchman repos</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Review Palantir AIP documentation before interview</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Read Palantir blog on interviewing: blog.palantir.com/interviewing-at-palantir-advice-from-palantirians</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Practice case study format — expect: "Here is a dataset, solve this problem"</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Prepare 2–3 concrete project demos (screen recordings or live walkthroughs)</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Consider security clearance attorney consultation ($200–500) before applying to TS-required roles</span></li>
+    </ul>
+  </section>
+
+  <!-- Key Links -->
+  <section class="section">
+    <h2 class="section-title">Key Links</h2>
+    <div class="key-links">
+      <div class="link-item"><span class="link-label">ATF Contact</span><span class="link-url"><a href="mailto:atf@palantir.com">atf@palantir.com</a></span></div>
+      <div class="link-item"><span class="link-label">Palantir Careers</span><span class="link-url"><a href="https://www.palantir.com/careers/">palantir.com/careers</a></span></div>
+      <div class="link-item"><span class="link-label">ATF Fellowship</span><span class="link-url"><a href="https://www.palantir.com/american-tech-fellowship/">palantir.com/american-tech-fellowship</a></span></div>
+      <div class="link-item"><span class="link-label">Meritocracy Fellowship</span><span class="link-url"><a href="https://www.palantir.com/careers/meritocracy-fellowship/">palantir.com/careers/meritocracy-fellowship</a></span></div>
+      <div class="link-item"><span class="link-label">AIP Overview</span><span class="link-url"><a href="https://www.palantir.com/docs/foundry/aip/overview">palantir.com/docs/foundry/aip/overview</a></span></div>
+      <div class="link-item"><span class="link-label">COS DS Build to Apply</span><span class="link-url"><a href="https://jobs.lever.co/palantir/ec006383-f48c-452c-a124-88657b5e3277">jobs.lever.co/palantir/ec006383</a></span></div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="packet-footer">
+  <span class="footer-mark"><span class="sll">//SideLineLabs//</span> · Blake A. Musselman · March 2026</span>
+  <span class="footer-tagline">Engineering the Margin.</span>
+</footer>
+
+</body>
+</html>

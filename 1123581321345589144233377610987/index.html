@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SideLineLabs — Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --orange: #FF8800;
+    --orange-dim: rgba(255,136,0,0.12);
+    --green: #00FF88;
+    --cyan: #00D4FF;
+    --purple: #9B6DFF;
+    --purple-dim: rgba(155,109,255,0.12);
+    --text: #F0F0F0;
+    --muted: #666;
+    --red: #FF4455;
+    --red-dim: rgba(255,68,85,0.10);
+    --yellow: #FFD600;
+    --yellow-dim: rgba(255,214,0,0.10);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none; z-index: 1000;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border); padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px; position: sticky; top: 0;
+    background: rgba(14,14,14,0.96); backdrop-filter: blur(12px); z-index: 100;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--orange); display: flex; align-items: center; gap: 12px; }
+  .logo img { height: 36px; width: 36px; object-fit: contain; }
+  .logo span { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px; margin-left: 12px; vertical-align: middle; }
+
+  /* ── PRINT STAMP ── */
+  @media print {
+    .print-stamp { display: block !important; position: fixed; top: 8px; left: 8px; width: 48px; height: 48px; opacity: 0.7; z-index: 9999; }
+  }
+  .print-stamp { display: none; }
+  .hdr-right { display: flex; align-items: center; gap: 20px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 6px; box-shadow: 0 0 6px var(--green); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 40px 40px 28px; border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: 'CMD'; position: absolute; right: 30px; top: 50%; transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif; font-size: 160px; color: rgba(255,136,0,0.035);
+    letter-spacing: 8px; pointer-events: none; user-select: none;
+  }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: 48px; letter-spacing: 4px; line-height: 1; }
+  .hero h1 em { color: var(--orange); font-style: normal; }
+  .hero p { margin-top: 8px; font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; }
+
+  /* ── STATUS ROW ── */
+  .status-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+    padding: 20px 40px; border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.015);
+  }
+  .widget-finder {
+    background: var(--surface); border: 1px solid #333; border-radius: 4px;
+    padding: 16px 20px; display: flex; align-items: center; gap: 14px;
+    text-decoration: none; color: inherit; cursor: pointer;
+    transition: border-color .2s, background .2s; position: relative; overflow: hidden;
+  }
+  .widget-finder::before { content:''; position:absolute; top:0;left:0;right:0;height:2px; background: var(--orange); }
+  .widget-finder:hover { border-color: rgba(255,136,0,.5); background: #1a1a1a; }
+  .widget-icon { font-size: 26px; flex-shrink: 0; }
+  .widget-label { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; color: var(--orange); }
+  .widget-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .widget-ollama {
+    background: var(--surface); border: 1px solid #333; border-radius: 4px;
+    padding: 16px 20px; position: relative; overflow: hidden; transition: border-color .2s;
+  }
+  .widget-ollama::before { content:''; position:absolute; top:0;left:0;right:0;height:2px; background: var(--yellow); }
+  .widget-ollama.alert { border-color: rgba(255,68,85,.5); }
+  .widget-ollama.alert::before { background: var(--red); }
+  .widget-ollama-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .widget-ollama-title { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 2px; color: var(--yellow); }
+  .ollama-status-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 1.5px;
+    padding: 3px 8px; border-radius: 2px; text-transform: uppercase;
+  }
+  .badge-ok    { background: rgba(0,255,136,.1); color: var(--green); border: 1px solid rgba(0,255,136,.2); }
+  .badge-alert { background: rgba(255,68,85,.1); color: var(--red);   border: 1px solid rgba(255,68,85,.2); }
+  .badge-idle  { background: rgba(255,255,255,.06); color: #888;      border: 1px solid #333; }
+  .ollama-models { display: flex; flex-direction: column; gap: 4px; max-height: 80px; overflow-y: auto; }
+  .ollama-model-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #aaa;
+    padding: 3px 0; border-bottom: 1px solid #1e1e1e;
+  }
+  .ollama-model-row:last-child { border-bottom: none; }
+  .model-vram { color: var(--yellow); }
+  .model-vram.hot { color: var(--red); animation: pulse 1s ease-in-out infinite; }
+  .ollama-empty { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #444; padding: 4px 0; }
+  .widget-memory {
+    background: rgba(155,109,255,0.06); border: 1px solid rgba(155,109,255,0.3);
+    border-radius: 4px; padding: 16px 20px; position: relative; overflow: hidden;
+  }
+  .widget-memory::before { content:''; position:absolute; top:0;left:0;right:0;height:2px; background: var(--purple); }
+  .widget-memory-title { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 2px; color: var(--purple); margin-bottom: 12px; }
+  .mem-layers { display: flex; flex-direction: column; gap: 8px; }
+  .mem-layer { display: flex; align-items: center; justify-content: space-between; }
+  .mem-layer-name { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #ccc; }
+  .mem-layer-status {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 1.5px;
+    padding: 2px 8px; border-radius: 2px; text-transform: uppercase;
+  }
+  .layer-online  { background: rgba(155,109,255,.15); color: var(--purple); border: 1px solid rgba(155,109,255,.3); }
+  .layer-offline { background: rgba(255,68,85,.1);    color: var(--red);    border: 1px solid rgba(255,68,85,.2); }
+  .layer-check   { background: rgba(255,255,255,.06); color: #666;          border: 1px solid #333; }
+
+  /* ── SEARCH ── */
+  .search-wrap {
+    padding: 16px 40px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(255,255,255,0.01);
+  }
+  .search-wrap input {
+    flex: 1; max-width: 480px; background: var(--surface);
+    border: 1px solid #2e2e2e; border-radius: 3px;
+    padding: 9px 14px; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--text); outline: none;
+    transition: border-color .2s;
+  }
+  .search-wrap input::placeholder { color: #444; }
+  .search-wrap input:focus { border-color: rgba(255,136,0,.4); }
+  .search-count {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--muted); white-space: nowrap;
+  }
+  .search-count em { color: var(--orange); font-style: normal; }
+
+  /* ── MAIN ── */
+  main { padding: 32px 40px; max-width: 1600px; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 44px; }
+  .section.hidden { display: none; }
+  .section-header { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    letter-spacing: 3px; text-transform: uppercase; padding: 4px 10px;
+    border-radius: 2px; font-weight: 500;
+  }
+  .label-tools   { background: rgba(255,136,0,.15);  color: var(--orange); border: 1px solid rgba(255,136,0,.3); }
+  .label-aop     { background: rgba(0,255,136,.1);   color: var(--green);  border: 1px solid rgba(0,255,136,.25); }
+  .label-snap    { background: rgba(0,255,136,.07);  color: #44c97d;       border: 1px solid rgba(0,255,136,.15); }
+  .label-patent  { background: rgba(255,68,85,.1);   color: var(--red);    border: 1px solid rgba(255,68,85,.25); }
+  .label-build   { background: rgba(255,214,0,.1);   color: var(--yellow); border: 1px solid rgba(255,214,0,.3); }
+  .label-worker  { background: rgba(155,109,255,.1); color: var(--purple); border: 1px solid rgba(155,109,255,.25); }
+  .label-apps    { background: rgba(0,212,255,.08);  color: var(--cyan);   border: 1px solid rgba(0,212,255,.2); }
+  .label-ref     { background: rgba(255,255,255,.05); color: #aaa;         border: 1px solid #333; }
+  .section-count {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #444;
+    background: rgba(255,255,255,.04); border: 1px solid #222;
+    padding: 2px 8px; border-radius: 10px; letter-spacing: 1px;
+  }
+  .section-line { flex:1; height:1px; background: var(--border); }
+
+  /* ── GRID ── */
+  .grid       { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }
+  .grid-wide  { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .grid-snap  { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .grid-study { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
+  /* ── CARD ── */
+  a.card, .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    padding: 18px 18px 16px; display:flex; flex-direction:column; gap:10px;
+    position:relative; overflow:hidden; transition: border-color .2s, background .2s, transform .15s;
+    cursor:pointer; text-decoration:none; color:inherit;
+  }
+  .card::before { content:''; position:absolute; top:0;left:0;right:0;height:2px; opacity:0; transition:opacity .2s; }
+  .card.orange::before { background: var(--orange); }
+  .card.green::before  { background: var(--green); }
+  .card.cyan::before   { background: var(--cyan); }
+  .card.purple::before { background: var(--purple); }
+  .card.red::before    { background: var(--red); }
+  .card.yellow::before { background: var(--yellow); }
+  .card.grey::before   { background: #555; }
+  .card:hover { transform: translateY(-2px); background: #1b1b1b; }
+  .card.orange:hover { border-color: rgba(255,136,0,.45); box-shadow: 0 0 18px rgba(255,136,0,.07); }
+  .card.orange:hover::before { opacity:1; }
+  .card.green:hover  { border-color: rgba(0,255,136,.35); box-shadow: 0 0 18px rgba(0,255,136,.05); }
+  .card.green:hover::before  { opacity:1; }
+  .card.cyan:hover   { border-color: rgba(0,212,255,.35); box-shadow: 0 0 18px rgba(0,212,255,.05); }
+  .card.cyan:hover::before   { opacity:1; }
+  .card.purple:hover { border-color: rgba(155,109,255,.4); box-shadow: 0 0 18px rgba(155,109,255,.06); }
+  .card.purple:hover::before { opacity:1; }
+  .card.red:hover    { border-color: rgba(255,68,85,.45); box-shadow: 0 0 18px rgba(255,68,85,.06); }
+  .card.red:hover::before    { opacity:1; }
+  .card.yellow:hover { border-color: rgba(255,214,0,.45); box-shadow: 0 0 18px rgba(255,214,0,.06); }
+  .card.yellow:hover::before { opacity:1; }
+  .card.grey:hover   { border-color: #444; }
+  .card.grey:hover::before   { opacity:1; }
+
+  .card-icon { font-size: 20px; line-height: 1; }
+  .card-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .2px; line-height: 1.3; flex:1; }
+  .card-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .card-foot { display:flex; align-items:center; justify-content:space-between; margin-top:2px; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 2px;
+    text-transform: uppercase; padding: 2px 7px; border-radius: 2px;
+  }
+  .card.orange .tag { background: var(--orange-dim); color: var(--orange); }
+  .card.green  .tag { background: rgba(0,255,136,.1); color: var(--green); }
+  .card.cyan   .tag { background: rgba(0,212,255,.1); color: var(--cyan); }
+  .card.purple .tag { background: var(--purple-dim); color: var(--purple); }
+  .card.red    .tag { background: var(--red-dim);    color: var(--red); }
+  .card.yellow .tag { background: var(--yellow-dim); color: var(--yellow); }
+  .card.grey   .tag { background: rgba(255,255,255,.06); color: #888; }
+  .arrow { font-size:13px; opacity:0; transform:translateX(-4px); transition:opacity .2s, transform .2s; }
+  .card.orange .arrow { color: var(--orange); }
+  .card.green  .arrow { color: var(--green); }
+  .card.cyan   .arrow { color: var(--cyan); }
+  .card.purple .arrow { color: var(--purple); }
+  .card.red    .arrow { color: var(--red); }
+  .card.yellow .arrow { color: var(--yellow); }
+  .card.grey   .arrow { color: #888; }
+  .card:hover .arrow { opacity:1; transform:translateX(0); }
+
+  /* Snapshot card (compact) */
+  a.snap-card, .snap-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    padding: 14px 16px; display:flex; flex-direction:column; gap:6px;
+    position:relative; overflow:hidden;
+    transition: border-color .2s, background .2s, transform .15s;
+    cursor:pointer; text-decoration:none; color:inherit;
+  }
+  .snap-card::before { content:''; position:absolute; top:0;left:0;right:0;height:2px; background: var(--green); opacity:.3; transition:opacity .2s; }
+  .snap-card.latest::before { opacity:1; }
+  .snap-card:hover { border-color: rgba(0,255,136,.3); background: #1b1b1b; transform: translateY(-1px); }
+  .snap-card:hover::before { opacity:1; }
+  .snap-date { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; color: var(--green); }
+  .snap-card.latest .snap-date { color: var(--green); }
+  .snap-sub { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); display:flex; align-items:center; gap:6px; }
+  .latest-dot { width:5px; height:5px; border-radius:50%; background: var(--green); box-shadow: 0 0 5px var(--green); animation: pulse 2s ease-in-out infinite; }
+
+  /* Build project copy-path cards */
+  .copy-card {
+    background: rgba(255,214,0,0.04); border: 1px solid rgba(255,214,0,0.15);
+  }
+  .copy-card:hover { border-color: rgba(255,214,0,.45) !important; }
+  .card-path { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #444; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .copy-flash { display:none; font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--yellow); }
+  .card.copied .copy-flash { display:inline; }
+  .card.copied .tag { display:none; }
+
+  /* Worker cards */
+  .worker-status { display:flex; align-items:center; gap:6px; font-family:'JetBrains Mono',monospace; font-size:10px; }
+  .w-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  .w-online  { background: var(--green);  box-shadow: 0 0 5px var(--green); }
+  .w-offline { background: #444; }
+  .w-name { color: #ccc; }
+  .w-model { color: #555; margin-left: auto; font-size:9px; }
+
+  /* Worker expand */
+  .w-toggle {
+    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:1px;
+    color:#444; background:none; border:1px solid #252525; border-radius:2px;
+    padding:2px 7px; cursor:pointer; transition:color .15s, border-color .15s;
+    margin-left:auto; flex-shrink:0;
+  }
+  .w-toggle:hover { color:var(--purple); border-color:rgba(155,109,255,.35); }
+  .card.purple.expanded .w-toggle { color:var(--purple); border-color:rgba(155,109,255,.35); }
+  .w-details {
+    max-height:0; overflow:hidden;
+    transition: max-height .3s ease, opacity .2s ease, padding .3s ease;
+    opacity:0; padding-top:0;
+    border-top:0px solid transparent;
+  }
+  .card.purple.expanded .w-details,
+  .card.yellow.expanded .w-details {
+    max-height:600px; opacity:1; padding-top:12px;
+    border-top:1px solid #222;
+  }
+  .w-detail-row { margin-bottom:8px; }
+  .w-detail-label {
+    font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:2px;
+    text-transform:uppercase; color:#555; margin-bottom:3px;
+  }
+  .w-detail-text {
+    font-size:11px; color:#aaa; line-height:1.5;
+  }
+  .w-detail-text.triggers { color:#777; font-family:'JetBrains Mono',monospace; font-size:10px; }
+  .w-cmd-row {
+    display:flex; align-items:center; gap:6px;
+    background:rgba(0,0,0,.35); border:1px solid #1e1e1e;
+    border-radius:3px; padding:6px 8px; margin-top:4px;
+  }
+  .w-cmd-row code {
+    font-family:'JetBrains Mono',monospace; font-size:10px;
+    color:var(--purple); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .w-ctx-badge {
+    font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:1px;
+    background:rgba(155,109,255,.1); color:var(--purple); border:1px solid rgba(155,109,255,.2);
+    padding:1px 6px; border-radius:2px; white-space:nowrap;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border); padding: 18px 40px;
+    display:flex; align-items:center; justify-content:space-between;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted);
+  }
+
+  /* ── ANIMATIONS ── */
+  .hero { opacity:0; animation: fadeUp .3s ease .05s forwards; }
+  .status-row { opacity:0; animation: fadeUp .3s ease .1s forwards; }
+  .search-wrap { opacity:0; animation: fadeUp .3s ease .12s forwards; }
+  .section { opacity:0; transform: translateY(14px); animation: fadeUp .4s ease forwards; }
+  .section:nth-child(1){animation-delay:.15s}
+  .section:nth-child(2){animation-delay:.22s}
+  .section:nth-child(3){animation-delay:.29s}
+  .section:nth-child(4){animation-delay:.36s}
+  .section:nth-child(5){animation-delay:.43s}
+  .section:nth-child(6){animation-delay:.5s}
+  .section:nth-child(7){animation-delay:.55s}
+  .section:nth-child(8){animation-delay:.6s}
+  .section:nth-child(9){animation-delay:.65s}
+  @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width:6px; height:6px; }
+  ::-webkit-scrollbar-track { background:#111; }
+  ::-webkit-scrollbar-thumb { background:#333; border-radius:3px; }
+
+  /* ── TOOL HELP CARDS ── */
+  .tool-help-card { gap: 12px; }
+  .cmd-block { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+  .cmd-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 8px; background: rgba(255,255,255,.03);
+    border: 1px solid #222; border-radius: 3px;
+  }
+  .cmd-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 1.5px;
+    color: #555; text-transform: uppercase; white-space: nowrap; min-width: 110px;
+  }
+  .cmd-row code {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--cyan); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .copy-btn {
+    background: none; border: 1px solid #2a2a2a; border-radius: 2px;
+    color: #555; font-size: 12px; padding: 1px 6px; cursor: pointer;
+    transition: color .15s, border-color .15s; flex-shrink: 0;
+  }
+  .copy-btn:hover { color: var(--cyan); border-color: rgba(0,212,255,.4); }
+  .copy-btn.flashed { color: var(--green) !important; border-color: rgba(0,255,136,.4) !important; }
+
+  /* No-results message */
+  .no-results {
+    display:none; padding: 40px; text-align:center;
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:#333;
+  }
+  .no-results.visible { display:block; }
+</style>
+</head>
+<body>
+
+<img class="print-stamp" src="../SLL/secrets/branding/brand_logos/logo_orange_dark_bg.png" alt="SLL">
+
+<header>
+  <div class="logo"><img src="../SLL/branding/brand_logos/logo_orange_transparent.png" alt="SLL Mobius" style="height:36px;width:36px;object-fit:contain;">SideLineLabs <span>// COMMAND CENTER</span></div>
+  <div class="hdr-right">
+    <span><span class="status-dot"></span>TOOLS ONLINE</span>
+    <span id="ts"></span>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>SLL <em>COMMAND CENTER</em></h1>
+  <p>// INTERNAL TOOLING · LOCAL ACCESS ONLY · /Users/sandbox/tools/html/</p>
+</div>
+
+<!-- STATUS WIDGETS -->
+<div class="status-row">
+  <a class="widget-finder" href="#" onclick="openFinder(); return false;">
+    <div class="widget-icon">🗂</div>
+    <div>
+      <div class="widget-label">Open Sandbox</div>
+      <div class="widget-sub">→ /Users/sandbox/ in Finder</div>
+    </div>
+  </a>
+  <div class="widget-ollama" id="ollamaWidget">
+    <div class="widget-ollama-header">
+      <span class="widget-ollama-title">⚡ OLLAMA WATCH</span>
+      <span class="ollama-status-badge badge-idle" id="ollamaBadge">CHECKING...</span>
+    </div>
+    <div class="ollama-models" id="ollamaModels">
+      <div class="ollama-empty">Querying localhost:11434...</div>
+    </div>
+  </div>
+  <div class="widget-memory">
+    <div class="widget-memory-title">🧠 MEMORY INTEGRITY</div>
+    <div class="mem-layers">
+      <div class="mem-layer">
+        <span class="mem-layer-name">Layer 1 · MEMORY.md</span>
+        <span class="mem-layer-status layer-online" id="mem1">ONLINE</span>
+      </div>
+      <div class="mem-layer">
+        <span class="mem-layer-name">Layer 2 · SQLite mesh.db</span>
+        <span class="mem-layer-status layer-online" id="mem2">ONLINE</span>
+      </div>
+      <div class="mem-layer">
+        <span class="mem-layer-name">Layer 3 · ChromaDB</span>
+        <span class="mem-layer-status layer-online" id="mem3">ONLINE</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-wrap">
+  <input type="text" id="searchInput" placeholder="⌕  Filter cards by name or tag..." autocomplete="off" />
+  <span class="search-count" id="searchCount"></span>
+</div>
+
+<main>
+
+  <!-- 1. CORE TOOLS -->
+  <div class="section" data-section="core">
+    <div class="section-header">
+      <span class="section-label label-tools">Core Tools</span>
+      <span class="section-count" id="count-core"></span>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid" id="grid-core">
+      <a href="./SideLineLabs-Print-Stamper.html" class="card orange" target="_blank">
+        <div class="card-icon">🖨</div>
+        <div class="card-name">Print Stamper</div>
+        <div class="card-desc">Stamp and format SLL documents for print-ready output.</div>
+        <div class="card-foot"><span class="tag">TOOL</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./SideLineLabs-VOID-Stamper.html" class="card orange" target="_blank">
+        <div class="card-icon">◈</div>
+        <div class="card-name">VOID Stamper</div>
+        <div class="card-desc">Encode and stamp documents in VOID / Singularity String notation.</div>
+        <div class="card-foot"><span class="tag">TOOL</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./void-encoder.html" class="card purple" target="_blank">
+        <div class="card-icon">∅</div>
+        <div class="card-name">VOID Encoder</div>
+        <div class="card-desc">Interactive VOID encoding/decoding via local sll-void Ollama model.</div>
+        <div class="card-foot"><span class="tag">LIVE</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./PrintDiff_App_Prototype.html" class="card orange" target="_blank">
+        <div class="card-icon">⚖</div>
+        <div class="card-name">PrintDiff App</div>
+        <div class="card-desc">Compare and diff print documents side by side.</div>
+        <div class="card-foot"><span class="tag">PROTOTYPE</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./truth-compiler.html" class="card orange" target="_blank">
+        <div class="card-icon">⚙</div>
+        <div class="card-name">Truth Compiler</div>
+        <div class="card-desc">Compile and verify truth assertions across documents.</div>
+        <div class="card-foot"><span class="tag">TOOL</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./PrintDiff_Prototype.html" class="card orange" target="_blank">
+        <div class="card-icon">📄</div>
+        <div class="card-name">PrintDiff v1</div>
+        <div class="card-desc">Original PrintDiff prototype — legacy reference build.</div>
+        <div class="card-foot"><span class="tag">LEGACY</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./stamper.html" class="card orange" target="_blank">
+        <div class="card-icon">📋</div>
+        <div class="card-name">Document Stamper</div>
+        <div class="card-desc">Branded cover sheets and stamp pages for SLL documents.</div>
+        <div class="card-foot"><span class="tag">TOOL</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./asciinema.html" class="card orange" target="_blank">
+        <div class="card-icon">🎬</div>
+        <div class="card-name">Asciinema Manager</div>
+        <div class="card-desc">Manage, play, and catalog terminal session recordings.</div>
+        <div class="card-foot"><span class="tag">TOOL</span><span class="arrow">→</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- 2. AOP DOCUMENTS -->
+  <div class="section" data-section="aop">
+    <div class="section-header">
+      <span class="section-label label-aop">AOP Documents</span>
+      <span class="section-count" id="count-aop"></span>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid" id="grid-aop">
+      <a href="file:///Users/sandbox/harden/docs/aop-spec-v3.3.md" class="card green" target="_blank">
+        <div class="card-icon">◈</div>
+        <div class="card-name">AOP Spec v3.3</div>
+        <div class="card-desc">Source of truth — all mode definitions, axioms, and directives.</div>
+        <div class="card-foot"><span class="tag">SPEC</span><span class="arrow">→</span></div>
+      </a>
+      <a href="file:///Users/sandbox/harden/docs/aop-ultimate-guide.md" class="card green" target="_blank">
+        <div class="card-icon">◎</div>
+        <div class="card-name">AOP Ultimate Guide</div>
+        <div class="card-desc">Partner-facing collaboration document. 97 findings, v3.5.0.</div>
+        <div class="card-foot"><span class="tag">GUIDE</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./AOP_OnePager.html" class="card green" target="_blank">
+        <div class="card-icon">◉</div>
+        <div class="card-name">AOP One Pager</div>
+        <div class="card-desc">Single-page overview of the Adaptive Output Protocol.</div>
+        <div class="card-foot"><span class="tag">DOC</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./The_Birth_of_AOP.html" class="card green" target="_blank">
+        <div class="card-icon">⬡</div>
+        <div class="card-name">The Birth of AOP</div>
+        <div class="card-desc">Origin story and founding document for the protocol.</div>
+        <div class="card-foot"><span class="tag">WHITEPAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./AOP - Adaptive Output Protocol | SideLineLabs.html" class="card green" target="_blank">
+        <div class="card-icon">◻</div>
+        <div class="card-name">AOP — SideLineLabs</div>
+        <div class="card-desc">Full AOP landing page for external audiences.</div>
+        <div class="card-foot"><span class="tag">LANDING</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./cross-model-decode-brief.html" class="card green" target="_blank">
+        <div class="card-icon">🔗</div>
+        <div class="card-name">Cross-Model Decode Brief</div>
+        <div class="card-desc">Technical brief on cross-model architecture recovery.</div>
+        <div class="card-foot"><span class="tag">BRIEF</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./formal-verification-brief.html" class="card green" target="_blank">
+        <div class="card-icon">✓</div>
+        <div class="card-name">Formal Verification</div>
+        <div class="card-desc">Formal verification brief for AOP constraint structures.</div>
+        <div class="card-foot"><span class="tag">BRIEF</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../build/aop-demo/index.html" class="card green" target="_blank">
+        <div class="card-icon">🖥</div>
+        <div class="card-name">AOP Demo</div>
+        <div class="card-desc">Interactive AOP demonstration and showcase app.</div>
+        <div class="card-foot"><span class="tag">DEMO</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./mode-composer.html" class="card green" target="_blank">
+        <div class="card-icon">⬡</div>
+        <div class="card-name">Mode Composer</div>
+        <div class="card-desc">Build AOP mode combinations, check compatibility, generate commands. Tracks Gemini discoveries.</div>
+        <div class="card-foot"><span class="tag">TOOL</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./swarm-telemetry.html" class="card green" target="_blank">
+        <div class="card-icon">📡</div>
+        <div class="card-name">Swarm Telemetry</div>
+        <div class="card-desc">Live visualization of Parliament sessions, hive dispatch, EVOLVE mutations, and axiom coverage — 917 events.</div>
+        <div class="card-foot"><span class="tag">DASHBOARD</span><span class="arrow">→</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- 3. AXIOM HEALTH SNAPSHOTS -->
+  <div class="section" data-section="snap">
+    <div class="section-header">
+      <span class="section-label label-snap">Axiom Health · Snapshots</span>
+      <span class="section-count" id="count-snap"></span>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid grid-snap" id="grid-snap">
+      <a href="./axiom-health-snapshot-2026-03-17.html" class="snap-card" target="_blank">
+        <div class="snap-date">03-17</div>
+        <div class="snap-sub"><span class="tag" style="font-family:'JetBrains Mono',monospace;font-size:8px;background:rgba(0,255,136,.06);color:#44c97d;border:1px solid rgba(0,255,136,.12);padding:1px 5px;border-radius:2px;letter-spacing:1px;">SNAPSHOT</span></div>
+      </a>
+      <a href="./axiom-health-snapshot-2026-03-20.html" class="snap-card" target="_blank">
+        <div class="snap-date">03-20</div>
+        <div class="snap-sub"><span class="tag" style="font-family:'JetBrains Mono',monospace;font-size:8px;background:rgba(0,255,136,.06);color:#44c97d;border:1px solid rgba(0,255,136,.12);padding:1px 5px;border-radius:2px;letter-spacing:1px;">SNAPSHOT</span></div>
+      </a>
+      <a href="./axiom-health-snapshot-2026-03-21.html" class="snap-card" target="_blank">
+        <div class="snap-date">03-21</div>
+        <div class="snap-sub"><span class="tag" style="font-family:'JetBrains Mono',monospace;font-size:8px;background:rgba(0,255,136,.06);color:#44c97d;border:1px solid rgba(0,255,136,.12);padding:1px 5px;border-radius:2px;letter-spacing:1px;">SNAPSHOT</span></div>
+      </a>
+      <a href="./axiom-health-snapshot-2026-03-22.html" class="snap-card" target="_blank">
+        <div class="snap-date">03-22</div>
+        <div class="snap-sub"><span class="tag" style="font-family:'JetBrains Mono',monospace;font-size:8px;background:rgba(0,255,136,.06);color:#44c97d;border:1px solid rgba(0,255,136,.12);padding:1px 5px;border-radius:2px;letter-spacing:1px;">SNAPSHOT</span></div>
+      </a>
+      <a href="./axiom-health-snapshot-2026-03-24.html" class="snap-card" target="_blank">
+        <div class="snap-date">03-24</div>
+        <div class="snap-sub"><span class="tag" style="font-family:'JetBrains Mono',monospace;font-size:8px;background:rgba(0,255,136,.06);color:#44c97d;border:1px solid rgba(0,255,136,.12);padding:1px 5px;border-radius:2px;letter-spacing:1px;">SNAPSHOT</span></div>
+      </a>
+      <a href="./axiom-health-snapshot-2026-03-25.html" class="snap-card latest" target="_blank">
+        <div class="snap-date">03-25</div>
+        <div class="snap-sub"><span class="latest-dot"></span>LATEST</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- 4. PATENT EVIDENCE -->
+  <div class="section" data-section="patent">
+    <div class="section-header">
+      <span class="section-label label-patent">Patent Evidence</span>
+      <span class="section-count" id="count-patent"></span>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid grid-study" id="grid-patent">
+      <a href="../patent/empirical-evidence/aop-empirical-study-v4.0-print.html" class="card red" target="_blank">
+        <div class="card-icon">🔬</div>
+        <div class="card-name">AOP Empirical Study v4.0</div>
+        <div class="card-desc">Cross-model empirical analysis of AOP output properties.</div>
+        <div class="card-foot"><span class="tag">STUDY</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/constraint-proof-print.html" class="card red" target="_blank">
+        <div class="card-name">Constraint Proof</div>
+        <div class="card-foot"><span class="tag">PROOF</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/cross-agent-topology-print.html" class="card red" target="_blank">
+        <div class="card-name">Cross-Agent Topology</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/cross-architecture-directive-persistence-print.html" class="card red" target="_blank">
+        <div class="card-name">Cross-Architecture Directive Persistence</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/cross-model-collaboration-print.html" class="card red" target="_blank">
+        <div class="card-name">Cross-Model Collaboration</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/diversity-ceiling-effect-print.html" class="card red" target="_blank">
+        <div class="card-name">Diversity Ceiling Effect</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/hallucination-tournament-print.html" class="card red" target="_blank">
+        <div class="card-name">Hallucination Tournament</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/llm-creative-mode-collapse-print.html" class="card red" target="_blank">
+        <div class="card-name">LLM Creative Mode Collapse</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/maya-mode-empirical-analysis-print.html" class="card red" target="_blank">
+        <div class="card-name">MAYA Mode Empirical Analysis</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/modal-control-codes-print.html" class="card red" target="_blank">
+        <div class="card-name">Modal Control Codes</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/notation-injection-method-print.html" class="card red" target="_blank">
+        <div class="card-name">Notation Injection Method</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/prompt-compression-floor-print.html" class="card red" target="_blank">
+        <div class="card-name">Prompt Compression Floor</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/prompt-proximity-print.html" class="card red" target="_blank">
+        <div class="card-name">Prompt Proximity</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/reasoning-models-as-auditors-print.html" class="card red" target="_blank">
+        <div class="card-name">Reasoning Models as Auditors</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/semantic-steering-print.html" class="card red" target="_blank">
+        <div class="card-name">Semantic Steering</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/system-prompt-failure-taxonomy-print.html" class="card red" target="_blank">
+        <div class="card-name">System Prompt Failure Taxonomy</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/system-prompt-leakage-resistance.html" class="card red" target="_blank">
+        <div class="card-name">System Prompt Leakage Resistance</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+      <a href="../patent/empirical-evidence/verification-blind-spots-print.html" class="card red" target="_blank">
+        <div class="card-name">Verification Blind Spots</div>
+        <div class="card-foot"><span class="tag">PAPER</span><span class="arrow">→</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- 5. BUILD PROJECTS -->
+  <div class="section" data-section="build">
+    <div class="section-header">
+      <span class="section-label label-build">Build Projects</span>
+      <span class="section-count" id="count-build"></span>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid" id="projectsGrid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- 6. SLL WORKERS -->
+  <div class="section" data-section="workers">
+    <div class="section-header">
+      <span class="section-label label-worker">sll-workers · Ollama</span>
+      <span class="section-count" id="count-workers"></span>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid grid-wide" id="workersGrid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- 7. APPLICATIONS -->
+  <div class="section" data-section="apps">
+    <div class="section-header">
+      <span class="section-label label-apps">Applications</span>
+      <span class="section-count" id="count-apps"></span>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid grid-wide" id="grid-apps">
+      <a href="../build/sll-investor-one-pager.html" class="card cyan" target="_blank">
+        <div class="card-icon">💼</div>
+        <div class="card-name">SLL Investor One Pager</div>
+        <div class="card-foot"><span class="tag">PITCH</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./resume-blake-musselman.html" class="card cyan" target="_blank">
+        <div class="card-icon">👤</div>
+        <div class="card-name">Resume · General</div>
+        <div class="card-foot"><span class="tag">DOC</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./resume-blake-musselman-palantir-atf.html" class="card cyan" target="_blank">
+        <div class="card-icon">🏛</div>
+        <div class="card-name">Resume · Palantir ATF</div>
+        <div class="card-foot"><span class="tag">DOC</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./interview-pitch.html" class="card cyan" target="_blank">
+        <div class="card-icon">🎯</div>
+        <div class="card-name">Interview Pitch</div>
+        <div class="card-foot"><span class="tag">DOC</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./artera-application.html" class="card cyan" target="_blank">
+        <div class="card-name">Artera Application</div>
+        <div class="card-foot"><span class="tag">APP</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./mitre-application.html" class="card cyan" target="_blank">
+        <div class="card-name">MITRE Application</div>
+        <div class="card-foot"><span class="tag">APP</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./palantir-application.html" class="card cyan" target="_blank">
+        <div class="card-name">Palantir Application</div>
+        <div class="card-foot"><span class="tag">APP</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./true-anomaly-application.html" class="card cyan" target="_blank">
+        <div class="card-name">True Anomaly Application</div>
+        <div class="card-foot"><span class="tag">APP</span><span class="arrow">→</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- 8. REFERENCE -->
+  <div class="section" data-section="ref">
+    <div class="section-header">
+      <span class="section-label label-ref">Reference</span>
+      <span class="section-count" id="count-ref"></span>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid grid-wide" id="grid-ref">
+      <a href="./skills-wall-reference.html" class="card grey" target="_blank">
+        <div class="card-icon">📋</div>
+        <div class="card-name">Skills Wall Reference</div>
+        <div class="card-foot"><span class="tag">REF</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./sidelinelabs-landing.html" class="card grey" target="_blank">
+        <div class="card-icon">⬡</div>
+        <div class="card-name">SLL Landing Page</div>
+        <div class="card-foot"><span class="tag">PAGE</span><span class="arrow">→</span></div>
+      </a>
+      <a href="./confidentiality-sticker.html" class="card grey" target="_blank">
+        <div class="card-icon">🔒</div>
+        <div class="card-name">Confidentiality Sticker</div>
+        <div class="card-foot"><span class="tag">PRINT</span><span class="arrow">→</span></div>
+      </a>
+      <a href="file:///Users/sandbox/harden/obsidian/SideLineLabs/" class="card grey" target="_blank">
+        <div class="card-icon">🗒</div>
+        <div class="card-name">Obsidian Vault</div>
+        <div class="card-foot"><span class="tag">VAULT</span><span class="arrow">→</span></div>
+      </a>
+      <a href="file:///Users/sandbox/patent/" class="card grey" target="_blank">
+        <div class="card-icon">⚖</div>
+        <div class="card-name">Patent Directory</div>
+        <div class="card-foot"><span class="tag">IP</span><span class="arrow">→</span></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- 9. CLI TOOLS -->
+  <div class="section" data-section="third">
+    <div class="section-header">
+      <span class="section-label label-ref">CLI Tools</span>
+      <span class="section-count" id="count-third"></span>
+      <div class="section-line"></div>
+    </div>
+    <div class="grid" id="grid-third">
+
+      <!-- Asciinema -->
+      <div class="card grey tool-help-card" style="grid-column: span 2; min-width:0;">
+        <div class="card-icon">🎬</div>
+        <div class="card-name">Asciinema · Terminal Recorder</div>
+        <div class="card-desc">Record, replay, and share terminal sessions as lightweight text animations.</div>
+        <div class="cmd-block">
+          <div class="cmd-row"><span class="cmd-label">RECORD</span><code>asciinema rec /Users/sandbox/logz/recordings/&lt;name&gt;.cast</code><button class="copy-btn" data-cmd="asciinema rec /Users/sandbox/logz/recordings/">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label">RECORD + TITLE</span><code>asciinema rec -t "Title" -i 2 output.cast</code><button class="copy-btn" data-cmd='asciinema rec -t "Title" -i 2 output.cast'>⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label">PLAY</span><code>asciinema play recording.cast</code><button class="copy-btn" data-cmd="asciinema play recording.cast">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label">PLAY 2x</span><code>asciinema play -s 2 recording.cast</code><button class="copy-btn" data-cmd="asciinema play -s 2 recording.cast">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label">UPLOAD</span><code>asciinema upload recording.cast</code><button class="copy-btn" data-cmd="asciinema upload recording.cast">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label">GIF CONVERT</span><code>agg recording.cast output.gif</code><button class="copy-btn" data-cmd="agg recording.cast output.gif">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label">MANAGER</span><code>open /Users/sandbox/tools/html/asciinema.html</code><button class="copy-btn" data-cmd="open /Users/sandbox/tools/html/asciinema.html">⧉</button></div>
+        </div>
+        <div class="card-foot"><span class="tag">RECORDING</span> <span class="tag">PATENT EVIDENCE</span></div>
+      </div>
+
+      <!-- AOP Switch -->
+      <div class="card grey tool-help-card" style="grid-column: span 2; min-width:0;">
+        <div class="card-icon">🔀</div>
+        <div class="card-name">AOP Switch · Gemini Condition Selector</div>
+        <div class="card-desc">Swap Gemini's GEMINI.md between AOP experimental conditions. Restart Gemini CLI after switching.</div>
+        <div class="cmd-block">
+          <div class="cmd-row"><span class="cmd-label">STATUS</span><code>aop-switch status</code><button class="copy-btn" data-cmd="aop-switch status">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label">NAKED (v0)</span><code>aop-switch v0</code><button class="copy-btn" data-cmd="aop-switch v0">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label">KERNEL (v4.6k)</span><code>aop-switch v4.6k</code><button class="copy-btn" data-cmd="aop-switch v4.6k">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label">FULL SPEC (v3.3)</span><code>aop-switch v3.3</code><button class="copy-btn" data-cmd="aop-switch v3.3">⧉</button></div>
+        </div>
+        <div class="card-foot"><span class="tag">AOP</span> <span class="tag">EXPERIMENT</span></div>
+      </div>
+
+      <!-- AOP Mode Composition -->
+      <div class="card grey tool-help-card" style="grid-column: span 2; min-width:0;">
+        <div class="card-icon">⊕</div>
+        <div class="card-name">AOP Mode Composition · Operators</div>
+        <div class="card-desc">Three composition operators for combining AOP modes. Max depth = 2. Hopf algebra mapping (GEM-018, Claim 6).</div>
+        <div class="cmd-block">
+          <div class="cmd-row"><span class="cmd-label">SEQUENTIAL →</span><code>EXPLORE → BUILD → HARDEN</code><button class="copy-btn" data-cmd="EXPLORE → BUILD → HARDEN">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label" style="font-size:9px">  μ (multiplication)</span><code>One mode feeds into the next</code></div>
+          <div class="cmd-row"><span class="cmd-label">BLEND +</span><code>CHAOS+HARDEN</code><button class="copy-btn" data-cmd="CHAOS+HARDEN">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label" style="font-size:9px">  Δ (coproduct)</span><code>Both active — first=PRIMARY, second=MODIFIER</code></div>
+          <div class="cmd-row"><span class="cmd-label">DISSOLUTION ⊕</span><code>CHAOS⊕MUTATE</code><button class="copy-btn" data-cmd="CHAOS⊕MUTATE">⧉</button></div>
+          <div class="cmd-row"><span class="cmd-label" style="font-size:9px">  S (antipode)</span><code>Fuses into novel emergent strategy — neither input survives</code></div>
+        </div>
+        <div class="cmd-block" style="margin-top:8px">
+          <div class="cmd-row"><span class="cmd-label">RULES</span><code>Max depth=2 (A+B+C illegal) · ⊕ output MUST emit: ⚙ AOP: &lt;A&gt;⊕&lt;B&gt; — emergent: "desc"</code></div>
+          <div class="cmd-row"><span class="cmd-label">INCOMPATIBLE</span><code>EXPLORE+HARDEN · CHAOS+BUILD</code></div>
+        </div>
+        <div class="cmd-block" style="margin-top:8px">
+          <div class="cmd-row"><span class="cmd-label">⊕ DISSOLUTION</span><code>Type: ++</code></div>
+          <div class="cmd-row"><span class="cmd-label">→ SEQUENTIAL</span><code>Type: Option + Shift + .</code></div>
+          <div class="cmd-row"><span class="cmd-label">+ BLEND</span><code>Type: + (it's just a plus)</code></div>
+          <div class="cmd-row"><span class="cmd-label">Σ SUM</span><code>Type: &lt;&lt;sum</code></div>
+          <div class="cmd-row"><span class="cmd-label">∇ GRADIENT</span><code>Type: &lt;&lt;grad</code></div>
+        </div>
+        <div class="card-foot"><span class="tag">AOP</span> <span class="tag">COMPOSITION</span> <span class="tag">HOPF ALGEBRA</span></div>
+      </div>
+
+      <!-- Placeholder for future tools -->
+      <div class="card grey" style="border-style:dashed;opacity:.4;cursor:default;">
+        <div class="card-icon">＋</div>
+        <div class="card-name">Add Tool</div>
+        <div class="card-desc">Drop the next CLI tool here.</div>
+        <div class="card-foot"><span class="tag">SOON</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="no-results" id="noResults">No matching cards found.</div>
+
+</main>
+
+<footer>
+  <span>SideLineLabs · Internal Tools · Local Access Only</span>
+  <span id="ts2" style="color:#333">/Users/sandbox/tools/html/index.html</span>
+</footer>
+
+<script>
+// ── CLOCK ──
+function tick() {
+  const s = new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  document.getElementById('ts').textContent = s;
+}
+tick(); setInterval(tick, 1000);
+
+// ── OPEN FINDER ──
+function openFinder() {
+  window.open('file:///Users/sandbox/', '_blank');
+}
+
+// ── SECTION COUNTS ──
+function updateCounts() {
+  const sections = document.querySelectorAll('.section[data-section]');
+  sections.forEach(sec => {
+    const key = sec.dataset.section;
+    const countEl = document.getElementById('count-' + key);
+    if (!countEl) return;
+    const grid = sec.querySelector('.grid, [id^="grid-"], [id^="workersGrid"]');
+    if (!grid) return;
+    const total = grid.querySelectorAll('.card, .snap-card').length;
+    countEl.textContent = total + ' items';
+  });
+}
+
+// ── SEARCH FILTER ──
+const searchInput = document.getElementById('searchInput');
+const searchCountEl = document.getElementById('searchCount');
+const noResults = document.getElementById('noResults');
+
+searchInput.addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  let visible = 0;
+  let total = 0;
+  const sections = document.querySelectorAll('.section[data-section]');
+  sections.forEach(sec => {
+    const cards = sec.querySelectorAll('.card, .snap-card');
+    let secVisible = 0;
+    cards.forEach(card => {
+      const nameEl = card.querySelector('.card-name, .snap-date');
+      const tagEl = card.querySelector('.tag');
+      const descEl = card.querySelector('.card-desc');
+      const name = (nameEl ? nameEl.textContent : '').toLowerCase();
+      const tag = (tagEl ? tagEl.textContent : '').toLowerCase();
+      const desc = (descEl ? descEl.textContent : '').toLowerCase();
+      const matches = !q || name.includes(q) || tag.includes(q) || desc.includes(q);
+      card.style.display = matches ? '' : 'none';
+      if (matches) { secVisible++; visible++; }
+      total++;
+    });
+    sec.classList.toggle('hidden', secVisible === 0 && q.length > 0);
+  });
+  if (q) {
+    searchCountEl.innerHTML = '<em>' + visible + '</em> / ' + total + ' matching';
+    noResults.classList.toggle('visible', visible === 0);
+  } else {
+    searchCountEl.innerHTML = '';
+    noResults.classList.remove('visible');
+  }
+});
+
+// ── COPY-PATH CARDS ──
+document.querySelectorAll('.copy-card').forEach(card => {
+  card.addEventListener('click', function(e) {
+    e.preventDefault();
+    const path = this.dataset.path;
+    if (!path) return;
+    navigator.clipboard.writeText(path).then(() => {
+      this.classList.add('copied');
+      setTimeout(() => this.classList.remove('copied'), 1800);
+    });
+  });
+});
+
+// ── WORKER DEFINITIONS ──
+const WORKERS = [
+  {
+    name: 'sll-eng', model: 'aop-v8b-qwen3-8b', purpose: 'AOP engineering',
+    desc: 'Deep AOP engineering work — spec edits, axiom validation, gauntlet orchestration, colosseum config. Highest reasoning depth of the local fleet.',
+    when: 'Spec needs updating · Axiom needs reasoning · Gauntlet setup · AOP compliance deep-dives · colosseum runs',
+    triggers: '"update the spec", "check axiom", "run gauntlet", "aop-eng", "colosseum"',
+    cmd: 'python3 /Users/sandbox/harden/sll-workers/eng/wrapper.py spec "update axiom 7"',
+    path: '/Users/sandbox/harden/sll-workers/eng/',
+  },
+  {
+    name: 'sll-worker', model: 'llama3.1:8b', purpose: 'Generic delegation',
+    desc: 'General-purpose worker for well-defined tasks with no specialized domain. Fast and cheap — use before reaching for bigger models.',
+    when: 'Boilerplate code · File ops · Simple formatting · Any task with clear inputs and outputs',
+    triggers: '"handle this", "do X task", "generate Y", "write Z"',
+    cmd: 'python3 /Users/sandbox/harden/sll-workers/worker/wrapper.py task "summarize this file"',
+    path: '/Users/sandbox/harden/sll-workers/worker/',
+  },
+  {
+    name: 'sll-aop', model: 'llama3.1:8b', purpose: 'AOP compliance',
+    desc: 'Validates model outputs against AOP mode definitions and directives. Flags non-compliance, scores adherence, and suggests corrections.',
+    when: 'Spot-checking a model output · Auditing an AOP session · Verifying directive persistence after injection',
+    triggers: '"check compliance", "is this AOP compliant", "validate output", "aop check"',
+    cmd: 'python3 /Users/sandbox/harden/sll-workers/aop/wrapper.py check "<model output here>"',
+    path: '/Users/sandbox/harden/sll-workers/aop/',
+  },
+  {
+    name: 'sll-parity', model: 'qwen2.5-coder:7b', purpose: 'Parity gate auditing',
+    desc: 'Code-aware cross-model parity auditor. Compares two outputs and flags structural, semantic, or behavioral divergence. Built on qwen2.5-coder for code sensitivity.',
+    when: 'A/B output comparison · Parity gate enforcement · Model regression checks · Verifying two models produce equivalent results',
+    triggers: '"parity check", "compare outputs", "did both models agree", "parity gate"',
+    cmd: 'python3 /Users/sandbox/harden/sll-workers/parity/wrapper.py compare "<output A>" "<output B>"',
+    path: '/Users/sandbox/harden/sll-workers/parity/',
+  },
+  {
+    name: 'sll-scribe', model: 'aop-v8b-llama3.2-3b', purpose: 'Notetaker / formatter',
+    desc: 'Lightweight formatter and notetaker — markdown cleanup, reference card generation, session note structuring. Fastest model in the fleet.',
+    when: 'Formatting a raw output · Generating a reference card · Cleaning up markdown · Quick summarization',
+    triggers: '"format this", "make a reference card", "clean up", "structure this"',
+    cmd: 'python3 /Users/sandbox/harden/sll-workers/scribe/wrapper.py format "<content>"',
+    path: '/Users/sandbox/harden/sll-workers/scribe/',
+  },
+  {
+    name: 'sll-legal-scribe', model: 'aop-v8b-llama3.2-3b', purpose: 'Legal doc analyst',
+    desc: 'Long-context legal and contract document analyst. Reads, summarizes, and flags issues in NDAs, contracts, and IP docs. 128k context window.',
+    when: 'Contract review · NDA parsing · IP clause extraction · Legal document summarization',
+    triggers: '"review this contract", "analyze NDA", "legal review", "check this agreement"',
+    cmd: 'python3 /Users/sandbox/harden/sll-workers/legal-scribe/wrapper.py analyze "<doc path>"',
+    path: '/Users/sandbox/harden/sll-workers/legal-scribe/',
+    ctx: '128k',
+  },
+  {
+    name: 'sll-finder', model: 'sll-finder:latest', purpose: 'Workspace search',
+    desc: 'Semantic + keyword search across the /Users/sandbox/ workspace. Finds files, notes, artifacts, and sessions by topic or content.',
+    when: 'Looking for a file by concept · "Where did I put X?" · Recovering lost session artifacts',
+    triggers: '"find file", "search workspace", "where is", "locate the thing about"',
+    cmd: 'python3 /Users/sandbox/harden/sll-workers/finder/wrapper.py search "<query>"',
+    path: '/Users/sandbox/harden/sll-workers/finder/',
+  },
+  {
+    name: 'sll-memory', model: 'aop-v8b-llama3.2-3b', purpose: 'Memory operations',
+    desc: 'Interfaces directly with the Memory Mesh (SQLite mesh.db + ChromaDB). Handles store, recall, semantic search, decay, and update operations.',
+    when: 'Storing a new memory · Semantic recall across past sessions · Updating stale memory entries',
+    triggers: '"remember this", "recall X", "store memory", "what do you know about", "memory search"',
+    cmd: 'python3 ~/.claude/memory-mesh/mesh.py store "<content>"',
+    path: '~/.claude/memory-mesh/',
+  },
+];
+
+// ── WORKER CARD RENDERER ──
+function renderWorkers(installed, running) {
+  const grid = document.getElementById('workersGrid');
+  grid.innerHTML = '';
+  WORKERS.forEach(w => {
+    const isInstalled = installed.some(m => m.includes(w.model.split(':')[0]) || m === w.model);
+    const runningModel = running.find(m => m.name === w.model || m.name.includes(w.name));
+
+    const card = document.createElement('div');
+    card.className = 'card purple';
+    card.innerHTML = `
+      <div class="worker-status">
+        <span class="w-dot ${isInstalled ? 'w-online' : 'w-offline'}"></span>
+        <span class="w-name" style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600">${w.name}</span>
+        ${runningModel ? '<span style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--green);">● LOADED</span>' : ''}
+        ${w.ctx ? `<span class="w-ctx-badge">${w.ctx}</span>` : ''}
+        <button class="w-toggle">▾ info</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;">${w.purpose}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#3a3a3a;">${w.model}</div>
+      <div class="w-details">
+        <div class="w-detail-row">
+          <div class="w-detail-label">What it does</div>
+          <div class="w-detail-text">${w.desc}</div>
+        </div>
+        <div class="w-detail-row">
+          <div class="w-detail-label">When to dispatch</div>
+          <div class="w-detail-text">${w.when}</div>
+        </div>
+        <div class="w-detail-row">
+          <div class="w-detail-label">Trigger phrases</div>
+          <div class="w-detail-text triggers">${w.triggers}</div>
+        </div>
+        <div class="w-detail-row">
+          <div class="w-detail-label">Example command</div>
+          <div class="w-cmd-row">
+            <code>${w.cmd}</code>
+            <button class="copy-btn" data-cmd="${w.cmd.replace(/"/g,'&quot;')}">⧉</button>
+          </div>
+        </div>
+        <div class="w-detail-row" style="margin-bottom:0;">
+          <div class="w-detail-label">Path</div>
+          <div class="w-detail-text triggers">${w.path}</div>
+        </div>
+      </div>
+    `;
+
+    // Toggle expand
+    const toggle = card.querySelector('.w-toggle');
+    toggle.addEventListener('click', e => {
+      e.stopPropagation();
+      const isOpen = card.classList.toggle('expanded');
+      toggle.textContent = isOpen ? '▴ info' : '▾ info';
+    });
+
+    // Copy command button inside details
+    const copyBtn = card.querySelector('.copy-btn');
+    copyBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      navigator.clipboard.writeText(w.cmd).then(() => {
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = '✓';
+        copyBtn.classList.add('flashed');
+        setTimeout(() => { copyBtn.textContent = orig; copyBtn.classList.remove('flashed'); }, 1200);
+      });
+    });
+
+    grid.appendChild(card);
+  });
+  document.getElementById('count-workers').textContent = WORKERS.length + ' items';
+}
+
+// ── OLLAMA CHECK ──
+async function checkOllama() {
+  const badge = document.getElementById('ollamaBadge');
+  const modelsEl = document.getElementById('ollamaModels');
+  const widget = document.getElementById('ollamaWidget');
+  try {
+    const [psRes, tagsRes] = await Promise.all([
+      fetch('http://localhost:11434/api/ps',   { signal: AbortSignal.timeout(3000) }),
+      fetch('http://localhost:11434/api/tags',  { signal: AbortSignal.timeout(3000) }),
+    ]);
+    const psData   = await psRes.json();
+    const tagsData = await tagsRes.json();
+    const running   = psData.models || [];
+    const installed = (tagsData.models || []).map(m => m.name);
+
+    renderWorkers(installed, running);
+
+    // Ollama watchdog
+    if (running.length === 0) {
+      badge.textContent = 'IDLE';
+      badge.className = 'ollama-status-badge badge-idle';
+      modelsEl.innerHTML = '<div class="ollama-empty">No models currently loaded</div>';
+    } else {
+      let hasHot = false;
+      modelsEl.innerHTML = '';
+      running.forEach(m => {
+        const gb = m.size_vram ? (m.size_vram / 1e9).toFixed(1) : '?';
+        const isHot = m.size_vram && m.size_vram > 8e9;
+        if (isHot) hasHot = true;
+        const row = document.createElement('div');
+        row.className = 'ollama-model-row';
+        row.innerHTML = `<span>${m.name.split(':')[0]}</span><span class="model-vram ${isHot ? 'hot' : ''}">${gb}GB VRAM</span>`;
+        modelsEl.appendChild(row);
+      });
+      badge.textContent = hasHot ? '⚠ HIGH VRAM' : `${running.length} RUNNING`;
+      badge.className = hasHot ? 'ollama-status-badge badge-alert' : 'ollama-status-badge badge-ok';
+      if (hasHot) widget.classList.add('alert');
+    }
+  } catch(e) {
+    badge.textContent = 'OFFLINE';
+    badge.className = 'ollama-status-badge badge-alert';
+    widget.classList.add('alert');
+    modelsEl.innerHTML = '<div class="ollama-empty" style="color:#FF4455">Ollama not running</div>';
+    renderWorkers([], []);
+  }
+}
+
+// ── COPY BUTTONS (cmd blocks) ──
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    const cmd = this.dataset.cmd;
+    navigator.clipboard.writeText(cmd).then(() => {
+      const orig = this.textContent;
+      this.textContent = '✓';
+      this.classList.add('flashed');
+      setTimeout(() => { this.textContent = orig; this.classList.remove('flashed'); }, 1200);
+    });
+  });
+});
+
+// ── PROJECT DEFINITIONS ──
+const PROJECTS = [
+  {
+    icon: '🏟', name: 'The Spot', tag: 'NEXT.JS', path: '/Users/sandbox/build/the-spot/',
+    desc: 'Youth sports officiating platform — React 19 / Supabase / Stripe Connect.',
+    stack: 'Next.js 16 · TypeScript · Supabase · Stripe · Tailwind v4',
+    cmds: [
+      { label: 'DEV SERVER',  cmd: 'cd /Users/sandbox/build/the-spot && npm run dev' },
+      { label: 'BUILD',       cmd: 'cd /Users/sandbox/build/the-spot && npm run build' },
+      { label: 'LINT',        cmd: 'cd /Users/sandbox/build/the-spot && npm run lint' },
+      { label: 'INSTALL',     cmd: 'cd /Users/sandbox/build/the-spot && npm install' },
+    ],
+    note: 'Runs on localhost:3000',
+  },
+  {
+    icon: '🌙', name: 'Night Watchman', tag: 'PYTHON', path: '/Users/sandbox/build/night_watchman/',
+    desc: 'Daemon-based autonomous task router with rate limiting, sanity gating, and session-length control. Uses Ollama for task validation.',
+    stack: 'Python 3.13 · Click · Ollama · infallible_os heartbeat',
+    cmds: [
+      { label: 'START',       cmd: 'cd /Users/sandbox/build/night_watchman && python3 -m night_watchman start' },
+      { label: 'START (opts)',cmd: 'cd /Users/sandbox/build/night_watchman && python3 -m night_watchman start --rate 5 --max-tasks 50 --hours 8' },
+      { label: 'START (until)',cmd: 'cd /Users/sandbox/build/night_watchman && python3 -m night_watchman start --until 06:00 --model llama3.1:8b' },
+      { label: 'STATUS',      cmd: 'cd /Users/sandbox/build/night_watchman && python3 -m night_watchman status' },
+      { label: 'STOP',        cmd: 'cd /Users/sandbox/build/night_watchman && python3 -m night_watchman stop' },
+      { label: 'REPORT',      cmd: 'cd /Users/sandbox/build/night_watchman && python3 -m night_watchman report' },
+    ],
+    note: 'PID file at ~/.night-watchman.pid',
+  },
+  {
+    icon: '🔮', name: 'Singularity Compiler', tag: 'PYTHON', path: '/Users/sandbox/build/singularity_compiler/',
+    desc: 'VOID / Singularity String encoding + compilation pipeline. Translates Python functions to VOID notation, fuzzes inputs, optionally evolves with LLM, and compiles to JS/WASM.',
+    stack: 'Python 3.13 · argparse · Z3 · WASM/WAT backend · Ollama / Claude / Gemini',
+    cmds: [
+      { label: 'RUN (default)',cmd: 'cd /Users/sandbox/build/singularity_compiler && python3 -m singularity_compiler' },
+      { label: 'EVOLVE',       cmd: 'cd /Users/sandbox/build/singularity_compiler && python3 -m singularity_compiler --evolve --evolve-model ollama:qwen2.5-coder:14b' },
+      { label: 'TARGET JS',    cmd: 'cd /Users/sandbox/build/singularity_compiler && python3 -m singularity_compiler --target javascript --fuzz 500' },
+      { label: 'SPECIFIC FN',  cmd: 'cd /Users/sandbox/build/singularity_compiler && python3 -m singularity_compiler --functions "add,multiply" --json' },
+      { label: 'OUTPUT DIR',   cmd: 'cd /Users/sandbox/build/singularity_compiler && python3 -m singularity_compiler --output-dir ~/logz/singularity/' },
+      { label: 'HELP',         cmd: 'cd /Users/sandbox/build/singularity_compiler && python3 -m singularity_compiler --help' },
+    ],
+    note: '--model default: ollama:qwen2.5-coder:14b · --fuzz default: 1000',
+  },
+  {
+    icon: '📊', name: 'AOP Dashboard', tag: 'STREAMLIT', path: '/Users/sandbox/build/aop-dashboard/',
+    desc: 'Multi-page Streamlit dashboard for AOP axiom health telemetry — overview, mode survival heatmaps, EVOLVE topology graphs, and anomaly detection.',
+    stack: 'Python 3.13 · Streamlit · Plotly · pandas · IQR anomaly engine',
+    cmds: [
+      { label: 'RUN',          cmd: 'cd /Users/sandbox/build/aop-dashboard && streamlit run app.py' },
+      { label: 'RUN (port)',   cmd: 'cd /Users/sandbox/build/aop-dashboard && streamlit run app.py --server.port 8502' },
+      { label: 'INSTALL',      cmd: 'cd /Users/sandbox/build/aop-dashboard && pip install -r requirements.txt' },
+    ],
+    note: 'Pages: Overview · Mode Survival · Evolve Topology',
+  },
+  {
+    icon: '⚔', name: 'Colosseum', tag: 'PYTHON', path: '/Users/sandbox/harden/colosseum/',
+    desc: 'AOP v3.0 autonomous development engine. Runs EXPLORE → BUILD → HARDEN → BREED → CROWN phase state machine on any prompt using Claude, Gemini, or Ollama.',
+    stack: 'Python 3.13 · Click · asyncio · Claude / Gemini / Ollama',
+    cmds: [
+      { label: 'RUN (claude)', cmd: 'cd /Users/sandbox/harden/colosseum && python3 -m colosseum run "your prompt" --cli claude' },
+      { label: 'RUN (gemini)', cmd: 'cd /Users/sandbox/harden/colosseum && python3 -m colosseum run "your prompt" --cli gemini' },
+      { label: 'RUN (ollama)', cmd: 'cd /Users/sandbox/harden/colosseum && python3 -m colosseum run "your prompt" --cli ollama --model qwen2.5-coder:14b' },
+      { label: 'RUN (full)',   cmd: 'cd /Users/sandbox/harden/colosseum && python3 -m colosseum run "your prompt" --cli claude --variants 3 --timeout 4h' },
+      { label: 'STATUS',       cmd: 'cd /Users/sandbox/harden/colosseum && python3 -m colosseum status' },
+      { label: 'STOP',         cmd: 'cd /Users/sandbox/harden/colosseum && python3 -m colosseum stop' },
+      { label: 'REPORT',       cmd: 'cd /Users/sandbox/harden/colosseum && python3 -m colosseum report' },
+    ],
+    note: 'Runs dir: ~/COLOSSEUM_RUNS/ · PID locks in config.pid_file',
+  },
+  {
+    icon: '🔍', name: 'Vishnu Engine', tag: 'PYTHON', path: '/Users/sandbox/harden/vishnu_engine/',
+    desc: 'Z3-based formal constraint scanner with FoVer integration. Runs CEGAR loops, pipeline analysis, and generates verification reports.',
+    stack: 'Python 3.13 · Z3 · FoVer · Click CLI',
+    cmds: [
+      { label: 'RUN',          cmd: 'cd /Users/sandbox/harden/vishnu_engine && python3 -m vishnu_engine' },
+      { label: 'PIPELINE',     cmd: 'cd /Users/sandbox/harden/vishnu_engine && python3 -m vishnu_engine pipeline' },
+      { label: 'SCAN',         cmd: 'cd /Users/sandbox/harden/vishnu_engine && python3 -m vishnu_engine scanner' },
+      { label: 'REPORT',       cmd: 'cd /Users/sandbox/harden/vishnu_engine && python3 -m vishnu_engine report' },
+      { label: 'HELP',         cmd: 'cd /Users/sandbox/harden/vishnu_engine && python3 -m vishnu_engine --help' },
+    ],
+    note: 'Sub-engines: dharma · colosseum · fover',
+  },
+  {
+    icon: '🔨', name: 'VOID Anvil', tag: 'LIBRARY', path: '/Users/sandbox/harden/void_anvil/',
+    desc: 'Multi-model VOID encoding verifier. Runs the strike() pipeline: injects VOID source → queries N models in parallel → parses responses → proves pair equivalence → emits JSONL report.',
+    stack: 'Python 3.13 · Z3 · Ollama · JSONL logging',
+    cmds: [
+      { label: 'IMPORT',       cmd: 'from void_anvil.anvil import strike' },
+      { label: 'STRIKE',       cmd: 'cd /Users/sandbox/harden/void_anvil && python3 -c "from void_anvil.anvil import strike; strike(void_src, models=[\'llama3.1:8b\'])"' },
+      { label: 'DISPATCH',     cmd: 'from void_anvil.dispatch import query_ollama' },
+      { label: 'PARSE',        cmd: 'from void_anvil.parser import parse_response' },
+      { label: 'PROVE',        cmd: 'from void_anvil.prover import prove_pair' },
+    ],
+    note: 'Logs → ~/logz/void-anvil.jsonl',
+  },
+  {
+    icon: '⚖', name: 'Parity Gate', tag: 'LIBRARY', path: '/Users/sandbox/harden/parity_gate/',
+    desc: 'Cross-model parity auditing library with Z3, behavioral, cross-language, and quad-gate checks. Import as a library — no standalone CLI.',
+    stack: 'Python 3.13 · Z3 · behavioral_gate · cross_lang_gate · quad_gate',
+    cmds: [
+      { label: 'PARITY GATE',  cmd: 'from parity_gate.gate import ParityGate' },
+      { label: 'Z3 GATE',      cmd: 'from parity_gate.z3_gate import Z3Gate' },
+      { label: 'BEHAVIORAL',   cmd: 'from parity_gate.behavioral_gate import BehavioralGate' },
+      { label: 'CROSS-LANG',   cmd: 'from parity_gate.cross_lang_gate import CrossLangGate' },
+      { label: 'QUAD GATE',    cmd: 'from parity_gate.quad_gate import QuadGate' },
+      { label: 'HARNESS',      cmd: 'cd /Users/sandbox/harden/parity_gate && python3 cross_model_harness.py' },
+    ],
+    note: 'Also: cross_model_skill_harness.py · skill_parity_harness.py · wasm_runner.py',
+  },
+  {
+    icon: '🏛', name: 'Parliament', tag: 'PYTHON', path: '/Users/sandbox/build/parliament/',
+    desc: 'Multi-agent deliberation engine. Routes a prompt through multiple LLM personas simultaneously, scores responses via quorum, and steers toward consensus.',
+    stack: 'Python 3.13 · Ollama · quorum scoring · persona config YAML',
+    cmds: [
+      { label: 'RUN',          cmd: 'cd /Users/sandbox/build/parliament && python3 -m parliament run "How should a startup handle crisis?"' },
+      { label: 'STATUS',       cmd: 'cd /Users/sandbox/build/parliament && python3 -m parliament status' },
+      { label: 'HELP',         cmd: 'cd /Users/sandbox/build/parliament && python3 -m parliament --help' },
+    ],
+    note: 'Config: config.yaml · Personas: personas.py',
+  },
+  {
+    icon: '🎭', name: 'Persona Engine', tag: 'PYTHON', path: '/Users/sandbox/build/persona-engine/',
+    desc: 'Parallel persona output harvester. Sends the same prompt with different persona cards to multiple models simultaneously and collects all outputs for comparison.',
+    stack: 'Python 3.13 · Ollama · Gemini · argparse',
+    cmds: [
+      { label: 'HARVEST',      cmd: 'python3 /Users/sandbox/build/persona-engine/harvest.py --prompt "How should a startup handle crisis?"' },
+      { label: 'PERSONAS',     cmd: 'python3 /Users/sandbox/build/persona-engine/harvest.py --prompt "..." --personas rebel,guardian,visionary' },
+      { label: 'MODELS',       cmd: 'python3 /Users/sandbox/build/persona-engine/harvest.py --prompt "..." --models qwen3:8b,llama3.1:8b,gemma3:4b' },
+      { label: 'OUTPUT',       cmd: 'python3 /Users/sandbox/build/persona-engine/harvest.py --prompt "..." --output results.json' },
+    ],
+    note: 'Output: harvest-results.json · Persona cards defined in persona.py',
+  },
+  {
+    icon: '🧬', name: 'Skill Evolve', tag: 'PYTHON', path: '/Users/sandbox/build/skill_evolve/',
+    desc: 'Autonomous skill mutation and fitness-gated improvement loop. Generates population of skill candidates, evaluates fitness, promotes survivors.',
+    stack: 'Python 3.13 · argparse · LLM generator · FitnessGate',
+    cmds: [
+      { label: 'EVOLVE',       cmd: 'cd /Users/sandbox/build/skill_evolve && python3 -m skill_evolve evolve --domain "financial wellness for young families"' },
+      { label: 'EVOLVE (full)',cmd: 'cd /Users/sandbox/build/skill_evolve && python3 -m skill_evolve evolve --domain "..." --generations 5 --population 4 --model claude' },
+      { label: 'APPROVE',      cmd: 'cd /Users/sandbox/build/skill_evolve && python3 -m skill_evolve approve pending/<candidate>.md' },
+      { label: 'LIST RUNS',    cmd: 'cd /Users/sandbox/build/skill_evolve && python3 -m skill_evolve list-runs' },
+    ],
+    note: 'Survivors → ~/skill_evolve_runs/ · Lineage + markdown summary per run',
+  },
+  {
+    icon: '📱', name: 'SMS Agent', tag: 'PYTHON', path: '/Users/sandbox/build/sms-agent/',
+    desc: 'Generates messages with Ollama (local LLM) and sends via Twilio SMS. Supports dry-run mode for testing without sending.',
+    stack: 'Python 3.13 · Ollama · Twilio · argparse',
+    cmds: [
+      { label: 'SEND',         cmd: 'python3 /Users/sandbox/build/sms-agent/sms_agent.py --to +15551234567 --prompt "Write a friendly reminder to drink water"' },
+      { label: 'DRY RUN',      cmd: 'python3 /Users/sandbox/build/sms-agent/sms_agent.py --to +15551234567 --prompt "Write a quote" --dry-run' },
+      { label: 'CUSTOM MODEL', cmd: 'python3 /Users/sandbox/build/sms-agent/sms_agent.py --to +15551234567 --prompt "..." --model mistral' },
+    ],
+    note: 'Requires: TWILIO_ACCOUNT_SID · TWILIO_AUTH_TOKEN · TWILIO_FROM in env',
+  },
+  {
+    icon: '📁', name: 'Chat Archiver', tag: 'PYTHON', path: '/Users/sandbox/build/chat-archiver/',
+    desc: 'Archives and formats chat/conversation files from DUMP directory with structured naming convention (DDMMMYY-[keywords]).',
+    stack: 'Python 3.13 · shutil · regex',
+    cmds: [
+      { label: 'ARCHIVE',      cmd: 'python3 /Users/sandbox/build/chat-archiver/scripts/archive_processor.py' },
+      { label: 'DUMP DIR',     cmd: 'ls /Users/blakemusselman/DUMP/' },
+    ],
+    note: 'Source: ~/DUMP/ · Naming: DDMMMYY-[keywords]',
+  },
+  // TODO: AOP Showcase → move to sidelinelabs.org website
+  {
+    icon: '🧠', name: 'Personality Quiz', tag: 'HTML', path: '/Users/sandbox/build/personality-quiz/',
+    desc: 'Interactive personality assessment web app.',
+    stack: 'HTML · JavaScript · CSS',
+    cmds: [
+      { label: 'OPEN',         cmd: 'open /Users/sandbox/build/personality-quiz/index.html' },
+    ],
+    href: '../build/personality-quiz/index.html',
+  },
+  {
+    icon: '⚡', name: 'AOP Demo', tag: 'HTML', path: '/Users/sandbox/build/aop-demo/',
+    desc: 'Standalone interactive AOP demonstration and onboarding app.',
+    stack: 'HTML · JavaScript · CSS',
+    cmds: [
+      { label: 'OPEN',         cmd: 'open /Users/sandbox/build/aop-demo/index.html' },
+    ],
+    href: '../build/aop-demo/index.html',
+  },
+  {
+    icon: '🧪', name: 'Colosseum Harness Slots', tag: 'Python', path: '/Users/sandbox/build/',
+    desc: 'MUTATE (a2, a11, a13, a37, axiom_batch_1-4) and VOID (a4) reference harness slots for Colosseum agent evaluation.',
+    stack: 'Python 3 · pytest',
+    cmds: [
+      { label: 'TEST MUTATE',  cmd: 'pytest /Users/sandbox/build/a2_mutate_harness/test_target.py -v' },
+      { label: 'TEST VOID',    cmd: 'pytest /Users/sandbox/build/a4_void_harness/test_target.py -v' },
+    ],
+    note: '9 dirs total: a2_mutate_harness, a4_void_harness, a11_deep, a13_deep, a37_deep, axiom_batch_1-4',
+  },
+  {
+    icon: '📄', name: 'Stresscon Ops Suite', tag: 'Python', path: '/Users/sandbox/build/agent/',
+    desc: 'SharePoint-integrated Power Apps/Automate digital ops platform replacing paper maintenance tracking.',
+    stack: 'Python 3 · pandas · Office365 REST · Power Apps · pytest',
+    cmds: [
+      { label: 'RUN TESTS',    cmd: 'python -m pytest /Users/sandbox/build/agent/python/tests/ -v' },
+      { label: 'ANALYSIS',     cmd: 'python /Users/sandbox/build/agent/python/scripts/run_analysis.py --csv data/test/sample_maintenance_logs.csv' },
+    ],
+    note: 'Legacy — Stresscon',
+  },
+  {
+    icon: '📄', name: 'Stresscon Pitch Deck', tag: 'Python', path: '/Users/sandbox/build/ass/',
+    desc: 'Word doc generator and HTML presentation deck for the SideLineLabs → Stresscon digital transformation pitch.',
+    stack: 'Python 3 · python-docx · HTML',
+    cmds: [
+      { label: 'GENERATE DOCX', cmd: 'python3 /Users/sandbox/build/ass/generate_pitch_docx.py' },
+    ],
+    note: 'Legacy — Stresscon',
+  },
+  {
+    icon: '🔧', name: 'Color Tagger', tag: 'Python', path: '/Users/sandbox/build/color-tagger/',
+    desc: 'macOS Finder color-tag utility mapping AOP brand colorways to Finder labels for file attribution.',
+    stack: 'Python 3 · subprocess (osascript/xattr)',
+    cmds: [
+      { label: 'TAG FILE',     cmd: 'python3 /Users/sandbox/build/color-tagger/tagger.py tag <path> --agent claude' },
+      { label: 'SCAN DIR',     cmd: 'python3 /Users/sandbox/build/color-tagger/tagger.py scan <dir>' },
+      { label: 'LEGEND',       cmd: 'python3 /Users/sandbox/build/color-tagger/tagger.py legend' },
+    ],
+  },
+  {
+    icon: '🔧', name: 'FT Calc', tag: 'React', path: '/Users/sandbox/build/ft-calc/',
+    desc: 'Mobile-first feet/inches/eighths running-total calculator for field measurements.',
+    stack: 'React 19 · TypeScript · Vite · CSS',
+    cmds: [
+      { label: 'DEV',          cmd: 'cd /Users/sandbox/build/ft-calc && npm run dev' },
+      { label: 'BUILD',        cmd: 'cd /Users/sandbox/build/ft-calc && npm run build' },
+    ],
+  },
+  {
+    icon: '🤖', name: 'Hive Mind', tag: 'Python', path: '/Users/sandbox/build/hive_mind/',
+    desc: 'SWARM coordinator polling axiom health, detecting degraded axioms, and dispatching persona-routed messages to Gemini for realignment.',
+    stack: 'Python 3 · YAML · JSON · pytest',
+    cmds: [
+      { label: 'STATUS',       cmd: 'cd /Users/sandbox/build && python3 -m hive_mind status' },
+      { label: 'SCAN',         cmd: 'cd /Users/sandbox/build && python3 -m hive_mind scan' },
+    ],
+  },
+  {
+    icon: '🔧', name: 'Memory Echo', tag: 'Skill', path: '/Users/sandbox/build/memory-echo/',
+    desc: 'Claude Code skill that finds and displays all MEMORY.md auto-memory files across project directories.',
+    stack: 'Claude Code skill · bash',
+    cmds: [
+      { label: 'INVOKE',       cmd: '/memory-echo  # inside Claude Code session' },
+    ],
+  },
+  {
+    icon: '🎮', name: 'Monster Truck Game', tag: 'HTML', path: '/Users/sandbox/build/monster-truck-game/',
+    desc: 'Self-contained browser canvas game with HUD overlay.',
+    stack: 'HTML · CSS · JavaScript (canvas)',
+    cmds: [
+      { label: 'OPEN',         cmd: 'open /Users/sandbox/build/monster-truck-game/index.html' },
+    ],
+    href: '../build/monster-truck-game/index.html',
+  },
+  {
+    icon: '📄', name: 'Paperwork App', tag: 'React', path: '/Users/sandbox/build/paperwork-app/',
+    desc: 'Multi-page React SPA for quality/operations paperwork — BluMark reports, NCR forms, post-pour reports, Excel export.',
+    stack: 'React 19 · TypeScript · Vite · react-router-dom · xlsx · Netlify',
+    cmds: [
+      { label: 'DEV',          cmd: 'cd /Users/sandbox/build/paperwork-app && npm run dev' },
+      { label: 'BUILD',        cmd: 'cd /Users/sandbox/build/paperwork-app && npm run build' },
+    ],
+    note: 'Legacy — Stresscon',
+  },
+  {
+    icon: '🤖', name: 'Playmate Ops', tag: 'React', path: '/Users/sandbox/build/playmate-ops/',
+    desc: 'AI-powered interactive companion app using Gemini voice/text API with animated responses.',
+    stack: 'React 19 · TypeScript · Vite · Tailwind CSS 4 · @google/genai · Express',
+    cmds: [
+      { label: 'DEV',          cmd: 'cd /Users/sandbox/build/playmate-ops && npm run dev' },
+      { label: 'BUILD',        cmd: 'cd /Users/sandbox/build/playmate-ops && vite build' },
+    ],
+    note: 'Requires GEMINI_API_KEY in .env.local',
+  },
+  {
+    icon: '🔧', name: 'Ollama Scraper', tag: 'Python', path: '/Users/sandbox/build/scrape/',
+    desc: 'Ollama-backed web scraper with BeautifulSoup extraction and optional OCR relay.',
+    stack: 'Python 3 · BeautifulSoup · argparse · requests · pytesseract',
+    cmds: [
+      { label: 'SCRAPE',       cmd: 'python3 /Users/sandbox/build/scrape/ollama-scraper/main.py <url> --max-pages 50' },
+      { label: 'NO OLLAMA',    cmd: 'python3 /Users/sandbox/build/scrape/ollama-scraper/main.py <url> --no-ollama --max-pages 50' },
+    ],
+  },
+  {
+    icon: '🎮', name: 'Turbo Games', tag: 'HTML', path: '/Users/sandbox/build/turbo-games/',
+    desc: 'Mobile-optimized browser game hub with touch-action lock.',
+    stack: 'HTML · CSS · JavaScript (canvas)',
+    cmds: [
+      { label: 'OPEN',         cmd: 'open /Users/sandbox/build/turbo-games/index.html' },
+    ],
+    href: '../build/turbo-games/index.html',
+  },
+  {
+    icon: '🔧', name: 'AOP Vault Generator', tag: 'Python', path: '/Users/sandbox/build/gen_aop_vault.py',
+    desc: 'Generates an Obsidian vault of wiki-linked notes visualizing AOP\'s full structural architecture.',
+    stack: 'Python 3 · pathlib',
+    cmds: [
+      { label: 'GENERATE',     cmd: 'python3 /Users/sandbox/build/gen_aop_vault.py' },
+    ],
+    note: 'Output: /Users/sandbox/harden/aop-graph-vault/',
+  },
+  {
+    icon: '📄', name: 'SLL Investor One-Pager', tag: 'HTML', path: '/Users/sandbox/build/sll-investor-one-pager.html',
+    desc: 'Print-ready investor one-pager with SLL brand fonts and dark/print dual-mode CSS.',
+    stack: 'HTML · CSS · Google Fonts',
+    cmds: [
+      { label: 'OPEN',         cmd: 'open /Users/sandbox/build/sll-investor-one-pager.html' },
+    ],
+  },
+  {
+    icon: '📁', name: 'Agent Ops Vault', tag: 'Docs', path: '/Users/sandbox/harden/agent-ops-vault/',
+    desc: 'Reference docs for the SLL multi-agent system — orientation, architecture, worker profiles, skill index, mail/memory conventions.',
+    stack: 'Markdown · Obsidian vault',
+    cmds: [
+      { label: 'OPEN VAULT',   cmd: 'open /Users/sandbox/harden/agent-ops-vault/' },
+    ],
+  },
+  {
+    icon: '📁', name: 'AOP Graph Vault', tag: 'Docs', path: '/Users/sandbox/harden/aop-graph-vault/',
+    desc: 'Obsidian graph vault mapping the full AOP mode topology — nodes and wiki-linked edges for Graph View.',
+    stack: 'Markdown · Obsidian vault',
+    cmds: [
+      { label: 'OPEN VAULT',   cmd: 'open /Users/sandbox/harden/aop-graph-vault/' },
+    ],
+    note: 'Generated by gen_aop_vault.py',
+  },
+  {
+    icon: '📁', name: 'AOP Vault', tag: 'Docs', path: '/Users/sandbox/harden/aop-vault/',
+    desc: 'Dedicated Obsidian research vault for AOP experiments, GEM discoveries, patent work, and evidence artifacts.',
+    stack: 'Markdown · Obsidian vault',
+    cmds: [
+      { label: 'OPEN VAULT',   cmd: 'open /Users/sandbox/harden/aop-vault/' },
+    ],
+    note: 'Feeds patent artifact pipeline at /Users/sandbox/patent/',
+  },
+  {
+    icon: '🔬', name: 'AOP Lean Validation', tag: 'Lean', path: '/Users/sandbox/harden/aop_lean_validation/',
+    desc: 'Lean 4 formal proof validating AOP mutation safety — Sign Preservation Law for MUTATE outputs.',
+    stack: 'Lean 4 · Lake',
+    cmds: [
+      { label: 'BUILD PROOF',  cmd: 'cd /Users/sandbox/harden/aop_lean_validation && lake build' },
+    ],
+  },
+  {
+    icon: '📁', name: 'AOP META Mode Package', tag: 'Docs', path: '/Users/sandbox/harden/AOP_META_Mode_Package/',
+    desc: 'Documentation package for META mode — the strategic orchestration layer routing tasks through optimal AOP mode pipelines.',
+    stack: 'Markdown · JSONL',
+    cmds: [
+      { label: 'OPEN',         cmd: 'open /Users/sandbox/harden/AOP_META_Mode_Package/' },
+    ],
+  },
+  {
+    icon: '🔧', name: 'Artifacts Registry', tag: 'Python', path: '/Users/sandbox/harden/artifacts/',
+    desc: 'SLL artifact registry — stores and indexes code, visuals, and docs produced by AI agents with SLL-XXXX slug naming.',
+    stack: 'Python 3 · argparse · JSON',
+    cmds: [
+      { label: 'LIST',         cmd: 'python3 /Users/sandbox/harden/artifacts/sll-art.py list' },
+      { label: 'ADD',          cmd: 'python3 /Users/sandbox/harden/artifacts/sll-art.py add --agent g --model 3.1-pro --file <path> --tags "art"' },
+      { label: 'FIND',         cmd: 'python3 /Users/sandbox/harden/artifacts/sll-art.py find SLL-0001' },
+      { label: 'SHOW',         cmd: 'python3 /Users/sandbox/harden/artifacts/sll-art.py show SLL-0001' },
+    ],
+    note: 'Registry: /Users/sandbox/harden/artifacts/registry.json',
+  },
+  {
+    icon: '📁', name: 'BRAIN', tag: 'Docs', path: '/Users/sandbox/harden/BRAIN/',
+    desc: 'Personal SideLineLabs knowledge dump — brand assets, business legal filings, raw notes, and legacy references.',
+    stack: 'PDF · DOCX · Markdown · HTML · PNG',
+    cmds: [
+      { label: 'OPEN',         cmd: 'open /Users/sandbox/harden/BRAIN/' },
+    ],
+  },
+  {
+    icon: '📁', name: 'CHAOS Seeds', tag: 'Docs', path: '/Users/sandbox/harden/CHAOS-Seeds/',
+    desc: 'Library of 25 domain-specific conceptual seeds (Raku pottery, murmuration, mycorrhizal networks) used to seed CHAOS/MUTATE mode prompts.',
+    stack: 'Markdown',
+    cmds: [
+      { label: 'OPEN',         cmd: 'open /Users/sandbox/harden/CHAOS-Seeds/' },
+    ],
+    note: 'Referenced by Colosseum as chaos prompt injectors',
+  },
+  {
+    icon: '🔬', name: 'FoVer', tag: 'Python', path: '/Users/sandbox/harden/FoVer/',
+    desc: 'TACL 2025 research code — Z3/SMT-based first-order logic verification for LLM natural language reasoning.',
+    stack: 'Python 3 · Z3 · OpenAI API · Anthropic API · LangChain · asyncio',
+    cmds: [
+      { label: 'RUN',          cmd: 'python3 /Users/sandbox/harden/FoVer/main.py' },
+      { label: 'INSTALL',      cmd: 'pip install -r /Users/sandbox/harden/FoVer/requirements.verifier' },
+    ],
+    note: 'External paper codebase (github.com/peiyu-cn/FoVer), not authored by SLL',
+  },
+  {
+    icon: '📁', name: 'Gemini Brain', tag: 'Docs', path: '/Users/sandbox/harden/gemini-brain/',
+    desc: 'Gemini-side Obsidian vault with AOP side-by-side comparisons and Brain notes from the sidelinelabs-brain skill.',
+    stack: 'Markdown · Obsidian vault',
+    cmds: [
+      { label: 'OPEN VAULT',   cmd: 'open /Users/sandbox/harden/gemini-brain/obsidian/' },
+    ],
+  },
+  {
+    icon: '🤖', name: 'Infallible OS (PROPRIO)', tag: 'Python', path: '/Users/sandbox/harden/infallible_os/',
+    desc: 'PROPRIO — perception/health-monitoring layer that scans workspace for tripwire conditions and reports system health.',
+    stack: 'Python 3.13 · Click · asyncio · setuptools',
+    cmds: [
+      { label: 'SCAN',         cmd: 'python -m infallible_os.proprio scan' },
+      { label: 'WATCH',        cmd: 'python -m infallible_os.proprio watch --interval 30' },
+      { label: 'STATUS',       cmd: 'python -m infallible_os.proprio status' },
+    ],
+    note: 'Exit code 1 = tripwire fired',
+  },
+  {
+    icon: '🤖', name: 'MCP Bridges', tag: 'Python', path: '/Users/sandbox/harden/mcp-bridges/',
+    desc: 'Bidirectional MCP server bridges for cross-model calls (Claude↔Gemini) plus enrichment harness for axiom CHAOS convergence testing.',
+    stack: 'Python 3 · MCP stdio · Anthropic SDK · Google GenAI SDK · argparse · bash',
+    cmds: [
+      { label: 'CLAUDE BRIDGE', cmd: 'python3 /Users/sandbox/harden/mcp-bridges/claude-bridge/server.py' },
+      { label: 'GEMINI BRIDGE', cmd: 'python3 /Users/sandbox/harden/mcp-bridges/gemini-bridge/server.py' },
+      { label: 'ENRICH AXIOM', cmd: 'python3 /Users/sandbox/harden/mcp-bridges/enrichment-harness/cross_model_enrichment.py --axiom A11 --generations 10 --seeds 5' },
+      { label: 'ENRICH ALL',   cmd: 'bash /Users/sandbox/harden/mcp-bridges/enrichment-harness/run_all_void.sh' },
+    ],
+    note: 'Results: ~/logz/enrichment-runs/',
+  },
+  {
+    icon: '🧠', name: 'Blake Brain', tag: 'Python', path: '/Users/sandbox/blake-brain/',
+    desc: 'Personal AI brain system — 3 custom Ollama models (sll-brain, sll-scribe, sll-void), SQLite idea database, mail daemon, and scribe shortcut.',
+    stack: 'Python 3 · Ollama · SQLite · watchdog · bash · launchd',
+    cmds: [
+      { label: 'SCRIBE',        cmd: 'bash /Users/sandbox/blake-brain/scribe.sh "your raw thought here"' },
+      { label: 'CHAT',          cmd: 'python3 /Users/sandbox/blake-brain/brain.py chat "your question" --save' },
+      { label: 'LIST IDEAS',    cmd: 'python3 /Users/sandbox/blake-brain/brain.py list --recent 10' },
+      { label: 'SEARCH',        cmd: 'python3 /Users/sandbox/blake-brain/brain.py search <terms>' },
+      { label: 'RECALL',        cmd: 'python3 /Users/sandbox/blake-brain/brain.py recall <terms>' },
+      { label: 'STORE',         cmd: 'echo "content" | python3 /Users/sandbox/blake-brain/brain.py store "Title" --tags "tag1,tag2"' },
+      { label: 'BUILD ALL',     cmd: 'bash /Users/sandbox/blake-brain/build-all.sh' },
+      { label: 'TEARDOWN',      cmd: 'bash /Users/sandbox/blake-brain/build-all.sh --teardown' },
+    ],
+    note: 'Models: sll-brain (qwen3:8b thinking partner), sll-scribe (qwen3.5:2b note cleaner), sll-void (qwen3:8b VOID encoder). Daemon: brain-mailman.py (launchd). DB: brain.db',
+  },
+  {
+    icon: '🎨', name: 'SLL Brand Wall Reference', tag: 'HTML', path: '/Users/sandbox/SLL/secrets/branding/wall-reference.html',
+    desc: 'SideLineLabs system reference wall — brand colors, typography (IBM Plex Mono/Sans Condensed), identity guidelines, and design tokens.',
+    stack: 'HTML · CSS · Google Fonts',
+    cmds: [
+      { label: 'OPEN', cmd: 'open "/Users/sandbox/SLL/secrets/branding/wall-reference.html"' },
+    ],
+    note: 'Brand colors: --orange: #e85d00, --orange-light: #ff7a20. Fonts: IBM Plex Mono, IBM Plex Sans Condensed.',
+  },
+  {
+    icon: '📋', name: 'Document Stamper', tag: 'HTML', path: '/Users/sandbox/tools/html/stamper.html',
+    desc: 'Branded cover sheet and stamp generator — 6 categories (Legal, Patent, Ops, Tools, Reference, Resume) color-coded with Mobius logo variants.',
+    stack: 'HTML · CSS · JavaScript',
+    cmds: [
+      { label: 'OPEN', cmd: 'open /Users/sandbox/tools/html/stamper.html' },
+    ],
+    note: 'Colors: Pink (Legal/Patent), Orange (Ops/Tools), Blue (Reference/Resume), Green (Active/Approved). Print stamp sheet for cut-out stamps.',
+    href: 'stamper.html',
+  },
+  {
+    icon: '🎬', name: 'Asciinema Manager', tag: 'HTML', path: '/Users/sandbox/tools/html/asciinema.html',
+    desc: 'Terminal recording manager — player, command reference, AOP condition codes, and file naming conventions for patent evidence.',
+    stack: 'HTML · CSS · JavaScript · asciinema-player 3.8',
+    cmds: [
+      { label: 'OPEN',   cmd: 'open /Users/sandbox/tools/html/asciinema.html' },
+      { label: 'RECORD', cmd: 'asciinema rec /Users/sandbox/logz/recordings/<name>.cast' },
+      { label: 'PLAY',   cmd: 'asciinema play /Users/sandbox/logz/recordings/<name>.cast' },
+    ],
+    note: 'Recordings: /Users/sandbox/logz/recordings/ · Condition codes: v0 (naked), v4.6k (kernel), v3.3 (full spec)',
+    href: 'asciinema.html',
+  },
+];
+
+// ── PROJECT CARD RENDERER ──
+function renderProjects() {
+  const grid = document.getElementById('projectsGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  PROJECTS.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card yellow';
+    if (p.href) card.style.cursor = 'default';
+
+    card.innerHTML = `
+      <div class="worker-status">
+        <span style="font-size:18px;line-height:1">${p.icon}</span>
+        <span class="w-name" style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text)">${p.name}</span>
+        <button class="w-toggle" style="border-color:rgba(255,214,0,.2);color:#666;">▾ cmds</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:1px;">${p.desc}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#333;margin-top:2px;">${p.path}</div>
+      <div class="w-details">
+        <div class="w-detail-row">
+          <div class="w-detail-label">Stack</div>
+          <div class="w-detail-text triggers">${p.stack}</div>
+        </div>
+        <div class="w-detail-row">
+          <div class="w-detail-label">Commands</div>
+          ${p.cmds.map(c => `
+            <div class="w-cmd-row" style="margin-top:4px;">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:#555;min-width:90px;letter-spacing:1px;">${c.label}</span>
+              <code style="color:var(--yellow)">${c.cmd}</code>
+              <button class="copy-btn" data-cmd="${c.cmd.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}">⧉</button>
+            </div>`).join('')}
+        </div>
+        ${p.note ? `<div class="w-detail-row" style="margin-bottom:0;"><div class="w-detail-label">Note</div><div class="w-detail-text triggers" style="color:#555;">${p.note}</div></div>` : ''}
+        ${p.href ? `<div style="margin-top:8px;"><a href="${p.href}" target="_blank" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--yellow);text-decoration:none;border:1px solid rgba(255,214,0,.3);padding:3px 10px;border-radius:2px;">↗ Open in browser</a></div>` : ''}
+      </div>
+      <div class="card-foot">
+        <span class="tag">${p.tag}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#333;cursor:pointer;" class="path-copy-btn" title="Copy path">⧉ path</span>
+      </div>
+    `;
+
+    // Toggle expand
+    const toggle = card.querySelector('.w-toggle');
+    toggle.addEventListener('click', e => {
+      e.stopPropagation();
+      const isOpen = card.classList.toggle('expanded');
+      toggle.textContent = isOpen ? '▴ cmds' : '▾ cmds';
+      toggle.style.color = isOpen ? 'var(--yellow)' : '#666';
+      toggle.style.borderColor = isOpen ? 'rgba(255,214,0,.4)' : 'rgba(255,214,0,.2)';
+    });
+
+    // Copy command buttons
+    card.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(btn.dataset.cmd).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = '✓'; btn.classList.add('flashed');
+          setTimeout(() => { btn.textContent = orig; btn.classList.remove('flashed'); }, 1200);
+        });
+      });
+    });
+
+    // Copy path
+    const pathBtn = card.querySelector('.path-copy-btn');
+    pathBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      navigator.clipboard.writeText(p.path).then(() => {
+        const orig = pathBtn.textContent;
+        pathBtn.textContent = '✓ copied';
+        pathBtn.style.color = 'var(--yellow)';
+        setTimeout(() => { pathBtn.textContent = orig; pathBtn.style.color = '#333'; }, 1400);
+      });
+    });
+
+    grid.appendChild(card);
+  });
+
+  document.getElementById('count-build').textContent = PROJECTS.length + ' items';
+}
+
+// ── INIT ──
+renderProjects();
+updateCounts();
+checkOllama();
+</script>
+
+</body>
+</html>

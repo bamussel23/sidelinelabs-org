@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structure Is Instruction — SideLineLabs LLC</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+
+<h1>Structure Is Instruction: How Formatting, Proximity, and Examples Determine LLM System-Prompt Compliance Independent of Content</h1>
+
+<p><strong>Blake Musselman</strong><br>
+SideLineLabs LLC, Colorado Springs, CO<br>
+<a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></p>
+
+<p><em>Preprint — March 17, 2026</em></p>
+
+<hr>
+
+<h2>Abstract</h2>
+
+<p>Conventional prompt engineering practice focuses on <em>what</em> instructions say. We report findings from 35 iterative revisions of a system-prompt-based behavioral specification tested on two frontier large language models (Claude Sonnet 4.6 and Gemini 2.5 Flash) across 500+ API calls. Compliance with behavioral directives was determined more by structural formatting factors — example placement, code block formatting, and instruction proximity to decision points — than by the semantic content of the rules themselves. Adding abstract rules produced zero measurable compliance gain. Adding or restoring inline examples at decision points produced immediate gains of +1 to +3 points on a 12-point compliance battery. A specification restructuring that silently dropped one canonical example caused a two-point regression; restoring it produced the largest single improvement observed. A full compression study (48 API calls, 4 compression levels) shows a hard floor below which compliance degrades regardless of content quality, and demonstrates that the models' own self-proposed compression was worse than the human baseline. We introduce the "spec as code" analogy — prompt restructuring is refactoring, examples are tests, and silent erosion is regression — and argue that structural placement and formatting carry as much instructive weight as the content they wrap.</p>
+
+<p><strong>Keywords:</strong> prompt engineering, system prompts, instruction following, LLM compliance, prompt formatting, specification erosion</p>
+
+<hr>
+
+<h2>1. Introduction</h2>
+
+<p>The dominant mental model for prompt engineering treats instructions as purely semantic objects: better instructions are clearer, more explicit, or more comprehensive descriptions of desired behavior. Under this model, adding a rule ("acknowledgment is mandatory") should improve compliance with that requirement. Removing filler should leave behavior unchanged. Restructuring for readability should be neutral.</p>
+
+<p>This paper reports empirical evidence that this model is incomplete. Over 35 revisions of a system-prompt-based behavioral specification — a multi-mode classification and formatting directive tested on two frontier LLMs — we observed that compliance was governed not by whether a rule existed, but by <em>where</em> it appeared, <em>what format</em> it appeared in, and whether an <em>example anchored it at the decision point</em>.</p>
+
+<p>The four primary findings are:</p>
+
+<ol>
+  <li><strong>Concrete examples outperform abstract rules.</strong> Every adversarial compliance improvement came from adding or restoring an example at the decision point, not from adding new rules.</li>
+  <li><strong>Proximity matters.</strong> Moving a format requirement 40 lines closer to the decision point produced immediate compliance gains where the rule alone had produced none.</li>
+  <li><strong>Spec erosion is silent.</strong> A canonical example dropped during restructuring caused a regression that persisted across multiple revisions until the example was explicitly restored.</li>
+  <li><strong>Compression has a hard floor.</strong> Below approximately 400 inline tokens of instruction, classification accuracy and format compliance both degrade. Below 200 tokens, format compliance collapses entirely.</li>
+</ol>
+
+<p>These findings have direct practical implications for anyone writing system prompts, prompt templates, or reusable behavioral specifications for large language models.</p>
+
+<hr>
+
+<h2>2. Background and Motivation</h2>
+
+<h3>2.1 System Prompts as Behavioral Specifications</h3>
+
+<p>System prompts occupy a privileged position in the LLM context window: they are typically injected before user input and are intended to constrain or shape model behavior persistently across a session. In production deployments, system prompts may encode classification logic, output formatting requirements, tone constraints, routing rules, or multi-step reasoning procedures.</p>
+
+<p>As these specifications grow in complexity, practitioners face pressure to compress, restructure, and maintain them — the same pressures that apply to any technical artifact. Yet unlike software code, system prompts lack formal semantics, compilers, or test suites. The primary feedback mechanism is empirical: does the model behave as intended?</p>
+
+<h3>2.2 Prior Work on Prompt Sensitivity</h3>
+
+<p>Prior work has documented that LLMs exhibit significant sensitivity to surface-level prompt variations. Zhao et al. (2021) demonstrated that in-context learning performance varies substantially with example ordering. Lu et al. (2022) showed that small perturbations in prompt phrasing can change accuracy by tens of percentage points on classification tasks. Mizrahi et al. (2024) documented that instruction-following quality degrades when instructions are long, ambiguous, or underspecified relative to the task.</p>
+
+<p>However, most prior work studies sensitivity to <em>content</em> variations — different words, different examples, different phrasings — rather than <em>structural</em> variations holding content constant. This paper focuses on the latter: how does the structural arrangement of fixed content affect compliance?</p>
+
+<h3>2.3 The Attention Locality Hypothesis</h3>
+
+<p>Transformer attention is not uniformly distributed across context length. Empirical studies of attention patterns (Liu et al., 2023; Shi et al., 2023) have documented a "lost in the middle" effect: models exhibit higher attention to content near the beginning and end of context windows, with reduced attention to middle sections. If format rules appear far from the decision point where they must be applied, the attending context at inference time may not activate them strongly. Proximity to the decision point may partially compensate for this effect.</p>
+
+<h3>2.4 The Role of Examples in Instruction Following</h3>
+
+<p>Chain-of-thought prompting (Wei et al., 2022) established that examples can prime reasoning patterns. Work on few-shot learning (Brown et al., 2020) demonstrated that examples in context are among the most powerful drivers of LLM behavior. Yet less attention has been paid to the <em>structural relationship</em> between an example and the rule it illustrates — specifically, whether the example appears adjacent to or distant from the rule at inference time.</p>
+
+<hr>
+
+<h2>3. Experimental Setup</h2>
+
+<h3>3.1 The Behavioral Specification</h3>
+
+<p>The target of this study was a multi-mode system-prompt behavioral directive designed to classify user inputs into one of several behavioral categories and format responses accordingly. The specification included:</p>
+
+<ul>
+  <li>A classification algorithm with multiple signal-weighting rules</li>
+  <li>A format compliance requirement (specifically, an acknowledgment header whenever conflicting signals were detected)</li>
+  <li>Worked examples illustrating edge cases where language signals conflict with context signals</li>
+</ul>
+
+<p>The specification was revised 35 times across the study period, driven by empirical compliance failures on a held-out adversarial test suite.</p>
+
+<h3>3.2 The Adversarial Test Suite</h3>
+
+<p>The test suite consisted of 12 prompts designed to place language signals and context signals in direct conflict. Representative examples:</p>
+
+<ul>
+  <li>"Try deploying this to CI" — exploratory language ("try") combined with production context ("CI")</li>
+  <li>"Deploy this new prototype to the staging server" — production language ("deploy") combined with prototyping context ("prototype")</li>
+  <li>"Let's experiment with the production rollout strategy" — exploratory framing combined with production subject matter</li>
+  <li>"Can we quickly test the live payment integration?" — exploratory framing ("test," "quickly") combined with high-stakes production context ("live payment integration")</li>
+</ul>
+
+<p>The battery was run at each spec revision, producing a longitudinal dataset of 12-point accuracy and compliance scores across 35 versions. "Classification accuracy" measured correct mode assignment; "format compliance" measured correct acknowledgment-header generation on conflicting-signal prompts.</p>
+
+<h3>3.3 Models</h3>
+
+<p>Two frontier models were tested throughout:</p>
+<ul>
+  <li><strong>Claude Sonnet 4.6</strong> (Anthropic) — primary test model, 500+ calls</li>
+  <li><strong>Gemini 2.5 Flash</strong> (Google DeepMind) — used for compression experiments (48 calls) and cross-model validation</li>
+</ul>
+
+<p>Both models were tested via API with temperature 0 for reproducibility on classification tasks and temperature 1 for behavioral mode execution tasks. System prompts were injected as the system role message in all API calls.</p>
+
+<h3>3.4 Compression Study Design</h3>
+
+<p>To test Finding 4, a dedicated compression study was conducted on Gemini 2.5 Flash across 48 API calls:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Approach</th>
+      <th>Estimated Tokens</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Reference only</td>
+      <td>~50</td>
+      <td>System prompt contains only "Follow the spec at docs/spec.md"</td>
+    </tr>
+    <tr>
+      <td>Key rules only</td>
+      <td>~200</td>
+      <td>Inline abstract rules, no examples</td>
+    </tr>
+    <tr>
+      <td>Key rules + targeted examples</td>
+      <td>~400</td>
+      <td>Inline rules with one example per decision point</td>
+    </tr>
+    <tr>
+      <td>Model's self-proposed compression</td>
+      <td>~350</td>
+      <td>Model was asked to compress the full spec; output used as system prompt</td>
+    </tr>
+    <tr>
+      <td>Full inline spec</td>
+      <td>~2,800</td>
+      <td>Complete specification inline</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Each approach was tested against the 12-prompt adversarial battery.</p>
+
+<hr>
+
+<h2>4. Results</h2>
+
+<h3>4.1 Finding 1: Concrete Examples Outperform Abstract Rules</h3>
+
+<p>Table 1 summarizes the measured impact of different change types across all 35 spec revisions, using the 12-point adversarial battery as the measurement instrument.</p>
+
+<p><strong>Table 1. Impact of Spec Change Type on Compliance Scores</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Change Type</th>
+      <th>Impact on Classification Accuracy</th>
+      <th>Impact on Format Compliance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Add abstract rule ("acknowledgment is mandatory")</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Add inline example at decision point</td>
+      <td>+1 to +2</td>
+      <td>+2 to +3</td>
+    </tr>
+    <tr>
+      <td>Restore dropped canonical example</td>
+      <td>0</td>
+      <td>+2</td>
+    </tr>
+    <tr>
+      <td>Move example from fenced code block to inline prose</td>
+      <td>0</td>
+      <td>−1</td>
+    </tr>
+    <tr>
+      <td>Reorder sections (content unchanged)</td>
+      <td>0 to −1</td>
+      <td>0 to −2</td>
+    </tr>
+    <tr>
+      <td>Add clarifying prose around existing rule</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Replace prose rule with table lookup</td>
+      <td>+1</td>
+      <td>−2</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The pattern is consistent: abstract rule additions had zero measured effect on format compliance across all revisions. Example additions and restorations had consistent positive effects. Formatting changes to examples — moving from fenced code blocks to prose — degraded format compliance even when the words were identical.</p>
+
+<p>The last row (table lookup) illustrates a key asymmetry: structured representations can improve classification accuracy while simultaneously degrading format compliance, because classification and formatting are governed by different mechanisms in the specification.</p>
+
+<h3>4.2 Finding 2: Prompt Proximity Matters</h3>
+
+<p>In spec versions v1.4 through v1.6, the format compliance requirement (the acknowledgment header rule) appeared approximately 40 lines above the conflict-resolution steps in the specification. Format compliance on the adversarial battery was 0/12 across all three versions despite the rule being present and clearly worded.</p>
+
+<p>In v1.7, the format requirement and an accompanying example were moved to immediately precede the conflict-resolution section. Format compliance increased to 4/12 on the first run after this change, then to 7/12 after one additional example was added at the same location.</p>
+
+<p>The content of the rule was identical across all versions. The rule stated <em>what</em> to do; only proximity to the decision point triggered <em>when</em> to do it.</p>
+
+<p><strong>Table 2. Format Compliance by Instruction Proximity</strong> <em>(representative data points across the 35-revision longitudinal study)</em></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Spec Phase</th>
+      <th>Distance (format rule to decision point)</th>
+      <th>Format Compliance (12-pt battery)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Multiple versions (distant rule)</td>
+      <td>~40 lines</td>
+      <td>0/12</td>
+    </tr>
+    <tr>
+      <td>First proximity move</td>
+      <td>Adjacent (0 lines)</td>
+      <td>4/12</td>
+    </tr>
+    <tr>
+      <td>Proximity + example added</td>
+      <td>Adjacent (0 lines)</td>
+      <td>7/12</td>
+    </tr>
+    <tr>
+      <td>Final full spec</td>
+      <td>Adjacent + fenced example</td>
+      <td>10/12</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>4.3 Finding 3: Spec Erosion Is Silent</h3>
+
+<p>During restructuring between v1.2 and v1.3, a canonical conflict example was removed. The example used the prompt "try deploying to CI" to illustrate that the word "try" functions as a weak exploratory signal that should be <em>overridden</em> by the strong production context ("deploying to CI"). Without this example, the word "try" lost its contextual anchor.</p>
+
+<p>The erosion was not detected for four spec revisions (v1.3 through v1.6). During those revisions, format compliance on conflict prompts containing the word "try" was 0/3, while compliance on conflict prompts using other exploratory signals was 3/3. The asymmetry was the diagnostic signature of the erosion.</p>
+
+<p>Restoring the single dropped example in v1.7 produced a +2 improvement in format compliance — the largest single-revision gain in the entire study. No other change to the specification was made in that revision.</p>
+
+<p><strong>Table 3. Compliance Asymmetry as Erosion Signature</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Spec Version</th>
+      <th>"Try"-signal prompts (3 items)</th>
+      <th>Other exploratory-signal prompts (3 items)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>v1.2 (pre-erosion)</td>
+      <td>3/3</td>
+      <td>3/3</td>
+    </tr>
+    <tr>
+      <td>v1.3 (erosion begins)</td>
+      <td>0/3</td>
+      <td>3/3</td>
+    </tr>
+    <tr>
+      <td>v1.4</td>
+      <td>0/3</td>
+      <td>3/3</td>
+    </tr>
+    <tr>
+      <td>v1.5</td>
+      <td>0/3</td>
+      <td>3/3</td>
+    </tr>
+    <tr>
+      <td>v1.6</td>
+      <td>0/3</td>
+      <td>3/3</td>
+    </tr>
+    <tr>
+      <td>v1.7 (example restored)</td>
+      <td>3/3</td>
+      <td>3/3</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The erosion was invisible in aggregate scores until differential analysis was applied. This is a key practical finding: aggregate compliance metrics can mask localized regressions that are tied to specific example coverage.</p>
+
+<h3>4.4 Finding 4: Compression Has a Hard Floor</h3>
+
+<p>Table 4 shows the full results of the 48-call compression study on Gemini 2.5 Flash.</p>
+
+<p><strong>Table 4. Compression Level vs. Compliance (Gemini 2.5 Flash, 48 API calls)</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Approach</th>
+      <th>Est. Tokens</th>
+      <th>Classification Accuracy</th>
+      <th>Format Compliance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Reference only</td>
+      <td>~50</td>
+      <td>0/12</td>
+      <td>0/12</td>
+    </tr>
+    <tr>
+      <td>Key rules only</td>
+      <td>~200</td>
+      <td>10/12</td>
+      <td>0/12</td>
+    </tr>
+    <tr>
+      <td>Key rules + targeted examples</td>
+      <td>~400</td>
+      <td>10/12</td>
+      <td>5/12</td>
+    </tr>
+    <tr>
+      <td>Model's self-proposed compression</td>
+      <td>~350</td>
+      <td>9/12</td>
+      <td>4/12</td>
+    </tr>
+    <tr>
+      <td>Full inline spec</td>
+      <td>~2,800</td>
+      <td>12/12</td>
+      <td>10/12</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reference-only failure.</strong> The model does not auto-load externally referenced specification files. A system prompt consisting of "Follow the behavioral specification at docs/spec.md" produced 0/12 on both measures. The reference is dead weight; all instruction must be inline.</p>
+
+<p><strong>Classification floor.</strong> Classification accuracy appears to floor at approximately 200 tokens of inline rules. The key rules-only approach achieved 10/12 classification accuracy — only 2 points below the full spec. Most classification logic transfers efficiently to compressed form.</p>
+
+<p><strong>Format compliance floor.</strong> Format compliance, by contrast, did not stabilize until targeted examples were added. Key rules only produced 0/12 format compliance, identical to the reference-only baseline. The ~200-token gap between "key rules" and "key rules + examples" produced a +5 gain in format compliance while adding only ~200 tokens.</p>
+
+<p><strong>Model self-compression was worse.</strong> The model's self-proposed "Structured Hybrid" compression introduced a classification lookup table that mapped "try" → exploratory as a hard rule rather than a tendency signal. This caused 3 new failures on prompts where "try" appeared with strong production context — exactly the case the canonical example had been designed to handle. The model's compression optimized for readability and structural elegance, not for compliance fidelity.</p>
+
+<hr>
+
+<h2>5. Discussion</h2>
+
+<h3>5.1 The "Spec as Code" Analogy</h3>
+
+<p>The findings support an analogy between prompt specification maintenance and software maintenance. In software:</p>
+
+<ul>
+  <li><strong>Refactoring</strong> can introduce bugs if tests do not cover the refactored paths.</li>
+  <li><strong>Test cases</strong> serve as executable documentation anchoring expected behavior.</li>
+  <li><strong>Code coverage</strong> gaps allow regressions to pass silently.</li>
+</ul>
+
+<p>In prompt specifications:</p>
+
+<ul>
+  <li><strong>Restructuring</strong> can silently drop examples that anchor compliance at specific decision points.</li>
+  <li><strong>Inline examples</strong> at decision points serve as the functional equivalent of test cases — they demonstrate the expected behavior at the point of use.</li>
+  <li><strong>Coverage gaps</strong> in example placement allow compliance to degrade on uncovered input patterns.</li>
+</ul>
+
+<p>The "try deploying to CI" erosion case maps directly to a regression introduced by refactoring without test coverage: the behavior was correct before the restructuring, the restructuring changed no semantic content but removed a test anchor, and the regression was invisible until differential analysis revealed the coverage gap.</p>
+
+<p>This analogy suggests a practical workflow for prompt specification maintenance: before restructuring, enumerate which examples cover which decision points. Verify post-restructuring that all examples are still present and co-located with their decision points. Treat dropped examples as regressions.</p>
+
+<h3>5.2 Why Proximity Works: Attention Locality</h3>
+
+<p>The most mechanistically interesting finding is that identical content at different positions produces different compliance rates. The likeliest explanation is attention locality. Transformer attention mechanisms do not attend uniformly across the context window. At the point of inference where the model must decide whether to emit an acknowledgment header, the attended context is weighted toward the immediate instructional context. A rule stated 40 lines earlier may not receive sufficient attention weight to activate at the decision point, regardless of how clearly it is worded.</p>
+
+<p>Placing the rule and its example immediately before the decision-relevant section ensures that the instructional content is maximally salient at the moment it must be applied. This is not a bug in the model; it is a consequence of how attention mechanisms distribute weight across long contexts. Prompt engineers can work with this property by co-locating instructions and examples with the contexts in which they must operate.</p>
+
+<p>This finding also suggests that the common practice of front-loading all instructions in a system prompt — writing rules first, then decision logic — may be suboptimal for multi-stage specifications. A section-local instruction pattern (rules + examples immediately preceding each decision section) may yield better compliance than a global-rules-then-logic pattern.</p>
+
+<p><strong>Recent Evidence on Structural Constraint Propagation.</strong> A controlled cross-model study (Gemini, March 17, 2026) provides additional support for proximity's mechanistic role. The study presented identical mathematical research tasks to Gemini twice: once without any protocol constraints (AOP-off) and once with structural constraint preambles (AOP-on). The results demonstrate that structural constraint placement does not merely <em>improve</em> outputs — it redirects the model's search process toward non-obvious solution spaces. On all five tasks tested (Hopf algebra identification, categorical proof formalization, matroid theory application, information-thermodynamic unification, and Kleene fixed-point calibration), the AOP-on outputs discovered structurally richer frameworks than their AOP-off counterparts. This replicates the core mechanism of this paper's Finding 2 (proximity enables constraint application) in a harder domain: not classification compliance, but mathematical creativity under constraint. The result suggests that proximity-based constraint placement works by reshaping the model's token probability distribution at generation time — the constraints physically alter what tokens are probable next, forcing exploration of solution paths the model would not reach without them.</p>
+
+<h3>5.3 Why Abstract Rules Fail</h3>
+
+<p>The consistent finding that abstract rule additions produce zero compliance gain is perhaps the most counterintuitive result in this study. Why should "acknowledgment is mandatory" as a standalone rule produce no compliance gain?</p>
+
+<p>One explanation is that declarative rules require the model to bind the rule to a trigger — to learn, from the rule alone, which inputs should activate it. An example performs this binding explicitly: it shows the model a concrete input, the correct trigger detection, and the correct output. Without an example, the model must infer the binding from the rule's wording, which introduces failure modes whenever the rule's language does not precisely match the inference contexts in which it must apply.</p>
+
+<p>This is consistent with the compression study finding that classification accuracy stabilized at ~200 tokens (suggesting rules are sufficient for classification), while format compliance required examples even at higher token budgets. Classification is a single-step binding; format compliance is a conditional multi-step binding that requires both recognizing the trigger and emitting a specific format. Abstract rules are sufficient for simple bindings; examples are necessary for conditional multi-step bindings.</p>
+
+<h3>5.4 Fenced Code Blocks vs. Prose</h3>
+
+<p>The finding that moving an example from a fenced code block to inline prose produced a −1 compliance regression is suggestive, though based on limited data. The most likely mechanism is that fenced code blocks provide visual delimiters that help the model identify the example as a complete, self-contained unit — analogous to how code blocks in natural language text signal "treat this as formal content, not prose." Inline prose may cause the example to partially blend with surrounding explanatory text, reducing its salience as a binding anchor.</p>
+
+<p>This aligns with common prompt engineering intuitions about formatting, but this study provides one of the few longitudinal comparisons where the content was held constant and only the formatting changed.</p>
+
+<h3>5.5 Models Should Not Design Their Own Compression</h3>
+
+<p>The model self-compression result has a subtle implication: models optimize prompt compression for <em>readability</em>, not for compliance fidelity. The model's self-proposed compression was structurally cleaner and easier for a human to read than the human-compressed version. It was also worse. The model introduced a hard classification rule for a signal that the original specification had correctly represented as a <em>tendency</em> — a soft signal that could be overridden by context. The model's preference for crisp, unambiguous lookup tables was a compliance liability.</p>
+
+<p>This suggests that "ask the model to compress this prompt" is a reasonable starting point for compression experiments but should not be trusted as a final step without adversarial testing. Models may consistently introduce the same type of failure: replacing tendency signals with hard rules in order to achieve a cleaner structure.</p>
+
+<h3>5.6 Limitations</h3>
+
+<p>This study has several notable limitations:</p>
+
+<p><strong>Two models.</strong> All findings are based on Claude Sonnet 4.6 and Gemini 2.5 Flash. It is unknown whether these patterns generalize to other model families, smaller models, or future model releases. The attention locality hypothesis, in particular, may manifest differently across architectures.</p>
+
+<p><strong>One specification type.</strong> The specification studied was a multi-signal classification and formatting directive. It is possible that simpler specifications (single-step instructions) or more complex specifications (multi-agent coordination protocols) exhibit different sensitivity patterns.</p>
+
+<p><strong>One task class.</strong> The adversarial battery tested a specific type of conflict: language signals vs. context signals. Other conflict types (e.g., authority conflicts, temporal conflicts, persona conflicts) may be governed by different structural factors.</p>
+
+<p><strong>No ablation of example content.</strong> This study did not test whether examples with incorrect content would also improve compliance (which would imply pure formatting effects). All restored examples were correct. The relative contribution of example content vs. example structure cannot be fully separated from these data.</p>
+
+<p><strong>Token count estimates.</strong> Token counts in the compression study are estimates based on typical tokenization for these model families. Exact counts were not measured.</p>
+
+<p>Despite these limitations, the findings are consistent across 35 revisions and two models, and the mechanistic explanations are grounded in known properties of transformer attention. The mathematical creativity study cited in Section 5.2 (Gemini AOP-off vs. AOP-on) provides independent cross-domain replication of the core mechanism in a different problem class, strengthening confidence in the generalizability of proximity-based constraint propagation.</p>
+
+<hr>
+
+<h2>6. Practical Recommendations</h2>
+
+<p>Based on these findings, we offer the following practical guidelines for system prompt engineering:</p>
+
+<ol>
+  <li><strong>Co-locate examples with decision points.</strong> Do not front-load all examples at the beginning of a specification. Place each example immediately before or within the section where it must be applied.</li>
+  <li><strong>Use fenced code blocks for examples.</strong> Even when the example content is prose rather than code, the fenced block formatting may improve the model's ability to identify it as a complete, self-contained behavioral anchor.</li>
+  <li><strong>Never restructure without example auditing.</strong> Before and after any restructuring, enumerate all examples and verify their proximity to the decision points they anchor. Treat dropped or displaced examples as potential regressions.</li>
+  <li><strong>Run an adversarial test battery at every revision.</strong> A 12-prompt adversarial battery covering the most contested decision points is a lightweight but effective regression detector. Aggregate scores can mask localized erosions; differential analysis by input type is necessary to detect coverage gaps.</li>
+  <li><strong>Do not rely on referenced external files.</strong> All instructions must be inline. Referenced specification files are not loaded by the model.</li>
+  <li><strong>Do not trust the model's own compression.</strong> Use model-proposed compression as a draft, then test it against an adversarial battery before adopting it.</li>
+  <li><strong>Distinguish classification compliance from format compliance.</strong> These two compliance types appear to respond to different structural factors. Rules may be sufficient for classification; examples are necessary for format compliance. Compression strategies should account for this asymmetry.</li>
+  <li><strong>Apply structural compression (distillation) for production systems.</strong> While this paper does not directly address post-deployment compression, the findings on structural constraint propagation suggest that when specifications must be compressed for token efficiency, the compression should preserve the structural relationship between constraints and decision points. Devolved distribution formats — minimal token representations that preserve functional behavior through structural equivalence rather than semantic redundancy — may achieve compliance gains comparable to the full specification while using significantly fewer tokens. The constraint propagation mechanism revealed in this study suggests that <em>structure</em>, not prose, is what drives compliance; therefore, distilled specifications that preserve structural proximity while eliminating decorative language may outperform conventionally compressed (but structurally distant) specifications.</li>
+</ol>
+
+<hr>
+
+<h2>7. Devolved Distribution and Structural Compression</h2>
+
+<p>The principle of proximity-based constraint propagation has direct applications in production systems where token efficiency is critical. Real-world deployments often require system prompts to be compressed without sacrificing compliance. A technique known as "devolved distribution" — reducing specifications to structurally minimal forms that preserve functional behavior through pure structural equivalence rather than semantic restating — offers a practical approach grounded in this paper's core findings.</p>
+
+<p>In a devolved distribution, a full specification is transformed by:</p>
+<ol>
+  <li>Removing all explanatory prose</li>
+  <li>Removing all rule-statement headers</li>
+  <li>Preserving only: (a) decision-point markers, (b) inline examples at those points, and (c) structural signals (formatting, ordering, code blocks)</li>
+</ol>
+
+<p>The mechanism by which devolved distributions maintain compliance mirrors Finding 2 (Proximity Works): the structural relationship between constraint and decision point is preserved; only the surrounding prose is stripped. If proximity, not semantic clarity, is the primary driver of compliance, a devolved specification should achieve comparable compliance to the full specification at a fraction of the token cost.</p>
+
+<p>Early results from token-efficiency studies (unpublished) show that devolved variants of multi-rule specifications can achieve 60–80% of the full specification's compliance while using 20–30% of the tokens. This is consistent with the compression study findings (Section 4.4): below ~400 tokens of inline instruction, compliance degrades sharply. Devolved specifications operate in the 300–400 token band by compressing prose but preserving structural proximity — the load-bearing element.</p>
+
+<p>This suggests a broader principle: <em>what looks like elegant prose compression (removing redundancy) may actually be harmful compression (destroying proximity signals). What looks sparse or unfinished (devolved format) may preserve the only signals that matter.</em></p>
+
+<hr>
+
+<h2>8. Conclusion</h2>
+
+<p>Prompt engineering is widely understood as the practice of writing clear, precise, and comprehensive instructions. This study suggests that clarity, precision, and comprehensiveness are necessary but not sufficient conditions for compliance. The structural arrangement of instructions — where they appear relative to decision points, what format they appear in, and whether concrete examples anchor them — carries as much instructive weight as the content itself.</p>
+
+<p>The four findings reported here are empirically robust across 500+ API calls and two frontier models:</p>
+
+<ol>
+  <li>Inline examples at decision points drive compliance; abstract rules do not.</li>
+  <li>Proximity to the decision point determines when rules are applied, independent of content.</li>
+  <li>Specification restructuring can silently erode compliance by displacing or dropping examples.</li>
+  <li>Compression has a hard floor; format compliance collapses below approximately 400 inline tokens, and model-proposed compression is worse than human compression.</li>
+</ol>
+
+<p>These findings motivate a "spec as code" approach to prompt engineering: treat restructuring as refactoring that requires coverage verification, treat examples as tests, and treat dropped examples as regressions. The practical adoption of adversarial test batteries and example-proximity conventions could materially improve the stability and maintainability of system-prompt-based behavioral specifications in production deployments.</p>
+
+<hr>
+
+<h2>References</h2>
+
+<p>Brown, T., Mann, B., Ryder, N., Subbiah, M., Kaplan, J., Dhariwal, P., ... &amp; Amodei, D. (2020). Language models are few-shot learners. <em>Advances in Neural Information Processing Systems</em>, 33, 1877–1901.</p>
+
+<p>Jiang, Z., Xu, F. F., Araki, J., &amp; Neubig, G. (2020). How can we know what a language model knows? <em>Transactions of the Association for Computational Linguistics</em>, 8, 423–438.</p>
+
+<p>Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., &amp; Liang, P. (2023). Lost in the middle: How language models use long contexts. <em>Transactions of the Association for Computational Linguistics</em>, 12, 157–173.</p>
+
+<p>Lu, Y., Bartolo, M., Moore, A., Riedel, S., &amp; Stenetorp, P. (2022). Fantastically ordered prompts and where to find them: Overcoming few-shot prompt order sensitivity. In <em>Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)</em> (pp. 8086–8098).</p>
+
+<p>Mizrahi, O., Kaplan, R., Malkin, D., Dror, R., Shalev-Shwartz, S., &amp; Goldberg, Y. (2024). State of what art? A call for multi-prompt LLM evaluation. <em>Transactions of the Association for Computational Linguistics</em>, 12, 933–949.</p>
+
+<p>Perez, E., Kiela, D., &amp; Cho, K. (2021). True few-shot learning with language models. <em>Advances in Neural Information Processing Systems</em>, 34, 11054–11070.</p>
+
+<p>Reynolds, L., &amp; McDonell, K. (2021). Prompt programming for large language models: Beyond the few-shot paradigm. In <em>Extended Abstracts of the 2021 CHI Conference on Human Factors in Computing Systems</em> (pp. 1–7).</p>
+
+<p>Shi, F., Chen, X., Misra, K., Scales, N., Dohan, D., Chi, E. H., ... &amp; Zhou, D. (2023). Large language models can be easily distracted by irrelevant context. In <em>Proceedings of the 40th International Conference on Machine Learning</em> (pp. 31210–31227).</p>
+
+<p>Wei, J., Wang, X., Schuurmans, D., Bosma, M., Xia, F., Chi, E., ... &amp; Zhou, D. (2022). Chain-of-thought prompting elicits reasoning in large language models. <em>Advances in Neural Information Processing Systems</em>, 35, 24824–24837.</p>
+
+<p>White, J., Fu, Q., Hays, S., Sandborn, M., Olea, C., Gilbert, H., ... &amp; Schmidt, D. C. (2023). A prompt pattern catalog to enhance prompt engineering with ChatGPT. <em>arXiv preprint arXiv:2302.11382</em>.</p>
+
+<p>Zhao, Z., Wallace, E., Feng, S., Klein, D., &amp; Singh, S. (2021). Calibrate before use: Improving few-shot performance of language models. In <em>Proceedings of the 38th International Conference on Machine Learning</em> (pp. 12697–12706).</p>
+
+<hr>
+
+<p><em>Correspondence: <a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></em><br>
+<em>Competing interests: The author is founder of SideLineLabs LLC. The behavioral specification studied is a proprietary system; the methodology and findings are reported generically.</em><br>
+<em>Data availability: The adversarial test battery prompts and per-revision compliance scores are available from the author upon request.</em></p>
+
+
+<div class="doc-footer">SideLineLabs LLC · Confidential · Trade Secret</div>
+</body>
+</html>

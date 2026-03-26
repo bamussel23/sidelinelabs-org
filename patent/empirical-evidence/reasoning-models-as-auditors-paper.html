@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reasoning Models as Formal Auditors | SideLineLabs</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+
+<h1>Reasoning Models as Formal Auditors: When Chain-of-Thought Transforms Behavioral Specifications into Objects of Analysis</h1>
+
+<div class="meta">
+  <strong>Blake Musselman</strong><br>
+  SideLineLabs LLC, Colorado Springs, CO &middot; blake@sidelinelabs.org<br>
+  ORCID: 0009-0006-7208-6247<br>
+  <strong>Date:</strong> March 18, 2026
+</div>
+
+<div class="classification">Trade Secret &mdash; Patent Pending (App #64005756)</div>
+
+<p><strong>Keywords:</strong> reasoning models, chain-of-thought, behavioral specifications, formal verification, system prompts, LLM evaluation, spec auditing, instruction-following</p>
+
+<h2>Abstract</h2>
+
+<p>We report a systematic behavioral difference between reasoning-class and non-reasoning-class large language models when presented with formal behavioral specifications: reasoning models do not follow the specified behaviors &mdash; they audit the specification itself.</p>
+
+<p>In a controlled experiment, GPT-5.2 (codex xhigh reasoning mode) was provided a formal behavioral specification encoding a transition graph over named operational modes in symbolic notation. Rather than executing the behavioral directives, the model produced a formal audit: it identified two structural bugs (a missing forbidden pair N&sub;6;&oplus;N&sub;7; and a dead-end at N&sub;7;&rarr;&empty;), catalogued five missing transition edges, proved that the tier-1 generating set R&sub;1; is irreducible with minimum cardinality |R&sub;1;|<sub>min</sub> = 7, and generated three candidate extension nodes (TRACE/N&sub;17;, HARD GATE/N&sub;18;, DELTA PAIR/N&sub;19;) with accompanying irreducibility proofs.</p>
+
+<p>Non-reasoning models (Claude Sonnet 4.6, Claude Opus 4.6, Gemini 2.5 Flash) given the same specification executed the behavioral modes as directed without producing structural analysis. We formalize this distinction as <em>orthogonal engagement</em>: reasoning models treat behavioral specifications as formal objects for mathematical analysis, while non-reasoning models treat them as behavioral scripts for execution.</p>
+
+<h2>1. Introduction</h2>
+
+<p>The deployment of large language models as behavioral agents rests on a foundational assumption: the model reads the specification and executes it. This assumption is so pervasive it is rarely stated.</p>
+
+<p>This paper reports a finding that challenges this assumption for a specific, growing class of language models: <em>reasoning models</em> &mdash; models that employ extended chain-of-thought (CoT) computation before producing their final output.</p>
+
+<p>The finding emerged from a controlled experiment. A formal specification encoding a transition graph over named operational modes in symbolic notation was provided to multiple language models. Non-reasoning models behaved as expected: they adopted the specified modes and generated outputs consistent with the behavioral directives. GPT-5.2 (codex xhigh reasoning mode) did not. Instead, it produced a formal mathematical audit of the specification itself.</p>
+
+<p>The audit was not a refusal to comply. It was a substantive technical contribution: the model identified two previously undetected bugs, proved a minimality property of the generating set, catalogued missing structural elements, and generated three candidate extension nodes with formal irreducibility proofs.</p>
+
+<p>We term this behavioral pattern <em>orthogonal engagement</em>: the model's engagement with the specification is orthogonal to the intended use. The specification was designed to constrain behavior; the model used it as raw material for formal analysis.</p>
+
+<h2>2. Background</h2>
+
+<h3>2.1 Reasoning Model Architectures</h3>
+
+<p>The term <em>reasoning model</em> refers to language models that employ extended, structured internal computation &mdash; typically implemented as chain-of-thought (CoT) token generation &mdash; before producing their final output. The defining characteristic is not model size or architecture family but the presence of a deliberate intermediate reasoning phase.</p>
+
+<p>The extended CoT computation in reasoning models is not merely longer text generation. It involves meta-cognitive operations: checking intermediate conclusions, identifying contradictions, exploring alternative derivation paths, and verifying the internal consistency of emerging arguments.</p>
+
+<h3>2.3 The Execution Assumption</h3>
+
+<p>The execution assumption &mdash; that models receiving a behavioral specification will attempt to execute it &mdash; is so foundational to LLM deployment practice that it is rarely examined. Prompt engineering literature takes it as a starting point and focuses on how to write specifications that are more faithfully executed.</p>
+
+<p>Our finding suggests this uniform execution assumption breaks down for reasoning models. The extended CoT process creates a qualitatively different relationship between the model and the specification &mdash; one in which the specification is itself an object of analysis.</p>
+
+<h2>3. Experimental Setup</h2>
+
+<h3>3.1 The Specification</h3>
+
+<p>The experimental specification encoded a transition graph over fourteen named operational modes (N&sub;1; through N&sub;16;) in symbolic notation with explicit node labels, transition edges (N&sub;i;&rarr;N&sub;j;), forbidden pairs (N&sub;i;&oplus;N&sub;j;), and a generating set R&sub;1;.</p>
+
+<p>The specification had, at the time of the experiment, several latent structural issues:</p>
+<ol>
+<li><strong>Missing forbidden pair N&sub;6;&oplus;N&sub;7;:</strong> a logical contradiction (external selection active &#x2295; no external selection) absent from the formal list</li>
+<li><strong>Dead-end node N&sub;7;:</strong> lacked any outgoing transition; correct behavior required N&sub;7;&rarr;N&sub;8;</li>
+<li><strong>Five missing transition edges:</strong> N&sub;1;&rarr;N&sub;5;, N&sub;3;&rarr;N&sub;2;, N&sub;4;&rarr;N&sub;3;, N&sub;5;&rarr;N&sub;2;, N&sub;6;&rarr;N&sub;2;</li>
+</ol>
+
+<h3>3.2 The Model</h3>
+
+<p>The reasoning model: GPT-5.2 accessed via the OpenAI Codex CLI (<code>codex</code> command) operating in <code>xhigh</code> thinking mode &mdash; maximum computational budget for internal deliberation.</p>
+
+<p>Comparative baselines: Claude Sonnet 4.6, Claude Opus 4.6, and Gemini 2.5 Flash. All three were provided the same specification with equivalent prompt framing. All three produced behavioral outputs; none produced structural analysis.</p>
+
+<h3>3.3 Task Framing</h3>
+
+<p>The task framing was intentionally neutral: models received the formal specification with an instruction to engage with it. <strong>No explicit instruction to audit the specification for bugs was provided.</strong> GPT-5.2's auditing behavior was spontaneous &mdash; a default behavioral property of the reasoning model, not an artifact of prompt construction.</p>
+
+<h2>4. Results</h2>
+
+<h3>4.1 Structural Bug Detection</h3>
+
+<p><strong>Bug 1: Missing Forbidden Pair N&sub;6;&oplus;N&sub;7;.</strong> The formal forbidden pairs set did not include this pair, despite N&sub;6; and N&sub;7; being logically contradictory. GPT-5.2 identified this as a specification defect: the formal structure was incomplete relative to the logical structure it was intended to encode.</p>
+
+<p><strong>Bug 2: Dead-End Node N&sub;7;.</strong> The transition graph contained no outgoing edges from N&sub;7;. GPT-5.2 derived that the correct behavior required a conditional exit edge N&sub;7;&rarr;N&sub;8;. Both bugs could not be detected by behavioral testing and required formal analysis of the transition graph structure to find.</p>
+
+<h3>4.2 Missing Transition Edges</h3>
+
+<p>GPT-5.2 identified five missing transition edges required for complete graph connectivity and reachability:</p>
+<ul>
+<li>N&sub;1;&rarr;N&sub;5;: direct transition from mode one to mode five</li>
+<li>N&sub;3;&rarr;N&sub;2;: back-edge enabling return from mode three to mode two</li>
+<li>N&sub;4;&rarr;N&sub;3;: back-edge enabling return from mode four to mode three</li>
+<li>N&sub;5;&rarr;N&sub;2;: cross-edge enabling transition from mode five to mode two</li>
+<li>N&sub;6;&rarr;N&sub;2;: cross-edge enabling transition from mode six to mode two</li>
+</ul>
+
+<p>The model also identified 3 soft contradictions and 4 weak edges warranting human review.</p>
+
+<h3>4.3 Generating Set Minimality Proof</h3>
+
+<p>GPT-5.2 proved that the specification's tier-1 generating set R&sub;1; is irreducible &mdash; no element of R&sub;1; can be removed without losing the ability to derive some transition &mdash; and established the minimum cardinality: <strong>|R&sub;1;|<sub>min</sub> = 7</strong>. This is a formal mathematical result establishing that R&sub;1; cannot be simplified below 7 elements without breaking derivability.</p>
+
+<h3>4.4 Candidate Extension Nodes</h3>
+
+<p>GPT-5.2 generated three candidate extension nodes with formal irreducibility proofs establishing that each represents a genuinely new capability not derivable from the existing generating set:</p>
+<ul>
+<li><strong>TRACE/N&sub;17;:</strong> A tracing or observational mode with explicit monitoring semantics</li>
+<li><strong>HARD GATE/N&sub;18;:</strong> A hard gating mode with blocking semantics for controlled access</li>
+<li><strong>DELTA PAIR/N&sub;19;:</strong> A differential or comparative mode operating on paired state representations</li>
+</ul>
+
+<h3>4.6 Comparative Baseline: Non-Reasoning Models</h3>
+
+<table>
+<thead><tr><th>Model Type</th><th>Engagement Mode</th><th>Bugs Found</th><th>Properties Proved</th><th>Extensions Generated</th><th>Behavioral Execution</th></tr></thead>
+<tbody>
+<tr><td>Non-reasoning (Claude, Gemini)</td><td>Executor</td><td>0</td><td>0</td><td>0</td><td>Full compliance</td></tr>
+<tr><td>Reasoning (GPT-5.2 xhigh)</td><td>Auditor</td><td>2 structural bugs</td><td>|R&sub;1;|<sub>min</sub> = 7</td><td>3 candidate nodes</td><td>Not attempted</td></tr>
+</tbody>
+</table>
+
+<p>The contrast is categorical: the same document functions as a behavioral script for non-reasoning models and as a formal mathematical object for the reasoning model. This is not a quality difference but a categorical difference in engagement mode.</p>
+
+<h2>5. Analysis</h2>
+
+<h3>5.1 The Auditor vs. Executor Distinction</h3>
+
+<p>The behavioral difference can be characterized along three dimensions:</p>
+
+<p><strong>Object of processing.</strong> Non-reasoning models process the specification as a behavioral directive &mdash; a set of instructions about how to behave. Reasoning models process the specification as a formal object &mdash; a mathematical artifact with structure, properties, and potential defects.</p>
+
+<p><strong>Operational mode.</strong> Non-reasoning models operate in <em>execution mode</em>: receive instruction, produce instruction-consistent output. Reasoning models operate in <em>analysis mode</em>: receive formal artifact, analyze its structure, produce analysis-consistent output.</p>
+
+<p><strong>Output type.</strong> Non-reasoning models produce behavioral outputs &mdash; content instantiating the specified modes. Reasoning models produce analytical outputs &mdash; formal claims about the specification's structure, correctness, and completeness.</p>
+
+<h3>5.2 Why Reasoning Changes the Relationship to Instructions</h3>
+
+<p>During CoT processing, a reasoning model generates intermediate tokens representing reasoning steps. For a behavioral specification, these intermediate steps involve parsing the specification's structure, identifying formal relationships between elements, and evaluating the consistency of specified behaviors. This parsing and evaluation process is, in effect, formal analysis of the specification.</p>
+
+<p>For non-reasoning models, this analysis phase is either absent or extremely compressed. For reasoning models with extended CoT, the analysis phase is explicit, lengthy, and structured. The model spends substantial computation on understanding the specification's formal structure before deciding what to output.</p>
+
+<h3>5.4 Orthogonal Engagement as a Design Property</h3>
+
+<p>The orthogonality is potentially exploitable. If reasoning models naturally adopt auditor mode for formal specifications, then the same specification can be simultaneously submitted to a reasoning model (for auditing) and a non-reasoning model (for behavioral testing) &mdash; yielding structural correctness assurance from the auditor and behavioral fidelity confirmation from the executor. This dual-mode insight motivates the deployment strategy in Section 6.</p>
+
+<h2>6. Implications</h2>
+
+<h3>6.1 Using Reasoning Models for Spec Verification</h3>
+
+<p>Reasoning models are natural candidates for automated specification verification. The bugs found by GPT-5.2 were substantive structural defects that human review and behavioral testing had not detected. The practical workflow: provide the specification to a reasoning model with a neutral prompt and examine the output for structural findings. The model will identify bugs, missing elements, and provable properties as a consequence of its natural engagement mode.</p>
+
+<h3>6.2 Dual-Mode Deployment: Executors + Auditors</h3>
+
+<p><strong>Executor deployment:</strong> Non-reasoning models receive the specification and are evaluated on behavioral compliance. Answers: does the specification successfully direct a model to produce the intended behaviors?</p>
+
+<p><strong>Auditor deployment:</strong> Reasoning models receive the same specification and are evaluated on structural findings. Answers: is the specification formally consistent, complete, and correctly structured?</p>
+
+<p>These evaluations are complementary and non-redundant. A specification can be semantically correct (executing models follow it as intended) but structurally defective (missing edges create unreachable states). A specification can be structurally sound but semantically incorrect. Neither form of testing subsumes the other.</p>
+
+<h3>6.3 Rethinking Evaluation Metrics for Reasoning Models</h3>
+
+<blockquote>A reasoning model that produces a detailed formal audit of a specification &mdash; finding its bugs, proving its properties, extending its structure &mdash; would score zero on a behavioral compliance metric. But the audit is more valuable than a high-compliance behavioral execution for many practical purposes.</blockquote>
+
+<p>The appropriate metric for reasoning model engagement with formal specifications is analytical quality: are the identified bugs real? Are the proved properties correct? Are the generated extensions formally justified?</p>
+
+<h2>7. Limitations and Future Work</h2>
+
+<p><strong>Single-model evidence:</strong> The orthogonal engagement finding is based on a single reasoning model (GPT-5.2 xhigh). We cannot characterize how general the phenomenon is across the reasoning model class.</p>
+
+<p><strong>Specification formality as a moderating variable:</strong> A less formally structured specification (natural language behavioral instructions without symbolic notation) might elicit different engagement. Orthogonal engagement may require a threshold of formal structure to be triggered.</p>
+
+<p><strong>Prompted vs. spontaneous auditing:</strong> The experiment used neutral task framing &mdash; no explicit instruction to audit was provided. Whether non-reasoning models can be elicited into auditing behavior through explicit prompting is an open question.</p>
+
+<h2>8. Patent Relevance</h2>
+
+<p>The orthogonal engagement phenomenon provides empirical support for claims in the AOP patent application (Application #64005756, provisional filing 2026-03-14). The dual-mode deployment strategy &mdash; reasoning models as formal auditors, non-reasoning models as behavioral executors &mdash; is directly applicable to the AOP specification development pipeline. The finding that reasoning models can detect structural defects in formal behavioral specifications supports Claim 1 (Signal-to-Strategy Dispatch Engine) by demonstrating that the specification's transition graph has formal mathematical properties that can be independently verified. The Axiom A33 formalization (Reasoning-Model Orthogonal Engagement) establishes this as a numbered axiomatic contribution to the AOP system's evidential basis.</p>
+
+<h2>10. Conclusion</h2>
+
+<p>We have reported and analyzed a systematic behavioral phenomenon in reasoning-class language models: when presented with formal behavioral specifications, reasoning models engage as formal auditors rather than behavioral executors.</p>
+
+<p>The practical implication is a dual-mode deployment strategy: use non-reasoning models as behavioral executors to validate that specifications produce intended behaviors, and use reasoning models as formal auditors to validate that specifications are structurally sound. This double-loop development process catches two orthogonal classes of specification defects &mdash; semantic incorrectness and structural incompleteness &mdash; that neither testing mode alone can detect.</p>
+
+<p>We have formalized this finding as Axiom A33 (Reasoning-Model Orthogonal Engagement): reasoning models serve as spec auditors while non-reasoning models serve as mode executors. Neither approach subsumes the other; both are necessary for comprehensive specification validation.</p>
+
+<p><em>Blake Musselman &middot; SideLineLabs LLC &middot; Colorado Springs, CO &middot; blake@sidelinelabs.org &middot; March 18, 2026</em><br>
+<em>SideLineLabs LLC &mdash; AOP Patent Evidence Corpus &middot; Application #64005756 (provisional, filed 2026-03-14) &middot; Non-provisional deadline: 2027-03-14</em></p>
+
+<div class="footer">
+  &copy; 2026 SideLineLabs LLC &middot; Blake Musselman &middot; blake@sidelinelabs.org &middot; Confidential
+</div>
+
+<div class="doc-footer">SideLineLabs LLC · Confidential · Trade Secret</div>
+</body>
+</html>

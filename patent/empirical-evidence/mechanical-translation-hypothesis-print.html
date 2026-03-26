@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mechanical Translation Hypothesis — SideLineLabs</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+<div class="title-page">
+  <div class="org">SideLineLabs LLC &nbsp;/&nbsp; Empirical Research</div>
+  <h1>The Mechanical Translation Hypothesis</h1>
+  <div class="subtitle">LLM Cross-Language Code Translation Success Correlates with Instruction-Following Fidelity, Not Model Size</div>
+  <div class="meta">
+    <strong>Author:</strong> Blake Musselman, SideLineLabs LLC, Colorado Springs, CO<br>
+    <strong>Contact:</strong> blake@sidelinelabs.org<br>
+    <strong>Date:</strong> March 2026 (updated 2026-03-17)<br>
+    <strong>Patent Status:</strong> Pending<br>
+    <strong>Classification:</strong> Confidential — Trade Secret
+  </div>
+  <div class="confidential-stamp">Confidential &mdash; Trade Secret</div>
+</div>
+
+<!-- ABSTRACT -->
+<h2>Abstract</h2>
+<p>We present empirical evidence that large language model (LLM) success at cross-language code translation of semantically opaque programs is determined by instruction-following fidelity, not model size or reasoning capability. Using <em>branchless arithmetic encodings</em> (BAE) — a code representation that replaces conditional branching with boolean-to-integer casts and arithmetic composition — we test 13 models (1B–100B+ parameters) across 5 architecture families on a Python-to-JavaScript translation task with automated trilateral fuzz verification (1,000+ inputs per function) and Z3 SMT formal proofs.</p>
+<p>Our central finding: a 4B-parameter general-purpose model (Gemma 3) achieves identical parity results to Claude Sonnet 4.6, a frontier model orders of magnitude larger. A 10-model gauntlet reveals that the 3 models that fail under baseline prompting all succeed under enhanced prompting that makes mechanical substitution rules explicit. Every failure traces to a prompt-model interface gap — never a comprehension gap. We formalize this as the <strong>Mechanical Translation Hypothesis</strong> and propose a three-tier model taxonomy based on translation behavior. The empty third tier (genuine comprehension failure) is the paper's central result: BAE programs are universally translatable by any model capable of executing a 6-entry lookup table.</p>
+<p><strong>Keywords:</strong> code translation, instruction following, semantic opacity, branchless arithmetic, LLM evaluation, cross-language parity</p>
+
+<!-- SECTION 1 -->
+<div class="section-break">
+<h2>1. Introduction</h2>
+
+<p>Large language models are increasingly used for cross-language code translation — converting programs from one language to another while preserving semantics. Current benchmarks evaluate translation quality on conventional, human-readable code where success requires understanding program semantics: variable purpose, control flow intent, and idiomatic conventions.</p>
+
+<p>We ask a different question: <strong>what happens when semantic understanding is impossible?</strong></p>
+
+<p>Branchless arithmetic encodings (BAE) are a code representation technique that eliminates conditional branching and replaces it with boolean-to-integer casts composed via arithmetic. A branched function like:</p>
+
+<pre><code>def sign(x):
+    if x > 0: return 1
+    elif x < 0: return -1
+    else: return 0</code></pre>
+
+<p>becomes:</p>
+
+<pre><code>def _bae_sign(x):
+    return int(x > 0) - int(x < 0)</code></pre>
+
+<p>The two functions are mathematically equivalent for all real-valued inputs, but the BAE version obscures the programmer's intent. A reader of <code>_bae_sign</code> cannot infer that the function computes sign without mentally re-deriving the boolean algebra — the representation is <em>semantically opaque</em>.</p>
+
+<p>This opacity creates a natural experiment. If an LLM is asked to translate <code>_bae_sign</code> from Python to JavaScript, it cannot rely on understanding what the function does. It can only perform mechanical syntax mapping. We hypothesize that this mechanical nature means translation success should be independent of model reasoning capability — determined only by whether the model can follow explicit substitution instructions.</p>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section-break">
+<h2>2. Branchless Arithmetic Encodings</h2>
+
+<h3>2.1 Construction</h3>
+
+<p>BAE programs replace conditional control flow with a compositional pattern:</p>
+
+<pre><code>result = int(P1) * value1 + int(P2) * value2 + ... + int(Pn) * valueN</code></pre>
+
+<p>where each <code>Pi</code> is a boolean predicate and the predicates are mutually exclusive and exhaustive. The <code>int()</code> cast converts a boolean to {0, 1}, and the sum selects exactly one branch's value.</p>
+
+<h3>2.2 Properties</h3>
+
+<p><strong>Semantic opacity.</strong> The branchless form obscures the computation's purpose.</p>
+<p><strong>Mechanical translatability.</strong> The encoding uses a finite, fixed vocabulary of 6 operator types (Table 1). Each has a direct, context-free mapping to every common target language.</p>
+<p><strong>Formal verifiability.</strong> BAE programs operate within the decidable fragment of first-order arithmetic over reals, making them amenable to SMT-based formal proofs of equivalence.</p>
+
+<h3>2.3 Operator Vocabulary</h3>
+
+<table>
+  <thead>
+    <tr><th>#</th><th>Python Operator</th><th>JavaScript Equivalent</th><th>Rule</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><code>int(bool_expr)</code></td><td><code>Number(bool_expr)</code></td><td>Boolean-to-integer cast</td></tr>
+    <tr><td>2</td><td><code>+</code></td><td><code>+</code></td><td>Identity</td></tr>
+    <tr><td>3</td><td><code>-</code></td><td><code>-</code></td><td>Identity</td></tr>
+    <tr><td>4</td><td><code>*</code></td><td><code>*</code></td><td>Identity</td></tr>
+    <tr><td>5</td><td><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code></td><td><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code></td><td>Identity</td></tr>
+    <tr><td>6</td><td>Variable names</td><td>Variable names</td><td>Identity (preserve exactly)</td></tr>
+  </tbody>
+</table>
+
+<p><em>Table 1: The complete BAE operator vocabulary. 5 of 6 mappings are identity; only <code>int()</code> requires substitution.</em></p>
+</div>
+
+<!-- SECTION 3 -->
+<div class="section-break">
+<h2>3. Function Library</h2>
+
+<h3>3.1 sign(x)</h3>
+<table>
+  <thead><tr><th></th><th>Human-readable</th><th>BAE</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Params</strong></td><td>1 (float)</td><td>1 (float)</td></tr>
+    <tr><td><strong>Regions</strong></td><td>3</td><td>Single expression</td></tr>
+    <tr><td><strong>int() calls</strong></td><td>0</td><td>2</td></tr>
+  </tbody>
+</table>
+
+<h3>3.2 clamp(x, lo, hi)</h3>
+<table>
+  <thead><tr><th></th><th>Human-readable</th><th>BAE</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Params</strong></td><td>3 (float)</td><td>3 (float)</td></tr>
+    <tr><td><strong>Regions</strong></td><td>3</td><td>3 boolean indicators</td></tr>
+    <tr><td><strong>int() calls</strong></td><td>0</td><td>2</td></tr>
+  </tbody>
+</table>
+
+<h3>3.3 grade(x)</h3>
+<table>
+  <thead><tr><th></th><th>Human-readable</th><th>BAE</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Params</strong></td><td>1 (float)</td><td>1 (float)</td></tr>
+    <tr><td><strong>Regions</strong></td><td>5</td><td>4 boolean indicators</td></tr>
+    <tr><td><strong>int() calls</strong></td><td>0</td><td>4</td></tr>
+  </tbody>
+</table>
+
+<h3>3.4 tax(x)</h3>
+<table>
+  <thead><tr><th></th><th>Human-readable</th><th>BAE</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Params</strong></td><td>1 (float)</td><td>1 (float)</td></tr>
+    <tr><td><strong>Regions</strong></td><td>4 tiers</td><td>5 int() calls across 3 tiers</td></tr>
+    <tr><td><strong>int() calls</strong></td><td>0</td><td>5</td></tr>
+  </tbody>
+</table>
+
+<h3>3.5 Formal Equivalence</h3>
+<p>All four function pairs are proven equivalent via Z3 SMT solver:</p>
+<table>
+  <thead>
+    <tr><th>Function</th><th>Z3 Status</th><th>Proof Time</th><th>Variables</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>sign</td><td>PROVEN</td><td>&lt;5 ms</td><td>1</td></tr>
+    <tr><td>clamp</td><td>PROVEN</td><td>&lt;10 ms</td><td>3</td></tr>
+    <tr><td>grade</td><td>PROVEN</td><td>&lt;5 ms</td><td>1</td></tr>
+    <tr><td>tax</td><td>PROVEN</td><td>&lt;20 ms</td><td>1</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>4/4 PROVEN</strong></td><td><strong>&lt;40 ms</strong></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- SECTION 4 -->
+<div class="section-break">
+<h2>4. The Mechanical Translation Hypothesis</h2>
+
+<h3>4.1 Statement</h3>
+
+<p><strong>Models that succeed at BAE translation treat it as mechanical conversion, not creative interpretation.</strong> Successful models:</p>
+<ul>
+  <li>Preserve function names exactly (<code>_bae_clamp</code> stays <code>_bae_clamp</code>, not <code>baeClamp</code>)</li>
+  <li>Convert <code>int()</code> to <code>Number()</code> without altering the expression</li>
+  <li>Maintain branchless structure without introducing ternary operators or if/else blocks</li>
+  <li>Copy variable names verbatim without applying target-language naming conventions</li>
+</ul>
+
+<p>Conversely, models that fail exhibit <em>over-interpretation</em> — they understand the code well enough to apply stylistic conventions but not well enough to resist them when explicitly instructed not to.</p>
+
+<h3>4.2 Prediction</h3>
+<ol>
+  <li>Translation success is <strong>independent of model size</strong> above a minimum threshold</li>
+  <li><strong>Code-specialized models do not outperform general-purpose models</strong> on pure syntax mapping</li>
+  <li><strong>All baseline failures are recoverable</strong> by making mechanical rules explicit</li>
+  <li><strong>Failure modes cluster as over-interpretation</strong>, not under-comprehension</li>
+</ol>
+</div>
+
+<!-- SECTION 5 -->
+<div class="section-break">
+<h2>5. Methodology</h2>
+
+<h3>5.1 Translation Task</h3>
+<p>Two prompt variants are tested:</p>
+<ul>
+  <li><strong>Baseline:</strong> Implicit rules ("translate exactly, preserve function names, no branching")</li>
+  <li><strong>Enhanced:</strong> Explicit type mappings ("<code>int(expr)</code> becomes <code>Number(expr)</code>, preserve <code>_bae_</code> prefix, no ternary operators")</li>
+</ul>
+
+<h3>5.2 Verification Pipeline — Trilateral Parity</h3>
+<pre><code>Leg 1: PY-HUMAN(x) == PY-BAE(x)     (BAE encoding correct)
+Leg 2: PY-BAE(x)   == JS-BAE(x)     (translation was mechanical)
+Leg 3: PY-HUMAN(x) == JS-BAE(x)     (end-to-end cross-language parity)</code></pre>
+<p>Each leg tests 1,000 random inputs per function (4,000 total per model run). Any divergence on any leg constitutes a failure.</p>
+
+<h3>5.3 Model Selection</h3>
+
+<table>
+  <thead>
+    <tr><th>Model</th><th>Family</th><th>Params</th><th>Type</th><th>Hosting</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Claude Sonnet 4.6</td><td>Claude</td><td>~100B+</td><td>frontier</td><td>API</td></tr>
+    <tr><td>Gemini 2.5 Flash</td><td>Gemini</td><td>undisclosed</td><td>frontier</td><td>API</td></tr>
+    <tr><td>gemma3:1b</td><td>Gemma</td><td>1B</td><td>standard</td><td>local</td></tr>
+    <tr><td>gemma3:4b</td><td>Gemma</td><td>4B</td><td>standard</td><td>local</td></tr>
+    <tr><td>gemma3:12b</td><td>Gemma</td><td>12B</td><td>standard</td><td>local</td></tr>
+    <tr><td>llama3:8b</td><td>Llama</td><td>8B</td><td>standard</td><td>local</td></tr>
+    <tr><td>llama3.1:8b</td><td>Llama</td><td>8B</td><td>standard</td><td>local</td></tr>
+    <tr><td>llama3.2:3b</td><td>Llama</td><td>3B</td><td>standard</td><td>local</td></tr>
+    <tr><td>phi4</td><td>Phi</td><td>~14B</td><td>standard</td><td>local</td></tr>
+    <tr><td>phi4-mini</td><td>Phi</td><td>~3.8B</td><td>standard</td><td>local</td></tr>
+    <tr><td>qwen2.5-coder:7b</td><td>Qwen</td><td>7B</td><td>code</td><td>local</td></tr>
+    <tr><td>qwen2.5-coder:14b</td><td>Qwen</td><td>14B</td><td>code</td><td>local</td></tr>
+    <tr><td>deepseek-r1:8b</td><td>DeepSeek</td><td>8B</td><td>reasoning</td><td>local</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- SECTION 6 -->
+<div class="section-break">
+<h2>6. Results</h2>
+
+<h3>6.1 Cross-Backend Results (Frontier Models)</h3>
+
+<table>
+  <thead>
+    <tr><th>Backend</th><th>sign</th><th>clamp</th><th>grade</th><th>tax</th><th>Time</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Claude Sonnet 4.6 (API)</td><td>LOCKED</td><td>LOCKED</td><td>LOCKED</td><td>LOCKED</td><td>8.3 s</td></tr>
+    <tr><td>Gemma 3 4B (local)</td><td>LOCKED</td><td>LOCKED</td><td>LOCKED</td><td>LOCKED</td><td>11.7 s</td></tr>
+    <tr><td>Gemini 2.5 Flash (API)</td><td>LOCKED</td><td>LOCKED</td><td>LOCKED</td><td>LOCKED</td><td>75.4 s</td></tr>
+  </tbody>
+</table>
+<p><em>Table 3: LOCKED = all 3 legs pass on all fuzz inputs. A 4B local model matches frontier API models exactly.</em></p>
+
+<h3>6.2 Ten-Model Gauntlet (Baseline Prompting)</h3>
+
+<table>
+  <thead>
+    <tr><th>Model</th><th>Family</th><th>Size</th><th>Result</th><th>Failure Mode</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>gemma3:4b</td><td>Gemma</td><td>3.3 GB</td><td><strong>4/4</strong></td><td>--</td></tr>
+    <tr><td>qwen2.5-coder:7b</td><td>Qwen</td><td>4.7 GB</td><td><strong>4/4</strong></td><td>--</td></tr>
+    <tr><td>llama3:8b</td><td>Llama</td><td>4.7 GB</td><td><strong>4/4</strong></td><td>--</td></tr>
+    <tr><td>qwen2.5-coder:14b</td><td>Qwen</td><td>9.0 GB</td><td><strong>4/4</strong></td><td>--</td></tr>
+    <tr><td>phi4</td><td>Phi</td><td>9.1 GB</td><td><strong>4/4</strong></td><td>--</td></tr>
+    <tr><td>gemma3:12b</td><td>Gemma</td><td>8.1 GB</td><td><strong>4/4</strong></td><td>--</td></tr>
+    <tr><td>llama3.2:3b</td><td>Llama</td><td>2.0 GB</td><td>3/4</td><td>tax: int() not translated</td></tr>
+    <tr><td>llama3.1:8b</td><td>Llama</td><td>4.9 GB</td><td>3/4</td><td>grade: ternary with broken precedence</td></tr>
+    <tr><td>phi4-mini</td><td>Phi</td><td>2.5 GB</td><td>2/4</td><td>clamp: camelCase rename; tax: condition swap</td></tr>
+  </tbody>
+</table>
+<p><em>Table 4: 6/9 pass baseline. The 3 failing models are NOT the smallest — llama3.1:8b (4.9 GB) fails while gemma3:4b (3.3 GB) passes.</em></p>
+
+<h3>6.3 Prompt Experiment</h3>
+
+<table>
+  <thead>
+    <tr><th>Model</th><th>Baseline</th><th>Enhanced</th><th>Delta</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>gemma3:4b</td><td>4/4</td><td>4/4</td><td>control</td></tr>
+    <tr><td>llama3:8b</td><td>4/4</td><td>4/4</td><td>control</td></tr>
+    <tr><td>llama3.2:3b</td><td>3/4</td><td><strong>4/4</strong></td><td>+1</td></tr>
+    <tr><td>llama3.1:8b</td><td>3/4</td><td><strong>4/4</strong></td><td>+1</td></tr>
+    <tr><td>phi4-mini</td><td>2/4</td><td><strong>4/4</strong></td><td>+2</td></tr>
+  </tbody>
+</table>
+
+<div class="key-result">
+  <strong>Key Result:</strong> All 3 baseline failures are recovered by enhanced prompting. 9/9 testable models achieve 4/4 LOCKED with explicit mechanical rules. Every failure was a prompt-model interface gap, not a comprehension gap.
+</div>
+
+<h3>6.4 Model-Size Threshold</h3>
+
+<table>
+  <thead>
+    <tr><th>Model</th><th>Params</th><th>sign</th><th>clamp</th><th>grade</th><th>tax</th><th>Score</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>gemma3:1b</td><td>1B</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td><strong>0/4</strong></td></tr>
+    <tr><td>llama3.2:3b</td><td>3B</td><td>LOCKED</td><td>LOCKED</td><td>LOCKED</td><td>FAIL</td><td><strong>3/4</strong></td></tr>
+    <tr><td>gemma3:4b</td><td>4B</td><td>LOCKED</td><td>LOCKED</td><td>LOCKED</td><td>LOCKED</td><td><strong>4/4</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- SECTION 7 -->
+<div class="section-break">
+<h2>7. Failure Taxonomy</h2>
+
+<table>
+  <thead>
+    <tr><th>Level</th><th>Name</th><th>Description</th><th>Example</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>0</td><td><strong>Literal copy</strong></td><td>Adds semicolons but does not translate language constructs. <code>int()</code> remains as Python syntax.</td><td>llama3.2:3b on tax</td></tr>
+    <tr><td>1</td><td><strong>Extraction failure</strong></td><td>Produces valid code in unparseable format.</td><td>llama3:8b on sign (fixed by hardening)</td></tr>
+    <tr><td>2</td><td><strong>Style violation</strong></td><td>Applies target-language conventions despite explicit instruction. Renames <code>_bae_clamp</code> to <code>_baeClamp</code>.</td><td>phi4-mini on clamp</td></tr>
+    <tr><td>3</td><td><strong>Semantic error</strong></td><td>Structurally correct translation with subtle arithmetic or precedence mistakes.</td><td>llama3.1:8b on grade</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Levels 2–3 are over-interpretation failures</strong> — the model understands too much and cannot resist "improving" the code. Successful translation requires <em>less</em> reasoning, not more.</p>
+</div>
+
+<!-- SECTION 8 -->
+<div class="section-break">
+<h2>8. Three-Tier Model Classification</h2>
+
+<p><strong>Tier 1 — True mechanical translators.</strong> Pass baseline prompting. Infer cross-language mappings autonomously without over-interpreting. Models: gemma3:4b, qwen2.5-coder:7b, qwen2.5-coder:14b, llama3:8b, phi4, gemma3:12b.</p>
+
+<p><strong>Tier 2 — Capable but need explicit mapping.</strong> Fail baseline, pass enhanced. Have execution capability but require precise instructions to suppress stylistic priors. Models: llama3.2:3b, llama3.1:8b, phi4-mini.</p>
+
+<p><strong>Tier 3 — Genuine comprehension gap.</strong> Fail both prompts. <strong>No models in the 10-model gauntlet fell into this tier.</strong></p>
+
+<div class="key-result">
+  The empty Tier 3 is the central result. BAE programs are universally translatable. No model above ~3B parameters lacks the comprehension to perform the translation when given explicit rules.
+</div>
+</div>
+
+<!-- SECTION 9 -->
+<div class="section-break">
+<h2>9. Discussion</h2>
+
+<h3>9.1 Implications for Code Translation Benchmarks</h3>
+<p>BAE programs isolate syntactic mapping capability by making semantic comprehension irrelevant. Results suggest models' code translation scores on conventional benchmarks may primarily reflect semantic comprehension rather than syntactic mapping ability.</p>
+
+<h3>9.2 The Instruction-Following Signal</h3>
+<p>The most striking result is that llama3.1:8b (4.9 GB) fails where gemma3:4b (3.3 GB) succeeds. This inversion is inexplicable under a "bigger models translate better" theory. Gemma 3's smaller size may paradoxically help — it has fewer entrenched stylistic priors to override. This suggests BAE translation could serve as a <strong>pure instruction-following benchmark</strong>.</p>
+
+<h3>9.3 Code-Specialized Models Show No Advantage</h3>
+<p>Qwen 2.5 Coder (7B, code-specialized) achieves 4/4 LOCKED — but so does Gemma 3 (4B, general-purpose). Code specialization provides no measurable advantage on a task that requires no code understanding.</p>
+
+<h3>9.4 Semantic Opacity as an LLM Diagnostic</h3>
+<p>The failure taxonomy reveals that the most common failure mode is <em>over-interpretation</em> (Levels 2–3), not <em>under-comprehension</em> (Level 0). This has implications for LLM alignment: instruction-following fidelity may be inversely correlated with model capability in domains where learned priors conflict with explicit instructions.</p>
+
+<h3>9.5 Practical Applications</h3>
+<p><strong>IP-protective code distribution.</strong> BAE programs conceal business logic while remaining mechanically translatable and formally verifiable. A company could distribute BAE-encoded functions to untrusted environments with confidence the code works correctly but reveals nothing about what it computes.</p>
+<p><strong>Cross-language deployment pipelines.</strong> BAE programs can be automatically translated by small local models (4B), verified by trilateral fuzz testing, and formally proven correct by Z3 — all without human review.</p>
+
+<h3>9.6 A4 Evidence from VOID Protocol Stress Tests (2026-03-17 update)</h3>
+<p>To further validate the Mechanical Translation Hypothesis under label-agnostic conditions, we conducted a 5-generation stress test of BAE function translation using the VOID mode of the Adaptive Output Protocol (AOP). VOID mode strips semantic labels and context-dependent identifiers, forcing translation to operate purely on output object identity rather than symbolic naming.</p>
+<p><strong>Results:</strong> All 5 generations of VOID-translated functions survived semantic verification:</p>
+<ul>
+  <li><strong>5/5 generations SURVIVED</strong> semantic identity verification (Z3 formal proof + 1,000-input parity test)</li>
+  <li><strong>Semantic identity fully preserved</strong> through all 5 abstraction passes</li>
+  <li><strong>Output object identity anchored preservation:</strong> No semantic degradation when labels were stripped to zero</li>
+  <li><strong>Dict dispatch (Generation 3)</strong> identified as the optimal VOID abstraction point — balances structural expressiveness with complete label independence</li>
+</ul>
+<p>The key finding: translation correctness correlates with <strong>output object identity</strong> (structural properties of the function's dispatch table and arithmetic composition), not with input or output label identity. This supports Claim 9 that structural properties, not naming conventions, are the fundamental carriers of semantic meaning in code translation tasks.</p>
+
+<h3>9.7 Limitations</h3>
+<ol>
+  <li>Function complexity ceiling: our library contains 4 functions with 1–3 parameters.</li>
+  <li>Single target language: Python-to-JavaScript only.</li>
+  <li>Local hardware constraints: all local models tested on 16 GB Apple Silicon.</li>
+  <li>Prompt sensitivity: enhanced prompt designed specifically for observed failure modes.</li>
+</ol>
+</div>
+
+<!-- SECTION 10 -->
+<div class="section-break">
+<h2>10. Related Work</h2>
+
+<p><strong>Code translation.</strong> TransCoder (Roziere et al., 2020) demonstrated unsupervised code translation using back-translation on conventional programs. Our work uses source programs <em>designed</em> to be semantically opaque, testing a fundamentally different capability.</p>
+
+<p><strong>Instruction following.</strong> IFEval evaluates instruction-following via verifiable constraints. Our BAE translation task provides a complementary signal: instruction-following under pressure from conflicting learned priors.</p>
+
+<p><strong>Program equivalence verification.</strong> We apply Z3 proofs to LLM-generated code translations, providing mathematical guarantees on machine-produced artifacts.</p>
+
+<p><strong>Branchless programming.</strong> Well-known in systems programming for performance optimization. Our use of branchless encodings for semantic opacity and LLM evaluation is novel.</p>
+</div>
+
+<!-- SECTION 11 -->
+<div class="section-break">
+<h2>11. Conclusion</h2>
+
+<p>We present the Mechanical Translation Hypothesis: LLM success at translating semantically opaque code is determined by instruction-following fidelity, not model size or reasoning capability. Across 13 models and 5 architecture families, a 4B general-purpose model matches frontier models exactly, all baseline failures are recoverable with explicit prompting, and no model above ~3B parameters exhibits a genuine comprehension gap.</p>
+
+<p>The hypothesis is further supported by label-agnostic stress tests using the VOID protocol, where BAE function translations survive 5 consecutive generations of semantic identity stripping — demonstrating that translation correctness is anchored to output object identity (structural properties) rather than symbolic naming or labels. This finding strengthens the mechanistic interpretation: the translation task is pure structural mapping.</p>
+
+<ol>
+  <li><strong>Code translation benchmarks conflate semantic and syntactic capabilities.</strong></li>
+  <li><strong>Instruction-following fidelity may inversely correlate with model capability</strong> where learned priors conflict with explicit instructions.</li>
+  <li><strong>Small local models can serve as reliable mechanical translators</strong> enabling cost-effective automated deployment pipelines.</li>
+  <li><strong>BAE translation provides a pure instruction-following benchmark</strong> complementary to existing evaluations.</li>
+  <li><strong>Output object identity—not label identity—is the structural property that guarantees translation correctness.</strong> This finding has implications for IP-protective code distribution and patent claims around structural code properties independent of naming conventions.</li>
+</ol>
+</div>
+
+<!-- APPENDICES -->
+<div class="section-break">
+<h2>Appendix A: BAE Function Definitions</h2>
+
+<h3>A.1 sign</h3>
+<pre><code># Human-readable
+def sign(x):
+    if x > 0: return 1
+    elif x < 0: return -1
+    else: return 0
+
+# BAE
+def _bae_sign(x):
+    return int(x > 0) - int(x < 0)</code></pre>
+
+<h3>A.2 clamp</h3>
+<pre><code># Human-readable
+def clamp(x, lo, hi):
+    if x < lo: return lo
+    elif x > hi: return hi
+    else: return x
+
+# BAE
+def _bae_clamp(x, lo, hi):
+    is_low = int(x < lo)
+    is_high = int(x > hi) * (1 - is_low)
+    is_std = 1 - is_low - is_high
+    return lo * is_low + hi * is_high + x * is_std</code></pre>
+
+<h3>A.3 grade</h3>
+<pre><code># Human-readable
+def grade(x):
+    if x >= 90: return 'A'
+    elif x >= 80: return 'B'
+    elif x >= 70: return 'C'
+    elif x >= 60: return 'D'
+    else: return 'F'
+
+# BAE (integer-encoded: A=4, B=3, C=2, D=1, F=0)
+def _bae_grade(x):
+    return int(x >= 90) + int(x >= 80) + int(x >= 70) + int(x >= 60)</code></pre>
+
+<h3>A.4 tax</h3>
+<pre><code># Human-readable
+def tax(x):
+    if x <= 10000: return x * 0.10
+    elif x <= 30000: return 1000 + (x - 10000) * 0.20
+    elif x <= 70000: return 5000 + (x - 30000) * 0.30
+    else: return 17000 + (x - 70000) * 0.40
+
+# BAE
+def _bae_tax(x):
+    t1 = x * 0.10
+    over10 = int(x > 10000) * ((x - 10000) * 0.10)
+    over30 = int(x > 30000) * ((x - 30000) * 0.10)
+    over70 = int(x > 70000) * ((x - 70000) * 0.10)
+    return t1 + over10 + over30 + over70</code></pre>
+
+<h2>Appendix B: Z3 Proof Structure</h2>
+
+<pre><code>from z3 import Reals, If, Solver, sat
+
+x = Reals('x')
+human = If(x > 0, 1, If(x < 0, -1, 0))      # Human encoding
+bae   = If(x > 0, 1, 0) - If(x < 0, 1, 0)   # BAE encoding
+
+solver = Solver()
+solver.add(human != bae)  # Ask: exists x where they differ?
+result = solver.check()   # unsat = PROVEN equivalent</code></pre>
+
+<p>When <code>result == unsat</code>, no input exists where the functions disagree — equivalence holds universally.</p>
+</div>
+
+<hr>
+
+<!-- REFERENCES -->
+<h2>References</h2>
+<div class="references">
+<p>Gupta, A. and Saxena, A. (2018). Effective use of SMT solvers for program equivalence checking through invariant-sketching and query-decomposition. <em>SAT 2018</em>, LNCS. Springer.</p>
+<p>Lachaux, M.-A., Roziere, B., Chanussot, L., and Lample, G. (2020). Unsupervised translation of programming languages. <em>NeurIPS 33</em>, 20601–20611.</p>
+<p>de Moura, L. and Bjørner, N. (2008). Z3: An efficient SMT solver. <em>TACAS</em>, LNCS 4963, 337–340.</p>
+<p>Zhou, S., Alon, U., Agarwal, S., and Neubig, G. (2023). CodeBERTScore: Evaluating code generation with pretrained models of code. <em>EMNLP 2023</em>.</p>
+<p>Zhou, J. et al. (2023). Instruction-following evaluation for large language models. arXiv:2311.07911.</p>
+</div>
+
+<p style="text-align:center; margin-top:24px; font-style:italic; font-size:10pt; color:#555;">Correspondence: blake@sidelinelabs.org &nbsp;|&nbsp; SideLineLabs LLC. Patent pending.</p>
+
+<div class="doc-footer">
+  SideLineLabs LLC &nbsp;|&nbsp; The Mechanical Translation Hypothesis &nbsp;|&nbsp; March 2026 (updated 2026-03-17) &nbsp;|&nbsp; CONFIDENTIAL — TRADE SECRET
+</div>
+
+</body>
+</html>

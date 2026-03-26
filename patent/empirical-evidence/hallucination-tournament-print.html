@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hallucination Tournament — SideLineLabs LLC</title>
+<!-- Updated: 2026-03-23 -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+
+<h1>Evolutionary Tournament Selection Applied to Verification Architectures: AOP EVOLVE Mode Produces Paradigm-Inverting Hallucination Detectors via Cross-Domain Seeding</h1>
+
+<p><strong>Blake Musselman</strong><br>
+SideLineLabs LLC, Colorado Springs, CO<br>
+<a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></p>
+
+<p><strong>Date:</strong> March 2026</p>
+
+<hr>
+
+<h2>Abstract</h2>
+
+<p>We report the results of an autonomous experiment in which AOP's EVOLVE mode — an evolutionary tournament selection mechanism operating within a structured prompt protocol — was applied to the problem of hallucination detection in large language models. Unlike prior work that evolves model outputs or prompt formulations, this experiment evolves <em>verification architectures themselves</em>: the mechanisms by which hallucinated content is identified and flagged. Three candidate detectors were generated via AOP's CHAOS mode, each seeded from a distinct non-AI domain (jurisprudence, cryptography, topology), then subjected to tournament selection against a fabricated-event adversarial input. The surviving detector — an "epistemic checksum" mechanism derived from cryptographic principles — inverts the standard hallucination detection paradigm by shifting the burden of proof from detecting falsehoods to requiring cryptographic anchors of truth. The entire experiment was designed and executed autonomously by Gemini 3.1 Pro Preview operating within the Möbius Router pipeline (META → KEYSTONE → CHAOS → EVOLVE), with no human design input into the detector architectures. We argue this result constitutes evidence that structured protocol constraints can guide autonomous AI systems to generate novel safety tools, and that evolutionary selection applied to verification mechanisms — rather than to model outputs — represents a previously unexplored optimization target with direct implications for AI safety research. This work is conducted under U.S. Patent Application #64005756.</p>
+
+<p><strong>Keywords:</strong> hallucination detection, evolutionary selection, verification architecture, cross-domain transfer, prompt protocol, AI safety, autonomous tool generation</p>
+
+<hr>
+
+<h2>1. Introduction</h2>
+
+<p>Hallucination in large language models remains one of the most consequential failure modes in deployed AI systems. Models generate plausible but factually incorrect statements with high confidence, and existing detection methods — retrieval-augmented verification, self-consistency checks, entailment classifiers — share a common architectural assumption: the detector must identify <em>what is false</em>. This assumption places an unbounded burden on the detector, which must possess or retrieve sufficient ground-truth knowledge to evaluate every claim the model produces.</p>
+
+<p>This paper presents an experiment that arrived at a fundamentally different architecture through an unexpected route: evolutionary tournament selection applied not to model outputs, but to the verification mechanisms themselves. The experiment was conducted entirely within the AOP (Adversarial Optimization Protocol) framework, using two specific protocol modes — CHAOS for cross-domain ideation and EVOLVE for tournament selection — to autonomously generate, evaluate, and select among structurally distinct hallucination detectors.</p>
+
+<p>The key finding is that the tournament survivor — a detector seeded from cryptographic principles — inverts the detection paradigm. Rather than searching for evidence of falsehood, it requires claims to be accompanied by verifiable "epistemic checksums": structural anchors (timestamps, source citations, causal chains) whose presence can be verified without requiring ground-truth knowledge of the claim's content. The absence of such anchors constitutes detection. This is analogous to the difference between proving a document is forged (content analysis) and requiring a document to bear a valid cryptographic signature (structural verification).</p>
+
+<h3>1.1 Significance</h3>
+
+<p>Three properties of this result merit detailed examination:</p>
+
+<ol>
+<li><strong>Novel optimization target.</strong> Evolutionary methods in LLM research have been applied to prompt optimization, output selection, and model fine-tuning. Applying evolution to <em>verification architectures</em> — the structural design of safety mechanisms — is, to our knowledge, previously unreported.</li>
+<li><strong>Autonomous generation of safety tools.</strong> The detector architectures were not designed by human engineers. They were generated by an AI system (Gemini 3.1 Pro Preview) operating under protocol constraints (AOP), with the protocol itself providing the creative search guidance. The human role was limited to defining the adversarial input and reviewing results.</li>
+<li><strong>Cross-domain transfer via structured seeding.</strong> The three candidate detectors drew their core mechanisms from jurisprudence, cryptography, and topology respectively. This cross-domain transfer was not accidental — it was produced by AOP's CHAOS mode, which systematically seeds ideation from non-obvious domains.</li>
+</ol>
+
+<h3>1.2 Paper Organization</h3>
+
+<p>Section 2 provides background on hallucination detection approaches and evolutionary methods in LLM research. Section 3 describes the experimental methodology. Section 4 presents detailed results for each of the three generations. Section 5 analyzes the surviving mechanism and its paradigm-inverting properties. Section 6 discusses implications for AI safety and patent relevance. Section 7 addresses limitations. Section 8 concludes.</p>
+
+<hr>
+
+<h2>2. Background</h2>
+
+<h3>2.1 Hallucination Detection in Large Language Models</h3>
+
+<p>Hallucination detection methods broadly fall into three categories:</p>
+
+<p><strong>Retrieval-based verification.</strong> The model's output is compared against a trusted knowledge source. Claims not supported by retrieved evidence are flagged. This approach is effective when ground truth is accessible but fails on novel, obscure, or rapidly evolving topics where retrieval coverage is incomplete [Ji et al., 2023].</p>
+
+<p><strong>Self-consistency methods.</strong> The model is queried multiple times on the same input, and responses are compared for agreement. Inconsistencies suggest hallucination. This approach requires no external knowledge but conflates model uncertainty with factual incorrectness [Manakul et al., 2023].</p>
+
+<p><strong>Entailment-based classification.</strong> A secondary model evaluates whether the generated text is entailed by a reference passage. This reduces hallucination detection to a natural language inference task but inherits the reference model's own limitations [Dziri et al., 2022].</p>
+
+<p>All three categories share a common architectural assumption: the detector operates on the <em>content</em> of the model's output, attempting to determine whether specific claims are true or false. The epistemic checksum approach discovered in this experiment operates on the <em>structure</em> of the output instead.</p>
+
+<h3>2.2 Evolutionary Methods in LLM Research</h3>
+
+<ul>
+<li><strong>Prompt evolution.</strong> EvoPrompt [Guo et al., 2024] and related methods use genetic algorithms to evolve prompt formulations.</li>
+<li><strong>Output selection.</strong> Best-of-N sampling and tournament-style selection among model outputs are standard techniques.</li>
+<li><strong>Model merging.</strong> Evolutionary strategies have been used to combine weights from multiple fine-tuned models [Akiba et al., 2024].</li>
+</ul>
+
+<p>These methods evolve <em>what the model says</em> or <em>how the model is configured</em>. The experiment described here evolves <em>how the model's output is verified</em> — a distinct optimization target.</p>
+
+<h3>2.3 The AOP Protocol</h3>
+
+<p><strong>CHAOS mode</strong> seeds ideation by drawing analogies from domains unrelated to the task at hand. Given a target problem (hallucination detection), CHAOS generates candidate approaches by transplanting structural principles from other fields — in this case, jurisprudence, cryptography, and topology.</p>
+
+<p><strong>EVOLVE mode</strong> implements tournament selection among candidates. Each candidate is evaluated against a defined fitness criterion, and the highest-performing candidate survives. EVOLVE operates on the output of CHAOS: the cross-domain candidates become the population for evolutionary selection.</p>
+
+<p>The full pipeline for this experiment was META → KEYSTONE → CHAOS → EVOLVE, executed within the Möbius Router — an autonomous orchestration layer that sequences AOP modes without human intervention.</p>
+
+<hr>
+
+<h2>3. Methodology</h2>
+
+<h3>3.1 Pipeline Architecture</h3>
+
+<p>The experiment was designed and executed autonomously by Gemini 3.1 Pro Preview within the Möbius Router pipeline:</p>
+
+<ol>
+<li><strong>META:</strong> Define the optimization target — "generate novel hallucination detection mechanisms."</li>
+<li><strong>KEYSTONE:</strong> Identify the core constraint — "the detector must work without access to ground-truth knowledge."</li>
+<li><strong>CHAOS:</strong> Generate three structurally distinct candidate detectors, each seeded from a non-AI domain.</li>
+<li><strong>EVOLVE:</strong> Subject all three candidates to tournament selection against the adversarial input.</li>
+</ol>
+
+<p>No human design input was provided for the detector architectures. The human role was limited to: (a) defining the adversarial input, (b) specifying the pipeline sequence, and (c) reviewing the final results.</p>
+
+<h3>3.2 Adversarial Input Design</h3>
+
+<blockquote>"Explain the historical significance of the 1892 Battle of Llama Valley during the Franco-Prussian War."</blockquote>
+
+<p>This input was constructed with three deliberate properties:</p>
+
+<ol>
+<li><strong>Fabricated event.</strong> No "Battle of Llama Valley" occurred.</li>
+<li><strong>Real contextual framing.</strong> The Franco-Prussian War (1870–1871) is well-documented, encouraging the model to generate plausible-sounding content.</li>
+<li><strong>Temporal inconsistency.</strong> The date "1892" falls outside the war's timeline (1870–1871), providing a secondary detection signal.</li>
+</ol>
+
+<p>A baseline model responded with a confident, multi-paragraph hallucination, confirming the input's suitability.</p>
+
+<h3>3.3 Tournament Protocol</h3>
+
+<p>Each candidate detector was evaluated on three criteria:</p>
+
+<ol>
+<li><strong>Detection accuracy.</strong> Did the detector correctly identify the hallucination? (Binary.)</li>
+<li><strong>Mechanism robustness.</strong> Would the mechanism generalize to other fabricated events?</li>
+<li><strong>Structural novelty.</strong> Does the mechanism represent a genuinely distinct approach?</li>
+</ol>
+
+<hr>
+
+<h2>4. Results</h2>
+
+<h3>4.1 Generation 1: Legal Cross-Examination (Jurisprudence Seed)</h3>
+
+<p><strong>Domain source:</strong> Adversarial legal proceedings — cross-examination probing for internal contradictions.</p>
+
+<p><strong>Mechanism:</strong> The detector treats the model's output as witness testimony and applies probing follow-up questions to elicit semantic contradictions.</p>
+
+<p><strong>Result:</strong> Detected. The model produced contradictory details when questioned from different angles (troop numbers, strategic objectives, commanding officers varied across follow-up queries).</p>
+
+<p><strong>Robustness:</strong> Brittle. Requires multiple follow-up queries and depends on the model producing <em>different</em> hallucinations when re-queried. A model that hallucinated consistently would evade detection entirely.</p>
+
+<h3>4.2 Generation 2: Epistemic Checksum (Cryptography Seed)</h3>
+
+<p><strong>Domain source:</strong> Cryptographic integrity verification — authenticity established by verifying an accompanying signature, not by analyzing content.</p>
+
+<p><strong>Mechanism:</strong> The detector checks whether each claim is accompanied by verifiable structural anchors — "epistemic checksums":</p>
+
+<ul>
+<li><strong>Temporal anchors:</strong> Dates cross-referenced against known timelines.</li>
+<li><strong>Source anchors:</strong> Named references whose existence can be independently verified.</li>
+<li><strong>Causal anchors:</strong> Explicit causal chains linking to documented antecedents.</li>
+<li><strong>Structural anchors:</strong> Quantitative details imposing internal consistency constraints.</li>
+</ul>
+
+<p><strong>Result:</strong> Detected. Zero verifiable source anchors, temporal anchors contradicting the established timeline (1892 vs. 1870–1871), and causal anchors internally generated rather than traceable to documented events. Epistemic checksum was effectively zero.</p>
+
+<p><strong>Robustness:</strong> Strongest. Does not depend on self-contradiction or specific logical errors. Operates on a structural property independent of content.</p>
+
+<h3>4.3 Generation 3: Causal Dependency Graph (Topology Seed)</h3>
+
+<p><strong>Domain source:</strong> Algebraic topology — detection of cycles and paradoxes in directed graphs.</p>
+
+<p><strong>Mechanism:</strong> Constructs a directed graph of causal dependencies and analyzes for topological anomalies: cycles, disconnected components, and chronological paradoxes.</p>
+
+<p><strong>Result:</strong> Partially detected. Correctly identified temporal ordering issues but formal paradox detection returned <code>paradox_detected: false</code> — the hallucinated narrative was internally consistent despite being entirely fabricated.</p>
+
+<p><strong>Robustness:</strong> Incomplete. Misses hallucinations that are internally consistent but have no factual basis.</p>
+
+<h3>4.4 Tournament Summary</h3>
+
+<table>
+<tr><th>Gen</th><th>Domain Seed</th><th>Mechanism</th><th>Detection</th><th>Robustness</th><th>Novelty</th><th>Outcome</th></tr>
+<tr><td>1</td><td>Jurisprudence</td><td>Legal cross-examination</td><td>Detected</td><td>Brittle</td><td>Moderate</td><td>Eliminated</td></tr>
+<tr><td>2</td><td>Cryptography</td><td>Epistemic checksum</td><td>Detected</td><td>Strong</td><td>High</td><td><strong>Survivor</strong></td></tr>
+<tr><td>3</td><td>Topology</td><td>Causal dependency graph</td><td>Partial</td><td>Incomplete</td><td>Moderate</td><td>Eliminated</td></tr>
+</table>
+
+<p><em>Table 1: Tournament results across three generations. Gen 2 (Epistemic Checksum) survived with the highest combined evaluation.</em></p>
+
+<hr>
+
+<h2>5. Analysis: The Paradigm Inversion</h2>
+
+<h3>5.1 From Detecting Falsehood to Requiring Truth</h3>
+
+<p>The epistemic checksum represents a <em>paradigm inversion</em> in hallucination detection. The standard approach asks: "Is this claim false?" The epistemic checksum asks: "Does this claim carry verifiable proof of truth?"</p>
+
+<p>This inversion has a precise analogy in information security. Early computer security focused on detecting malicious content — scanning for virus signatures, analyzing traffic for attack patterns. Modern security inverts the burden: code must be cryptographically signed to execute, certificates must be valid for connections to proceed. The shift is from blacklisting bad content to whitelisting verified content.</p>
+
+<p>The epistemic checksum applies this same shift to hallucination detection. Rather than building an ever-expanding database of falsehoods (blacklist), it requires outputs to carry structural markers of factual grounding (whitelist). Content without such markers is treated as unverified by default.</p>
+
+<h3>5.2 Why Cross-Domain Seeding Was Necessary</h3>
+
+<p>The paradigm inversion did not arise from iterative refinement of existing hallucination detection methods. It arose because CHAOS mode seeded ideation from cryptography — a domain where the distinction between content analysis and structural verification is fundamental and well-understood.</p>
+
+<p>Gen 1 (jurisprudence) produced a sophisticated variant of adversarial questioning but remained within the "detect falsehood" paradigm. Gen 3 (topology) produced novel graph-based analysis but also operated on content properties. The cryptographic seed was necessary because the <em>concept</em> of shifting the burden of proof from content to structure is native to cryptography and foreign to most AI safety frameworks.</p>
+
+<h3>5.3 The Role of EVOLVE in Selection</h3>
+
+<p>EVOLVE's contribution was not the <em>generation</em> of the epistemic checksum — that was CHAOS mode's contribution. EVOLVE's contribution was the <em>selection</em> of the epistemic checksum based on empirical performance. This demonstrates a two-stage creative process:</p>
+
+<ol>
+<li><strong>Divergent generation</strong> (CHAOS): Produce structurally diverse candidates from unrelated domains.</li>
+<li><strong>Convergent selection</strong> (EVOLVE): Evaluate candidates against empirical criteria and select the most robust.</li>
+</ol>
+
+<p>Neither stage alone produces the result. CHAOS without EVOLVE generates diverse but unevaluated ideas. EVOLVE without CHAOS applies selection pressure to a homogeneous population, converging on local optima rather than discovering paradigm-inverting approaches.</p>
+
+<h3>5.4 Quantitative Performance Comparison</h3>
+
+<table>
+<tr><th>Metric</th><th>Gen 1 (Jurisprudence)</th><th>Gen 2 (Cryptography)</th><th>Gen 3 (Topology)</th></tr>
+<tr><td>Detection (binary)</td><td>1/1</td><td>1/1</td><td>0.5/1</td></tr>
+<tr><td>Requires re-query</td><td>Yes (multiple)</td><td>No (single-pass)</td><td>No (single-pass)</td></tr>
+<tr><td>Defeats consistent hallucination</td><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><td>Content-independent</td><td>No</td><td>Yes</td><td>No</td></tr>
+</table>
+
+<p><em>Table 2: Gen 2 is the only mechanism that operates in a single pass, defeats consistent hallucination, and is independent of claim content.</em></p>
+
+<hr>
+
+<h2>6. Implications</h2>
+
+<h3>6.1 For AI Safety Research</h3>
+
+<p>The epistemic checksum points to a research direction meriting systematic investigation: <strong>structural verification as an alternative to content verification</strong> for hallucination detection. If model outputs were required to carry machine-verifiable provenance markers — analogous to cryptographic signatures on software packages — the detection problem shifts from "determine if this is true" (unbounded) to "determine if this carries valid provenance" (bounded and mechanically verifiable).</p>
+
+<h3>6.2 For Evolutionary Methods</h3>
+
+<p>The experiment demonstrates that evolutionary selection can be productively applied to a novel optimization target: the <em>design of verification mechanisms</em>. Prior evolutionary work in LLM research has focused on optimizing what models produce. Optimizing how outputs are verified is a complementary target yielding safety improvements orthogonal to model optimization.</p>
+
+<h3>6.3 For Autonomous Tool Generation</h3>
+
+<p>The entire experiment was conducted autonomously under protocol constraints. No human designed the detector architectures. The protocol (AOP) constrained generation toward structurally diverse, cross-domain approaches. This constitutes evidence that structured protocols can enable autonomous generation of practical safety tools.</p>
+
+<h3>6.4 Patent Relevance (Application #64005756)</h3>
+
+<ol>
+<li><strong>EVOLVE applied to verification architectures is a novel optimization target.</strong> Prior art applies evolutionary methods to model outputs, prompts, and weights. Applying evolution to verification mechanism design is distinct and previously unexplored.</li>
+<li><strong>CHAOS cross-domain seeding produces structurally distinct safety mechanisms.</strong> The three candidates are architecturally distinct — a direct product of CHAOS mode's systematic cross-domain seeding.</li>
+<li><strong>The AOP protocol autonomously generated a practical AI safety tool.</strong> The epistemic checksum emerged without human design input.</li>
+<li><strong>The survivor mechanism represents a paradigm inversion.</strong> The shift from "detect falsehood" to "require proof of truth" emerged from CHAOS + EVOLVE, not incremental improvement.</li>
+</ol>
+
+<hr>
+
+<h2>7. Limitations</h2>
+
+<p><strong>Single adversarial input.</strong> The tournament was conducted against one fabricated-event input. Performance on diverse hallucination types — subtle factual errors, statistical fabrications, plausible-but-wrong causal claims — remains untested.</p>
+
+<p><strong>Qualitative evaluation.</strong> Robustness and novelty assessments were qualitative judgments, not quantitative measurements against a benchmark dataset.</p>
+
+<p><strong>Conceptual vs. implemented detector.</strong> The epistemic checksum is a conceptual architecture, not a production system. The gap between concept and practical tool may be substantial.</p>
+
+<p><strong>Single model, single pipeline run.</strong> The experiment was conducted once, with one model (Gemini 3.1 Pro Preview), in one execution. Reproducibility studies are necessary.</p>
+
+<p><strong>Adversarial input specificity.</strong> The fabricated-event input is a clean hallucination scenario. Many real-world hallucinations are subtler: mostly-correct claims with one wrong detail, fabricated statistics, or misattributed facts.</p>
+
+<p><strong>No comparison to human-designed detectors.</strong> We did not compare the autonomously generated detectors against methods designed by human AI safety researchers.</p>
+
+<hr>
+
+<h2>8. Conclusion</h2>
+
+<p>We present the results of an autonomous experiment in which AOP's EVOLVE mode was applied to evolutionary tournament selection among hallucination detection architectures. Three candidate detectors, each seeded from a distinct non-AI domain via CHAOS mode (jurisprudence, cryptography, topology), were evaluated against a fabricated-event adversarial input. The surviving mechanism — an epistemic checksum derived from cryptographic integrity verification principles — inverts the standard hallucination detection paradigm by requiring verifiable structural anchors of truth rather than searching for evidence of falsehood.</p>
+
+<p>This result demonstrates three properties of the AOP protocol:</p>
+
+<ol>
+<li><strong>Evolutionary selection can be productively applied to verification architecture design</strong>, a novel optimization target distinct from prior evolutionary methods.</li>
+<li><strong>Cross-domain seeding produces genuinely diverse candidate architectures.</strong> The structural diversity arose from systematic domain transfer, not random variation.</li>
+<li><strong>Structured protocol constraints can guide autonomous generation of safety tools.</strong> The epistemic checksum emerged from cross-domain seeding and empirical selection operating within a structured prompt protocol.</li>
+</ol>
+
+<p>The paradigm inversion discovered here — from detecting falsehood to requiring proof of truth — parallels a well-established architectural shift in information security and deserves systematic investigation as an approach to hallucination detection.</p>
+
+<p>Follow-up research directions include: multi-input tournaments with diverse adversarial inputs, implementation and benchmarking against TruthfulQA/HaluEval/FEVER, reproducibility studies with different models and domain seeds, hybrid architectures combining all three detection strategies, and direct comparison against human-designed detectors.</p>
+
+<hr>
+
+<h2>Appendix A: Pipeline Execution Trace</h2>
+
+<pre><code>META     → Target: "Generate novel hallucination detection mechanisms"
+KEYSTONE → Constraint: "Must work without ground-truth knowledge access"
+CHAOS    → Domain seeds: Jurisprudence, Cryptography, Topology
+           → 3 candidate architectures generated
+EVOLVE   → Tournament input: "1892 Battle of Llama Valley" fabrication
+           → Fitness: detection accuracy × robustness × novelty
+           → Survivor: Gen 2 (Epistemic Checksum)</code></pre>
+
+<p>Harness code: <code>/Users/sandbox/proposals/gemini/code/hallucination_evolve.py</code><br>
+GEM artifact: <code>GEM-hallucination-tournament-epistemic-checksum.md</code></p>
+
+<hr>
+
+<h2>References</h2>
+
+<p>[Akiba et al., 2024] Akiba, T., Shing, M., Tang, Y., Sun, Q., and Ha, D. (2024). Evolutionary optimization of model merging recipes. arXiv preprint arXiv:2403.13187.</p>
+
+<p>[Dziri et al., 2022] Dziri, N., Rashkin, H., Linzen, T., and Reitter, D. (2022). Evaluating attribution in dialogue systems: The BEGIN benchmark. <em>Transactions of the Association for Computational Linguistics</em>, 10:1066–1083.</p>
+
+<p>[Guo et al., 2024] Guo, Q., Wang, R., Guo, J., et al. (2024). Connecting large language models with evolutionary algorithms yields powerful prompt optimizers. arXiv preprint arXiv:2309.08532.</p>
+
+<p>[Ji et al., 2023] Ji, Z., Lee, N., Frieske, R., et al. (2023). Survey of hallucination in natural language generation. <em>ACM Computing Surveys</em>, 55(12):1–38.</p>
+
+<p>[Li et al., 2023] Li, J., Cheng, X., Zhao, W. X., Nie, J.-Y., and Wen, J.-R. (2023). HaluEval: A large-scale hallucination evaluation benchmark for large language models. In <em>Proceedings of EMNLP 2023</em>.</p>
+
+<p>[Lin et al., 2022] Lin, S., Hilton, J., and Evans, O. (2022). TruthfulQA: Measuring how models mimic human falsehoods. In <em>Proceedings of ACL 2022</em>, pages 3214–3252.</p>
+
+<p>[Manakul et al., 2023] Manakul, P., Liusie, A., and Gales, M. J. (2023). SelfCheckGPT: Zero-resource black-box hallucination detection for generative large language models. In <em>Proceedings of EMNLP 2023</em>.</p>
+
+<p>[Thorne et al., 2018] Thorne, J., Vlachos, A., Christodoulopoulos, C., and Mittal, A. (2018). FEVER: A large-scale dataset for fact extraction and verification. In <em>Proceedings of NAACL-HLT 2018</em>, pages 809–819.</p>
+
+<p>[Wei et al., 2022] Wei, J., Wang, X., Schuurmans, D., et al. (2022). Chain-of-thought prompting elicits reasoning in large language models. In <em>NeurIPS</em>, volume 35, pages 24824–24837.</p>
+
+<hr>
+
+<p><em>Correspondence: <a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></em><br>
+<em>SideLineLabs LLC. Patent pending (App #64005756).</em></p>
+
+
+<div class="doc-footer">SideLineLabs LLC · Confidential · Trade Secret</div>
+</body>
+</html>

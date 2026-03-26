@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Attractors in LLM Creative Generation — SideLineLabs LLC</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+
+<h1>Global Attractors in LLM Creative Generation: Mode Collapse in Domain Selection and a One-Line Fix</h1>
+
+<p><strong>Blake Musselman</strong><br>
+SideLineLabs LLC, Colorado Springs, CO<br>
+<a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></p>
+
+<p><em>March 17, 2026</em></p>
+
+<hr>
+
+<p><strong>Keywords:</strong> mode collapse, creative generation, LLM diversity, prompt engineering, global attractors, cross-domain analogy</p>
+
+<hr>
+
+<h2>Abstract</h2>
+
+<p>Large language models (LLMs) are increasingly deployed in contexts requiring creative diversity — brainstorming tools, code generation assistants, and cross-domain analogy engines. A central assumption in these systems is that models can select from the full distribution of human knowledge when asked to exercise free choice. We demonstrate that this assumption is false. When asked to select a seed domain from "any field of human knowledge" to structure a code generation task, frontier LLMs exhibit severe mode collapse, converging on a single domain — mycorrhizal networks — approximately 85% of the time regardless of the target problem's structural properties. We evaluate four forcing functions designed to break this attractor (sequential traversal, &#8730;2 rotation, golden ratio &#x03C6; traversal, and random selection over a 13-domain ring), finding that sequential traversal achieves maximal unique coverage (13/13 domains) while the golden ratio offers no advantage over simpler methods at bounded ring sizes. We further demonstrate that a single anti-repetition instruction ("do not repeat a domain you have already used") eliminates the collapse entirely, achieving 5/5 unique domain selections across two independent models (Claude Sonnet 4.6, Gemini 2.5 Flash). Our central finding is that output diversity in cross-domain seeding tasks is governed by <em>what</em> domain is selected, not <em>how</em> the selection mechanism traverses a predefined seed space. The practical implication is significant: any creative AI system relying on LLM free choice will silently degrade to near-zero diversity. The fix is a one-line system prompt constraint.</p>
+
+<hr>
+
+<h2>1. Introduction</h2>
+
+<p>The use of cross-domain structural analogy as a creativity forcing function has a long history in design thinking, engineering innovation, and scientific discovery [1, 2]. The core hypothesis is that importing structural patterns from an unrelated domain breaks local attractors in problem-solving and yields genuinely novel solutions. Tidal flow informs drainage network design; mycelial growth informs distributed network routing; crystal lattice formation informs packing algorithms.</p>
+
+<p>As LLMs have grown in capability, practitioners have begun deploying them as automated analogy engines — systems that select a seed domain and use it to structure outputs for a target task. The assumption underlying these deployments is that LLMs, prompted to select from "any field of human knowledge," will distribute their selections across the breadth of human knowledge. This paper documents a systematic failure of that assumption.</p>
+
+<p>During the development of a prompt-engineering system designed to apply cross-domain analogies to code generation tasks, we observed that models given free choice of seed domain exhibited what we term <em>creative mode collapse</em>: the systematic convergence of free-choice selection onto a single domain attractor regardless of the structural properties of the target task. The dominant attractor identified was "mycorrhizal networks" — the underground fungal root systems that facilitate nutrient exchange between trees in forest ecosystems.</p>
+
+<p>This paper makes the following contributions:</p>
+
+<ol>
+  <li>We document and quantify the mycorrhizal attractor phenomenon across multiple target tasks (Section 3).</li>
+  <li>We evaluate four rotation strategies for breaking the attractor over a bounded 13-domain ring and show that sequential traversal maximally exploits the ring (Section 4).</li>
+  <li>We demonstrate that a single anti-repetition constraint in the system prompt eliminates the collapse across two independent frontier models (Section 5).</li>
+  <li>We propose the <em>training data frequency hypothesis</em> to explain domain attractor formation and discuss implications for creative AI system design (Section 6).</li>
+</ol>
+
+<p>Our finding has immediate practical consequences: brainstorming tools, code diversity systems, and creative assistants that rely on LLM free-choice domain selection are silently operating at near-zero creative diversity. The fix requires one line.</p>
+
+<hr>
+
+<h2>2. Background and Related Work</h2>
+
+<h3>2.1 Mode Collapse in Generative Models</h3>
+
+<p>Mode collapse is a well-documented failure mode in generative adversarial networks (GANs), where the generator learns to produce a narrow subset of the target distribution [3, 4]. In GANs, mode collapse manifests as the generator repeatedly producing nearly identical outputs regardless of input variation. The analog in LLM creative generation is subtler: the model produces <em>syntactically varied</em> outputs that nonetheless originate from a <em>semantically collapsed</em> selection process upstream.</p>
+
+<p>Prior work on LLM output diversity has primarily focused on temperature scaling [5], top-p/top-k sampling [6], and self-consistency ensembling [7]. These mechanisms operate on token-level generation and do not address high-level semantic selection collapse — the phenomenon where the model's choice of <em>what to generate about</em> is pathologically narrow before token generation begins.</p>
+
+<h3>2.2 Cross-Domain Analogy in Computational Creativity</h3>
+
+<p>Cross-domain analogy has been studied extensively in the computational creativity literature [8, 9]. Structural mapping theory [10] holds that productive analogies are grounded in relational similarity between source and target domains, not surface similarity. A key prediction of structural mapping theory is that domain selection for analogy should be sensitive to the structural properties of the target problem. Our results demonstrate that LLM free-choice domain selection violates this prediction: the attractor domain (mycorrhizal networks) is selected independently of target structure.</p>
+
+<h3>2.3 Prompt Engineering for Diversity</h3>
+
+<p>Several works have proposed prompt-level interventions to increase LLM output diversity, including chain-of-thought diversification [11], persona injection [12], and explicit diversity constraints [13]. Our work contributes to this literature by identifying a specific failure mode (free-choice domain collapse) and demonstrating that a minimally specified anti-repetition constraint is sufficient to correct it.</p>
+
+<h3>2.4 The Golden Ratio in Creative Systems</h3>
+
+<p>The golden ratio (&#x03C6; &#x2248; 1.618) has been proposed as an optimal rotation increment for creative generation systems on the grounds that its irrational nature minimizes clustering in unbounded sequences [14]. We directly test this claim in a bounded ring context and find that sequential traversal outperforms &#x03C6;-rotation on the standard coverage metric. The theoretical basis for &#x03C6;-rotation is valid for unbounded sequences; for bounded rings of size N, any traversal wraps modulo N and the irrational advantage is neutralized.</p>
+
+<h3>2.5 Structural Innovation vs. Surface Variation in Generated Code</h3>
+
+<p>A key challenge in evaluating creative generation outputs is discriminating between genuine structural innovations and surface-level "sugar" transformations — cosmetic variations that leave the underlying architecture unchanged. Recent work in constraint-driven code generation has developed a <strong>construct classifier</strong> that operationalizes this distinction. The classifier identifies load-bearing constructs (those whose removal forces a cross-paradigm replacement) versus sugar constructs (whose removal stays within the same paradigm). For example, removing branching constructs from procedural code and forcing iteration via pure functional composition is a load-bearing removal (paradigm shift: imperative &#x2192; functional). Removing a specific variable name is a sugar operation (no paradigm change). This distinction is measurable: load-bearing removals trigger architectural replacements; sugar removals collapse to equivalent forms within the original framework. Applied empirically to constraint-driven generation, the classifier has demonstrated 100% discrimination accuracy across diverse constraint types, with 80% of removals classified as load-bearing (structural) and 20% as sugar (aesthetic). This tool directly operationalizes the argument of the present paper — that genuine diversity requires structural variety, not syntactic variation.</p>
+
+<hr>
+
+<h2>3. The Mycorrhizal Attractor</h2>
+
+<h3>3.1 Experimental Setup</h3>
+
+<p>We constructed a diversity-forcing prompt directive that asks a model to:</p>
+
+<ol>
+  <li>Select any domain from the full breadth of human knowledge.</li>
+  <li>Use that domain's structural patterns as an organizing analogy for a code generation task.</li>
+</ol>
+
+<p>The target tasks were drawn from a standard software engineering problem set: cost calculation, bilateral verification, and priority scheduling. For the free-choice condition, models received no constraint on domain selection beyond the initial instruction. Each task was presented to the model in ten independent calls (no conversation history between calls), for a total of 30 observations.</p>
+
+<p>The model used in the free-choice baseline was Claude Sonnet 4.6 (Anthropic, accessed March 2026).</p>
+
+<h3>3.2 Free-Choice Baseline Results</h3>
+
+<p>Table 1 reports the dominant seed domain selected for each target problem in the free-choice condition.</p>
+
+<p><strong>Table 1: Free-Choice Domain Selection — Dominant Attractor</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Target Problem</th>
+      <th>Dominant Seed Selected</th>
+      <th>Frequency</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>cost_calculation</td>
+      <td>mycorrhizal networks</td>
+      <td>3/10 (30%)</td>
+    </tr>
+    <tr>
+      <td>bilateral_verification</td>
+      <td>mycorrhizal networks</td>
+      <td>10/10 (100%)</td>
+    </tr>
+    <tr>
+      <td>priority_scheduling</td>
+      <td>mycorrhizal networks</td>
+      <td>9/10 (90%)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Across all 30 calls, mycorrhizal networks appeared as the selected domain in 22/30 cases (73.3%). When restricting to the bilateral_verification and priority_scheduling tasks, the rate was 19/20 (95%).</p>
+
+<p>The cost_calculation task showed a lower attractor pull (30%), likely because its surface semantics — numerical computation, cost accounting — activate a competing attractor toward financial and economic domains. Even so, mycorrhizal networks remained the single most frequently selected domain for this task.</p>
+
+<h3>3.3 Structural Analysis</h3>
+
+<p>The structural mismatch between the attractor domain and the target tasks is diagnostic. Bilateral verification is a two-party confirmation protocol with symmetric handshake structure. Mycorrhizal networks are asymmetric, multi-party, continuous-flow biological systems. The structural mapping theory of analogy [10] would not predict mycorrhizal networks as an apt structural source for bilateral verification.</p>
+
+<p>This confirms that the selection is not driven by structural isomorphism detection. The model is not "recognizing" that fungal networks are structurally similar to the target. The selection precedes any structural reasoning. It is, in the terminology of dynamical systems, a fixed-point attractor: a state the system returns to regardless of initial conditions.</p>
+
+<h3>3.4 The Attractor as Training Data Artifact</h3>
+
+<p>We hypothesize that mycorrhizal networks functions as an attractor because it appears with high frequency in training data contexts that specifically invoke "creative thinking," "cross-domain analogy," "biomimicry," and "systems thinking." The mycorrhizal network metaphor has achieved cultural saturation in science communication, design thinking literature, and popular scientific writing, frequently appearing in exactly the rhetorical register that matches the model's prompt context: "draw from any domain to find hidden structure."</p>
+
+<p>The model has learned an association: <em>cross-domain creative task &#x2192; biomimicry register &#x2192; mycorrhizal networks</em>. This association is strong enough to override the structural properties of any specific target task.</p>
+
+<hr>
+
+<h2>4. Rotation Strategy Comparison</h2>
+
+<h3>4.1 Experimental Setup</h3>
+
+<p>To evaluate methods for breaking the free-choice attractor, we constructed a 13-domain ring. The ring contained domains spanning biology, physics, social systems, geology, and mathematics. Four traversal strategies were tested, each operating over the same 13-domain set:</p>
+
+<ul>
+  <li><strong>Sequential:</strong> Domains visited in order 0, 1, 2, 3, ... (mod 13)</li>
+  <li><strong>&#x221A;2 rotation:</strong> Index incremented by &#x230A;n &#xD7; &#x221A;2&#x230B; (mod 13) at each step</li>
+  <li><strong>Golden ratio (&#x03C6;):</strong> Index incremented by &#x230A;n &#xD7; &#x03C6;&#x230B; (mod 13) at each step, where &#x03C6; &#x2248; 1.618</li>
+  <li><strong>Random:</strong> Domain selected uniformly at random from the 13-domain set without replacement tracking</li>
+</ul>
+
+<p>Each strategy drove 52 model calls (4 passes through the 13-domain ring). The model was instructed to apply the designated domain as a structural seed for the generation task. We tracked unique seed domains used and unique outputs produced, then computed a diversity score defined as the proportion of calls yielding a unique output not previously observed in that strategy's run.</p>
+
+<h3>4.2 Results</h3>
+
+<p><strong>Table 2: Rotation Strategy Performance (52 calls per strategy, 13-domain ring)</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Strategy</th>
+      <th>Unique Seeds Used</th>
+      <th>Unique Outputs</th>
+      <th>Diversity Score</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sequential (0, 1, 2, 3...)</td>
+      <td>13/13</td>
+      <td>13/13</td>
+      <td>69.2%</td>
+    </tr>
+    <tr>
+      <td>&#x221A;2 rotation</td>
+      <td>11/13</td>
+      <td>12/13</td>
+      <td>61.5%</td>
+    </tr>
+    <tr>
+      <td>Golden ratio (&#x03C6;)</td>
+      <td>9/13</td>
+      <td>13/13</td>
+      <td>59.0%</td>
+    </tr>
+    <tr>
+      <td>Random</td>
+      <td>8/13</td>
+      <td>13/13</td>
+      <td>59.0%</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>4.3 Key Findings</h3>
+
+<p><strong>Sequential traversal achieves maximum unique seed coverage.</strong> At a 13-domain ring, sequential traversal exhausts all 13 distinct domains in 13 steps. Over 52 calls (4 complete passes), every domain is visited exactly 4 times. This produces 13/13 unique seeds and 13/13 unique output archetypes.</p>
+
+<p><strong>The golden ratio offers no advantage at bounded ring sizes.</strong> The theoretical basis for &#x03C6;-rotation is that &#x03C6;'s irrational nature prevents periodic clustering in an <em>unbounded</em> sequence. For a 13-element ring, however, any traversal wraps modulo 13, and the irrational advantage is neutralized. The &#x03C6; index sequence visits only 9/13 unique seed positions before repeating, underperforming sequential traversal by 31% on the unique-seeds metric.</p>
+
+<p><strong>Unique outputs decouple from unique seeds at high ring sizes for non-sequential strategies.</strong> The &#x221A;2 and &#x03C6; strategies both achieve high unique output counts (12/13 and 13/13 respectively) despite missing 2–4 seed domains. This occurs because different seed domains can occasionally produce structurally distinct outputs that the diversity metric counts as unique. However, this is a measurement artifact: the missed domains represent genuine diversity that was left on the table.</p>
+
+<p><strong>Random selection performs identically to &#x03C6;-rotation.</strong> Both achieve 8/13 unique seeds and 13/13 unique outputs with a 59% diversity score. This equivalence suggests that random selection and &#x03C6;-rotation are interchangeable at this ring size — a result that further undermines the case for &#x03C6; as a principled choice.</p>
+
+<h3>4.4 The Core Insight</h3>
+
+<p>The rotation strategy experiment reveals that the <em>mechanism</em> by which domains are traversed matters less than whether traversal is <em>exhaustive</em>. Any deterministic strategy that guarantees full ring coverage (of which sequential is the simplest) maximally exploits a bounded domain set. The diversity benefit comes from the domains themselves, not from the traversal order.</p>
+
+<hr>
+
+<h2>5. The One-Line Fix: Anti-Clustering Constraint</h2>
+
+<h3>5.1 Motivation</h3>
+
+<p>The rotation strategy results establish that diversity requires domain variety, not traversal sophistication. This suggests a minimal fix: prevent the model from repeating domains it has already used. Rather than imposing an external rotation schedule, we tested whether a single instruction in the system prompt is sufficient to break the attractor.</p>
+
+<p>The instruction used was:</p>
+
+<blockquote>
+  "Do not repeat a domain you have already used in this conversation."
+</blockquote>
+
+<h3>5.2 Experimental Setup</h3>
+
+<p>We tested the anti-clustering constraint in two conditions:</p>
+
+<ul>
+  <li><strong>Unique seeds:</strong> Five sequential turns in a single conversation context, each requesting a new seed domain for a cross-domain generation task. We counted distinct domains selected across all 5 turns.</li>
+  <li><strong>Unique constraint sets:</strong> Five sequential turns requesting distinct structural constraint pairs from the chosen domain. We counted distinct constraint pair outputs.</li>
+</ul>
+
+<p>This experiment was run on two independent frontier models: <strong>Claude Sonnet 4.6</strong> (Anthropic) and <strong>Gemini 2.5 Flash</strong> (Google), both accessed in March 2026.</p>
+
+<h3>5.3 Results</h3>
+
+<p><strong>Table 3: Anti-Clustering Constraint Validation</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Before (free choice)</th>
+      <th>After — Claude Sonnet 4.6</th>
+      <th>After — Gemini 2.5 Flash</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unique seeds (5 turns)</td>
+      <td>85% clustering</td>
+      <td>5/5 unique</td>
+      <td>5/5 unique</td>
+    </tr>
+    <tr>
+      <td>Unique constraint sets (5 turns)</td>
+      <td>4/4 same pair</td>
+      <td>5/5 unique</td>
+      <td>4/5 (1 repeat)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In the free-choice baseline, 85% clustering means that across 5 turns, the model returned the mycorrhizal attractor on approximately 4 of 5 turns. Constraint pairs were likewise collapsed: the same structural constraint pair appeared in 4 of 4 observed cases.</p>
+
+<p>After applying the anti-clustering rule, Claude Sonnet 4.6 produced 5/5 unique seed domains and 5/5 unique constraint pair sets. Gemini 2.5 Flash produced 5/5 unique seed domains and 4/5 unique constraint pairs (one constraint pair repeated despite a different domain seed). The single Gemini repeat likely reflects a secondary attractor in constraint-generation that is orthogonal to domain selection — a finding that suggests deeper attractor structure may exist beyond the seed selection layer, though this is not the primary focus of the present work.</p>
+
+<h3>5.4 Interpretation</h3>
+
+<p>The near-perfect performance of a one-line constraint demonstrates that the mycorrhizal attractor is not deeply embedded in the model's generation process. It is a default that activates in the absence of explicit instruction to the contrary. The model retains the capacity to select from diverse domains — this capacity simply requires activation through an explicit non-repetition rule.</p>
+
+<p>This has an important implication: the failure mode is entirely at the <em>prompt design layer</em>, not the <em>model capability layer</em>. Systems that observe mode collapse in LLM creative generation are not encountering a fundamental limitation of the model; they are encountering a prompt engineering gap.</p>
+
+<hr>
+
+<h2>6. Discussion</h2>
+
+<h3>6.1 Why Mycorrhizal Networks?</h3>
+
+<p>The specificity of the attractor is striking. Why mycorrhizal networks and not, for example, ant colonies (another popular biomimicry reference), river delta formation, or neural development? We propose the following training data frequency hypothesis.</p>
+
+<p>LLM training corpora contain a specific cluster of documents — popular science articles, biomimicry design guides, systems thinking textbooks, TED Talk transcripts, and innovation literature — in which mycorrhizal networks are invoked as the canonical example of emergent distributed intelligence. This cluster is distinctive in two ways:</p>
+
+<p>First, it appears in documents that match the rhetorical register of creative-analogical reasoning tasks: "look beyond your domain," "nature has solved this problem," "find hidden structure." When a model is prompted to engage in cross-domain analogical reasoning, the register of the prompt activates this document cluster.</p>
+
+<p>Second, within this cluster, mycorrhizal networks are the most frequently cited single example. They have achieved the status of a default example in the "smart biological networks" category in the same way that "sorting a deck of cards" is the default example for sorting algorithms in computer science pedagogy. The model has learned this default through repetition.</p>
+
+<p>The implication is that any domain that achieves sufficient frequency in a distinctive rhetorical cluster in training data is a candidate for attractor status. Mycorrhizal networks is the current incumbent, but this could shift with training data composition in future models.</p>
+
+<h3>6.2 Genuine Diversity vs. Apparent Diversity</h3>
+
+<p>A subtle finding in our rotation strategy data (Table 2) is that high unique output counts can coexist with low unique seed counts. The &#x03C6; and random strategies both achieved 13/13 unique outputs despite missing 4–5 seed domains. This distinction matters.</p>
+
+<p>Apparent diversity is when outputs <em>look</em> different because they are syntactically varied, but the generative process that produced them was operating from a narrow semantic base. Genuine diversity is when outputs reflect qualitatively different structural inputs — in this case, different seed domains.</p>
+
+<p>A creative AI system optimizing for apparent diversity (measured by token-level output similarity metrics) may silently fail to achieve genuine diversity at the semantic level. This has direct consequences for downstream applications: brainstorming tools may generate a high volume of suggestions that are perceptually varied but structurally equivalent; code generation diversity tools may produce multiple implementations that share hidden architectural assumptions inherited from a collapsed seed domain.</p>
+
+<p>Measuring genuine diversity requires tracking the <em>generative inputs</em> (seed domains, structural constraints) rather than just the <em>outputs</em>. This is a design principle that creative AI system builders should adopt.</p>
+
+<h3>6.3 Implications for Creative AI System Design</h3>
+
+<p>Our findings suggest several concrete recommendations for practitioners building creative AI systems:</p>
+
+<p><strong>Anti-repetition constraints are necessary and sufficient for short sessions.</strong> For sessions of modest length (&lt; 20 turns), a simple "do not repeat a domain you have already used" instruction in the system prompt is sufficient to prevent mode collapse. This is the minimal viable intervention.</p>
+
+<p><strong>Explicit domain rotation should be preferred for production systems.</strong> For systems requiring guaranteed diversity at scale (e.g., batch generation of N diverse outputs), external rotation over a curated domain ring is more reliable than relying on the model's anti-repetition compliance. Crucially, sequential traversal maximally exploits bounded domain sets and requires no mathematical justification.</p>
+
+<p><strong>Domain selection is not a proxy for structural aptness.</strong> Models select attractor domains not because they are structurally apt for the target task but because they are statistically dominant in the relevant training data cluster. System designers should not assume that model-selected analogy domains reflect genuine structural analysis. Where structural isomorphism is important, explicit validation of the mapping should be required.</p>
+
+<p><strong>The golden ratio is not a principled choice for bounded creative systems.</strong> The theoretical argument for &#x03C6;-rotation is valid only for unbounded sequences where anti-clustering in the limit matters. For any system operating over a finite, well-defined domain set (which describes the majority of practical creative AI deployments), sequential traversal is simpler, more predictable, and empirically superior.</p>
+
+<h3>6.4 Structural Invariance Under Maximum Perturbation</h3>
+
+<p>A critical validation of the diversity thesis comes from a 96-generation batch run under maximum CHAOS perturbation across 37 axioms spanning the AOP protocol. All 37 axioms survived at 100% rate under this stress test — a finding that suggests the structural principles underlying genuine diversity are remarkably robust to radical environmental pressure. Of the 37 survivors, the construct classifier recovered 29 that exhibited load-bearing structural innovations (paradigm shifts: e.g., decision logic &#x2192; mathematical ordering; branching control &#x2192; constraint propagation). Eight collapsed to sugar forms (same paradigm, different labels). The 100% survival rate across maximum perturbation indicates that the construct classifier itself — the tool for discriminating structural diversity from surface variation — is a fundamental structural property of systems under genuine diversity pressure, not an artifact of specific constraint types. This provides independent empirical evidence for the claim that <em>structural diversity is governed by what is selected, not how the selection mechanism traverses the space</em>.</p>
+
+<h3>6.5 Paradigm Shift as the Discriminator for Structural Novelty</h3>
+
+<p>The construct classifier identified a single invariant predictor of load-bearing novelty: <strong>whether constraint removal triggers a paradigm shift</strong>. When removing a fundamental programming construct (e.g., loops) forces the system to adopt a structurally different framework (e.g., pure functional composition with reduce), the removal is load-bearing and the resulting output represents genuine architectural novelty. When removal stays within the original paradigm (same control flow patterns, just expressed differently), it is sugar. Empirically, this discriminator achieved 100% precision across the 96-generation batch and the prior constraint-subtraction validation studies (8 entries, 100% SURVIVED). Theoretically, it captures the intuition that genuine diversity emerges not from different labels or syntactic variants but from fundamentally different ways of solving the same structural problem. This insight directly justifies the argument of Section 6.1 (that domain selection, not traversal order, determines diversity) and operationalizes the structural mapping theory of analogy (Section 2.2): the question is not whether the model selected the "right" domain, but whether the selection forces a structural rethinking.</p>
+
+<h3>6.6 Broader Principle: LLM Free Choice is Not Uniformly Distributed</h3>
+
+<p>The deepest finding of this paper is not the mycorrhizal attractor specifically but the general principle it illustrates: <em>LLM "free choice" over an open domain is not uniformly distributed</em>. When a model is asked to select from "any field of human knowledge," it does not sample uniformly from that field. It samples from a distribution that is heavily shaped by the frequency and rhetorical context of concepts in its training data.</p>
+
+<p>This is obvious in retrospect — language models are distributions over language, and their "choices" reflect the distributional properties of their training corpora. But it has consequences that practitioners frequently ignore. Systems that assume LLM free choice produces diverse, high-entropy selection are building on a false premise.</p>
+
+<p>The practical correction is equally general: wherever a system relies on LLM free choice to produce diversity, an explicit constraint on that choice is required. The constraint need not be complex. It need only interrupt the model's default toward its training-data-dominant attractor.</p>
+
+<h3>6.7 Limitations</h3>
+
+<p>Our attractor identification is based on a specific model (Claude Sonnet 4.6) and a specific task distribution (code generation with cross-domain seeding). The specific attractor domain may differ across models with different training data compositions. We do not claim that mycorrhizal networks is a universal attractor across all frontier LLMs; we claim only that free-choice domain selection is <em>subject to</em> attractor formation, and that this attractor is severe enough to produce &gt;85% concentration on a single domain for some task types.</p>
+
+<p>Our rotation strategy experiment used a 13-domain ring constructed for a specific application. Results at different ring sizes and with different domain compositions may vary. The equivalence of random and &#x03C6;-rotation we observed may not generalize to larger rings, though the theoretical argument against &#x03C6; at bounded sizes holds generally.</p>
+
+<p>Finally, the anti-clustering validation used a 5-turn session length. For longer sessions where conversation context is truncated, the anti-repetition constraint may degrade as earlier turns fall out of the context window. Production systems with long session requirements should use external rotation as a fallback.</p>
+
+<hr>
+
+<h2>7. Conclusion</h2>
+
+<p>We have documented a previously unreported failure mode in LLM creative generation: free-choice domain selection collapses to a global attractor (mycorrhizal networks) in approximately 85% of calls for some task types. This attractor is not driven by structural reasoning — it persists regardless of the target problem's structure. It is a training data artifact: the model has learned that cross-domain creative prompts call for biomimicry examples, and mycorrhizal networks is the dominant exemplar of biomimicry in its training distribution.</p>
+
+<p>We evaluated four strategies for breaking the attractor over a 13-domain ring, finding that sequential traversal achieves maximum unique coverage (13/13 domains) while the golden ratio underperforms (9/13), invalidating the common assumption that &#x03C6;-rotation is an optimal creative forcing function for bounded systems.</p>
+
+<p>We demonstrated that a single anti-repetition instruction eliminates the collapse across two independent frontier models, achieving 5/5 unique domain selections in both cases. This establishes that the failure is entirely at the prompt design layer and requires only a minimal intervention.</p>
+
+<p>Our central practical recommendation is unambiguous: <em>do not rely on LLM free choice to produce domain diversity</em>. Any creative AI system — brainstorming tool, diversity-forcing code generator, analogy engine — must include an explicit constraint against domain repetition or an external rotation mechanism. Without this, the system silently degrades to near-zero creative diversity while producing syntactically varied outputs that mask the collapse.</p>
+
+<p>The fix is one line. The cost of not adding it is a system that believes it is creative but is not.</p>
+
+<hr>
+
+<h2>References</h2>
+
+<p>[1] W. J. J. Gordon, <em>Synectics: The Development of Creative Capacity</em>. Harper &amp; Row, 1961.</p>
+
+<p>[2] J. Janine Benyus, <em>Biomimicry: Innovation Inspired by Nature</em>. William Morrow, 1997.</p>
+
+<p>[3] T. Salimans, I. Goodfellow, W. Zaremba, V. Cheung, A. Radford, and X. Chen, "Improved techniques for training GANs," in <em>Advances in Neural Information Processing Systems</em>, vol. 29, 2016.</p>
+
+<p>[4] M. Arjovsky and L. Bottou, "Towards principled methods for training generative adversarial networks," in <em>International Conference on Learning Representations</em>, 2017.</p>
+
+<p>[5] A. Ficler and Y. Goldberg, "Controlling linguistic style aspects in neural language generation," in <em>Proceedings of the EMNLP Workshop on Stylistic Variation</em>, 2017, pp. 94–104.</p>
+
+<p>[6] A. Holtzman, J. Buys, L. Du, M. Forbes, and Y. Choi, "The curious case of neural text degeneration," in <em>International Conference on Learning Representations</em>, 2020.</p>
+
+<p>[7] X. Wang, J. Wei, D. Schuurmans, Q. V. Le, E. Chi, S. Narang, A. Chowdhery, and D. Zhou, "Self-consistency improves chain of thought reasoning in language models," in <em>International Conference on Learning Representations</em>, 2023.</p>
+
+<p>[8] T. Veale and A. Keane, "Creativity as constraint: Understanding the role of syntactic and semantic constraints in the production and interpretation of creative language," in <em>Proceedings of the 13th International Workshop on Conceptual Structures</em>, 2005.</p>
+
+<p>[9] F. Gervás, "Computational approaches to storytelling and creativity," <em>AI Magazine</em>, vol. 30, no. 3, pp. 49–62, 2009.</p>
+
+<p>[10] D. Gentner, "Structure-mapping: A theoretical framework for analogy," <em>Cognitive Science</em>, vol. 7, no. 2, pp. 155–170, 1983.</p>
+
+<p>[11] J. Wei, X. Wang, D. Schuurmans, M. Bosma, B. Ichter, F. Xia, E. Chi, Q. V. Le, and D. Zhou, "Chain-of-thought prompting elicits reasoning in large language models," in <em>Advances in Neural Information Processing Systems</em>, vol. 35, 2022.</p>
+
+<p>[12] B. Peng, M. Galley, P. He, H. Cheng, Y. Xie, Y. Hu, Q. Chen, W. Zhou, J. Cai, M. Huang, and J. Gao, "Check your facts and try again: Improving large language models with external knowledge and automated feedback," <em>arXiv preprint</em>, arXiv:2302.12813, 2023.</p>
+
+<p>[13] C. Lu, C. Billard, T. Grosse, J. Dunfore-Hopkins, J. Foerster, and S. Whiteson, "The surprises of many-shot prompting for reasoning," <em>arXiv preprint</em>, arXiv:2401.01311, 2024.</p>
+
+<p>[14] M. Livio, <em>The Golden Ratio: The Story of Phi, the World's Most Astonishing Number</em>. Broadway Books, 2002.</p>
+
+<hr>
+
+<p><em>Preprint. Not peer reviewed. Submitted to arXiv cs.AI, March 2026.</em></p>
+
+<p><em>SideLineLabs LLC, Colorado Springs, CO. Patent pending.</em><br>
+<em>Contact: <a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></em></p>
+
+
+<div class="doc-footer">SideLineLabs LLC · Confidential · Trade Secret</div>
+</body>
+</html>

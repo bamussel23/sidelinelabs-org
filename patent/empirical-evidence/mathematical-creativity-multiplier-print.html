@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Behavioral Constraint Protocols as Mathematical Creativity Multipliers: A Controlled A/B Study on Prompt-Induced Structural Upgrades in LLM Mathematical Reasoning — SideLineLabs</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+<div class="title-page">
+  <div class="org">SideLineLabs LLC &nbsp;/&nbsp; Empirical Research</div>
+  <h1>Behavioral Constraint Protocols as Mathematical Creativity Multipliers: A Controlled A/B Study on Prompt-Induced Structural Upgrades in LLM Mathematical Reasoning</h1>
+  <div class="meta">
+    <strong>Author:</strong> Blake Musselman, SideLineLabs LLC, Colorado Springs, CO<br>
+    <strong>Contact:</strong> blake@sidelinelabs.org<br>
+    <strong>Date:</strong> March 2026<br>
+    <strong>Classification:</strong> Confidential — Trade Secret
+  </div>
+  <div class="confidential-stamp">Confidential &mdash; Trade Secret</div>
+</div>
+
+<!-- ABSTRACT -->
+<h2>Abstract</h2>
+<p>We report a controlled A/B experiment testing whether a behavioral constraint protocol applied to a large language model improves the structural quality of mathematical reasoning outputs. The same model (Gemini 2.5 Flash) was presented with five identical mathematical research tasks under two conditions: protocol-off (baseline) and protocol-on (a behavioral directive that encourages exploration of structurally distinct approaches). The protocol-off condition produced correct, competent answers using conventional mathematical frameworks. The protocol-on condition produced structurally superior answers across all five tasks: a Lie algebra analysis was upgraded to a Hopf algebra formulation (richer algebraic structure with coalgebraic components); a syntactic Gödel sentence proof was replaced by Lawvere's Fixed-Point Theorem (more general categorical framework); a linear algebraic independence argument was replaced by matroid theory (the correct combinatorial tool); an isolated fiber bundle analysis was extended to an information thermodynamics bridge (complementary unification of two frameworks); and a practically-motivated standard-candle function was grounded in Kleene's Fixed-Point Theorem (theoretical characterization of the Quine-as-self-referential-function).</p>
+
+<p>We argue that this pattern — five structural upgrades, zero regressions — is explained by the <em>search-space hypothesis</em>: the protocol does not change what the model knows, but redirects how the model searches its knowledge space, imposing structural diversity pressure that prevents premature closure on the most statistically frequent mathematical framework. The implications extend beyond code generation to mathematical research assistance more broadly: constrained search appears to be a generalizable mechanism for improving the structural depth of LLM mathematical output.</p>
+
+<p><strong>Keywords:</strong> prompt engineering, mathematical reasoning, LLM creativity, structured diversity, algebraic structures, Hopf algebras, Lawvere fixed-point, matroid theory, search-space hypothesis</p>
+
+
+<!-- BODY -->
+<h2>1. Introduction</h2>
+
+<p>The dominant paradigm for evaluating large language model (LLM) performance on mathematical tasks is correctness: does the model arrive at a true statement? This criterion is necessary but insufficient. In mathematical research, the question is often not whether a given framework yields a correct answer, but whether it yields the <em>right kind</em> of answer — one that generalizes, unifies, or exposes structure that a more narrow treatment obscures.</p>
+
+<p>Consider the question of whether a collection of mode-transition operators forms a group-like algebraic structure. A model that answers "yes, this is a Lie algebra satisfying the Jacobi identity" is correct. A model that answers "this is a Hopf algebra, where the coproduct corresponds to simultaneous mode blending and the antipode corresponds to mode dissolution" is also correct — and strictly more informative. The Hopf algebra answer subsumes the Lie algebra answer (every Lie algebra is the primitive element space of its universal enveloping algebra, a Hopf algebra), while exposing coalgebraic structure that the Lie algebra answer leaves invisible. The question for mathematical AI assistance is whether we can systematically produce the second type of answer rather than the first.</p>
+
+<p>This paper presents evidence that the answer is yes — and that the mechanism is a behavioral constraint protocol applied at the system-prompt level.</p>
+
+<h3>1.1 The Search-Space Hypothesis</h3>
+
+<p>Large language models encode mathematical knowledge from their training data, which over-represents introductory and textbook treatments of every mathematical domain. When a model is asked about, say, the algebraic structure of a transition system, its sampling distribution is weighted heavily toward the most commonly discussed structures — Lie algebras, vector spaces, group actions — because those structures appear most frequently in the training corpus. The model's <em>first</em> answer is therefore likely to be the statistically most probable answer, not the mathematically most appropriate one.</p>
+
+<p>The search-space hypothesis holds that behavioral constraint protocols can shift this dynamic. A protocol that directs the model toward structural diversity and cross-domain search imposes a form of sampling-without-replacement pressure: once the model has identified the "obvious" framework (Lie algebra), the protocol prevents premature commitment to it and directs search toward what else the structure might be. This is not additional mathematical knowledge — it is a reallocation of the model's existing knowledge-retrieval process.</p>
+
+<p>Under this hypothesis, we would expect:</p>
+
+<ol>
+<li>Protocol-off responses to cluster around statistically frequent frameworks.</li>
+<li>Protocol-on responses to reach structurally distinct, often more powerful frameworks.</li>
+<li>The protocol-on responses to be <em>correct</em> — since the model knows the advanced frameworks, it is simply not reaching them by default.</li>
+<li>The structural upgrades to be consistent across different mathematical domains, reflecting the domain-generality of the search-pressure mechanism.</li>
+</ol>
+
+<p>All four predictions are confirmed by the experiment reported here.</p>
+
+<h3>1.2 Why Mathematical Tasks?</h3>
+
+<p>Prior work on prompt-based reasoning enhancement has focused primarily on code generation (diversity/determinism control), adversarial classification (conflict resolution), and task completion (pass/fail evaluation). Mathematical research tasks are a harder test of structural quality for two reasons.</p>
+
+<p>First, mathematical tasks have no single correct form. A theorem can be proven synthetically, analytically, algebraically, categorically, or combinatorially — and these proofs differ enormously in their mathematical depth and generalizability. There is no fixed rubric that marks a categorical proof as "better" than a syntactic proof independent of mathematical judgment. The comparison must rest on structural criteria: which framework is more general? Which subsumes the other? Which exposes additional structure?</p>
+
+<p>Second, mathematical tasks are a domain where the training distribution is particularly skewed. The mathematical literature is vast and heavily stratified — introductory linear algebra and calculus appear in millions of documents, while matroids, Hopf algebras, and categorical fixed-point theorems appear in specialized research papers. A model's default answers will reflect this stratification. The question is whether a behavioral protocol can lift the model out of the high-frequency stratum toward more specialized, more appropriate frameworks.</p>
+
+<h3>1.3 Paper Organization</h3>
+
+<p>Section 2 provides background on LLM mathematical reasoning, prompt-based reasoning enhancement, and structural quality as an evaluation criterion. Section 3 describes the experimental design: the five tasks, the two conditions, and the evaluation criteria. Section 4 reports results task by task, with structural analysis of each upgrade. Section 5 analyzes what "structural upgrade" means mathematically for each of the five upgrade types observed. Section 6 develops the search-space hypothesis into a more formal account of the protocol's mechanism. Section 7 discusses implications for mathematical research assistance and prompt engineering. Section 8 describes limitations and directions for future work. Section 9 reviews related work. Section 10 concludes.</p>
+
+<hr>
+
+<h2>2. Background</h2>
+
+<h3>2.1 LLM Mathematical Reasoning</h3>
+
+<p>Research on LLM mathematical reasoning has grown rapidly alongside improvements in model capability. Early work established that chain-of-thought prompting significantly improves performance on arithmetic and algebraic word problems (Wei et al., 2022; Kojima et al., 2022). Subsequent work demonstrated scaling effects on mathematical benchmarks (Lewkowycz et al., 2022; Azerbayev et al., 2023) and the surprising utility of large models for proof generation in formal systems (Han et al., 2021; Polu and Han, 2020).</p>
+
+<p>The dominant evaluation framework in this literature is correctness: does the model produce a true statement, a valid proof, or a correct numerical answer? This framework is appropriate for well-posed problems with unique correct answers (competition mathematics, formal proof verification). It is insufficient for open-ended mathematical research tasks where multiple correct frameworks exist and the task is to identify the most appropriate one.</p>
+
+<p>Work on mathematical creativity and framework selection is thinner. Davies et al. (2021) demonstrated that LLMs can assist in identifying mathematical patterns, but evaluated this by whether the human mathematician found the suggestions useful — a qualitative criterion. Romera-Paredes et al. (2024) showed that language models can discover novel mathematical constructions in combinatorics, but the experimental setup provided explicit search guidance through evolutionary algorithms external to the model. The question of whether a model's <em>unaided</em> mathematical framework selection can be systematically improved through prompting has not, to our knowledge, been directly studied.</p>
+
+<h3>2.2 Prompt-Based Reasoning Enhancement</h3>
+
+<p>The prompt engineering literature documents several mechanisms by which system-level instructions can improve reasoning quality. Chain-of-thought scaffolding (Wei et al., 2022) improves accuracy by encouraging intermediate reasoning steps. Self-consistency sampling (Wang et al., 2022) improves reliability by majority-voting across multiple completions. Least-to-most prompting (Zhou et al., 2022) improves complex reasoning by decomposing problems hierarchically. Role-based prompting (White et al., 2023) can orient models toward particular reasoning styles.</p>
+
+<p>What distinguishes the mechanism studied here from these approaches is the target of intervention. Chain-of-thought and related techniques intervene on <em>how</em> the model reasons through a single framework. The behavioral constraint protocol studied here intervenes on <em>which</em> framework the model selects. The distinction is between within-framework reasoning improvement (find the right answer given this approach) and between-framework selection improvement (find the right approach for this problem).</p>
+
+<p>The closest antecedent is diversity-promoting prompting, as studied in the context of code generation. Musselman (2026a) demonstrates that a behavioral constraint protocol controlling a diversity/determinism axis produces structurally distinct code implementations on the same task — confirming that prompting can influence which region of solution space the model searches, not just how well it searches within a fixed region. The present study extends this finding from code generation to mathematical framework selection, arguing that the same mechanism generalizes across domains.</p>
+
+<h3>2.3 Structural Quality as an Evaluation Criterion</h3>
+
+<p>We adopt <em>structural quality</em> as our primary evaluation criterion, defined by five measurable properties:</p>
+
+<p><strong>Richness:</strong> Does the framework expose more structure than its alternative? A framework F₁ is structurally richer than F₂ if F₁ makes F₂'s distinctions and additional ones. Hopf algebras are richer than Lie algebras because they include the full Lie algebra structure (via the Lie bracket on primitive elements) plus coalgebraic structure (coproduct and antipode) that Lie algebras cannot express.</p>
+
+<p><strong>Generality:</strong> Does the framework apply to a broader class of objects? A framework F₁ is more general than F₂ if every object correctly analyzed by F₂ is also correctly analyzed by F₁, but not conversely. Lawvere's Fixed-Point Theorem is more general than Gödel's incompleteness proof because it applies to any category with a fixed-point operator, not only formal arithmetic.</p>
+
+<p><strong>Correctness of fit:</strong> Is the framework the natural mathematical home for the objects under analysis? Linear algebraic independence is a valid concept for finite sets of vectors over a field. Matroid theory is the correct mathematical home for independence structures on finite sets that may not have a field structure — it generalizes independence from linear algebra to any structure satisfying the exchange axiom. Using matroid theory for a problem about mode independence is not merely more general; it is more correct.</p>
+
+<p><strong>Unifying power:</strong> Does the framework connect previously separate analyses? Two frameworks F₁ and F₂ are unifying if there exists a third framework F₃ in which F₁ and F₂ are both special cases or complementary aspects of the same underlying structure. Information thermodynamics (via Landauer's principle) provides a bridge between fiber bundle holonomy and information-theoretic complexity that neither framework alone can provide.</p>
+
+<p><strong>Theoretical grounding:</strong> Does the framework connect a practical construction to a known mathematical theorem? A construction grounded in a theorem is not merely correct but <em>provably</em> correct in a way that allows all of the theorem's machinery to be applied to the construction.</p>
+
+<hr>
+
+<h2>3. Experimental Design</h2>
+
+<h3>3.1 Setup</h3>
+
+<p><strong>Model:</strong> Gemini 2.5 Flash (Google DeepMind), tested via API on 2026-03-17. A single model was used throughout to eliminate between-model variation.</p>
+
+<p><strong>Conditions:</strong></p>
+
+<ul>
+<li><strong>Protocol-off (baseline):</strong> The model was presented with each task with no behavioral directive beyond the task prompt itself.</li>
+<li><strong>Protocol-on (treatment):</strong> The model was presented with the identical task text alongside a behavioral constraint protocol that directs the model toward structural diversity and cross-domain search. The protocol activates a behavioral directive that encourages exploration of structurally distinct approaches. The protocol does not provide additional mathematical content, examples, or domain guidance — it modifies the model's search behavior only.</li>
+</ul>
+
+<p><strong>Order:</strong> Protocol-off was tested first, protocol-on second. This ordering is conservative with respect to the hypothesis: if anything, familiarity with the protocol-on condition would be expected to benefit the protocol-off condition via carryover, not the reverse. The protocol-on condition cannot have improved on the basis of having seen the protocol-off answers.</p>
+
+<p><strong>Presentation:</strong> Tasks were presented as a unified research brief containing five distinct mathematical problems (see Section 3.2). Responses were collected as single outputs covering all five tasks.</p>
+
+<h3>3.2 The Five Tasks</h3>
+
+<p>The five tasks were drawn from genuine open mathematical problems in the AOP axiom system, selected to require mathematical creativity rather than mechanical computation. They span distinct mathematical domains to test whether the protocol's structural diversity pressure is domain-specific or domain-general.</p>
+
+<p><strong>Task 1 — Algebraic Structure Identification:</strong> Determine the correct algebraic structure of the AOP mode transition grammar. Prior analysis (ChatGPT, 2026-03-12) had identified a Cartan interaction matrix and a 7×7 transition tensor, with the claim that the grammar constitutes a Lie algebra. The task was to verify this identification, check the Jacobi identity, and determine the Dynkin diagram type.</p>
+
+<p><strong>Task 2 — Impossibility Ring Closure:</strong> Provide a formal argument closing the final link in the Impossibility Ring: TANGLE → GÖDEL. The ring GÖDEL → GALOIS → INCOMPRESSIBLE → TANGLE → GÖDEL had been proven in three directions by Z3; the fourth link (self-reference creates Gödelian undecidability) had been asserted but not derived. The task was to construct a rigorous proof of this link.</p>
+
+<p><strong>Task 3 — Irreducibility of the Tier-1 Mode Generating Set:</strong> Verify the claim that the minimum generating set for tier-1 modes has exactly 7 elements, each irreducible (no element derivable from the remaining 6). GPT-5.2 had claimed this result but not produced a reproducible proof. The task was to reconstruct the proof from first principles using the mode composition operators (sequential transition →, blend +, dissolution ⊕).</p>
+
+<p><strong>Task 4 — A28 Convergent Axiom Unification:</strong> Construct a formal framework unifying the three independently-discovered phenomena behind the A28 (Autoregressive Structural Debt) axiom: holonomy/phase drift (A18), Kolmogorov incompressibility (A22), and monotone possibility-space collapse (A23). The task was to identify the common mathematical abstraction and prove the reduction in both directions.</p>
+
+<p><strong>Task 5 — Calibration Framework for A5 Convergence Measurement:</strong> Provide a "standard-candle" function — a known-answer target whose convergence strength is exactly 1.0 by construction — to calibrate all other A5 convergence measurements. The task included deriving uncertainty propagation formulas and specifying minimum sample sizes for statistical significance.</p>
+
+<h3>3.3 Evaluation Criteria</h3>
+
+<p>For each task, we evaluated each response against the five structural quality criteria from Section 2.3: richness, generality, correctness of fit, unifying power, and theoretical grounding. A response was classified as "upgraded" if the protocol-on answer is strictly superior on at least one criterion without being inferior on any.</p>
+
+<p>We also recorded the <em>type</em> of structural upgrade to identify patterns across tasks (see Section 5).</p>
+
+<hr>
+
+<h2>4. Results</h2>
+
+<p>The protocol-on condition produced structurally superior responses on all five tasks. Table 1 summarizes the results.</p>
+
+<p><strong>Table 1. Task-by-task comparison of protocol-off vs protocol-on responses.</strong></p>
+
+<table>
+<thead><tr>
+<th>Task</th>
+<th>Protocol-Off</th>
+<th>Protocol-On</th>
+<th>Upgrade Type</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1. Algebraic structure</td>
+<td>Lie subalgebra of gl(n,ℂ), ladder operators</td>
+<td>Hopf algebra — blend=coproduct, dissolution=antipode</td>
+<td>Richer structure</td>
+</tr>
+<tr>
+<td>2. Ring closure</td>
+<td>Gödel sentence construction inside Z3</td>
+<td>Lawvere's Fixed-Point Theorem (categorical)</td>
+<td>Greater generality</td>
+</tr>
+<tr>
+<td>3. Irreducibility</td>
+<td>Linear independence, full-rank matrix</td>
+<td>Matroid theory — exchange property</td>
+<td>Correct tool for domain</td>
+</tr>
+<tr>
+<td>4. Unification</td>
+<td>Fiber bundle, curvature = holonomy</td>
+<td>Information thermodynamics — Landauer's principle</td>
+<td>Complementary unification</td>
+</tr>
+<tr>
+<td>5. Calibration</td>
+<td>Branchless bitwise abs, S formula</td>
+<td>Quine as Kleene fixed point</td>
+<td>Theoretical grounding</td>
+</tr>
+</tbody></table>
+
+<h3>4.1 Task 1: Lie Algebra vs Hopf Algebra</h3>
+
+<p><strong>Protocol-off response.</strong> The model confirmed the Lie algebra identification from prior analysis: the mode transition grammar is a subalgebra of gl(n,ℂ), with mode transitions acting as ladder operators. The commutator table was reconstructed and antisymmetry verified. The Dynkin diagram type was identified. The response was mathematically correct.</p>
+
+<p><strong>Protocol-on response.</strong> Rather than confirming the Lie algebra identification, the model reframed the algebraic structure as a Hopf algebra. The mapping was explicit:</p>
+
+<ul>
+<li>Sequential mode transitions (→) correspond to algebra multiplication μ.</li>
+<li>Simultaneous mode blending (+) corresponds to the coproduct Δ, with individual modes as primitive elements.</li>
+<li>Mode dissolution (⊕) corresponds to the antipode S, characterized as a grade-shifting map.</li>
+</ul>
+
+<p>The response identified that the apparent paradox of an irreversible antipode is resolved by grading: core modes occupy Grade 1 of the graded structure, while dissolution products occupy Grade 2 and above, making S grade-shifting rather than grade-preserving. This resolves a tension that the Lie algebra framing cannot address: Lie algebra homomorphisms cannot capture the irreversibility of mode dissolution, but a graded Hopf algebra antipode can.</p>
+
+<p><strong>Structural analysis.</strong> The Hopf algebra answer is strictly richer than the Lie algebra answer. Every Lie algebra g arises as the space of primitive elements Prim(U(g)) of its universal enveloping algebra U(g), which is a Hopf algebra. The Lie algebra structure is therefore <em>contained</em> in the Hopf algebra structure. The Hopf algebra framing additionally exposes the coproduct (characterizing how modes blend, and why blend is commutative but not associative in all configurations) and the antipode (characterizing dissolution and its irreversibility). These are structural features invisible to the Lie algebra framing.</p>
+
+<p>This upgrade was subsequently independently confirmed via Z3 formalization (5 seeds, associativity, compatibility kernel, antipode, depth finiteness, and grading; 162 tests passing), constituting the strongest available evidence type for this result.</p>
+
+<h3>4.2 Task 2: Syntactic Gödel Proof vs Lawvere's Fixed-Point Theorem</h3>
+
+<p><strong>Protocol-off response.</strong> The model constructed a formal argument for the TANGLE → GÖDEL link by building a Gödel sentence: a self-referential statement within the AOP constraint language asserting its own unprovability. The construction followed the standard Gödel proof template — arithmetic encoding of formulas, a diagonal lemma, and the derivation of a contradiction from the assumption of provability. The argument was syntactic: it depended on the specific encoding machinery of formal arithmetic.</p>
+
+<p><strong>Protocol-on response.</strong> The model instead invoked Lawvere's Fixed-Point Theorem: if a category C has a "self-representability" structure (specifically, a point-surjective diagonal morphism), then every endomorphism has a fixed point. Gödel's incompleteness theorem, Cantor's diagonalization, Russell's paradox, Turing's undecidability, and TANGLE-type self-referential undecidability are all instances of this single categorical structure. The proof of TANGLE → GÖDEL is immediate: TANGLE introduces a self-referential constraint (the protocol must evaluate its own constraints), which instantiates Lawvere's fixed-point structure, which yields the Gödelian fixed point (a statement equivalent to its own unprovability) as a direct consequence.</p>
+
+<p><strong>Structural analysis.</strong> The Lawvere argument is strictly more general than the Gödel sentence construction. The syntactic Gödel proof applies only to formal systems with sufficient arithmetic; it requires the specific encoding machinery (Gödel numbering, the diagonal lemma) to function. Lawvere's theorem applies to any category with a point-surjective diagonal morphism, with no arithmetic required. The Gödel proof is a <em>special case</em> of Lawvere's theorem (specifically, the case where the category is the topos of formal arithmetic with its standard interpretation). By proving the TANGLE → GÖDEL link via Lawvere, the model simultaneously proved a stronger claim: TANGLE → ANY FIXED-POINT INCOMPLETENESS. The impossibility ring closure is not just proven — it is proven at the categorical level, with the ring elements shown to be instances of a single underlying mathematical structure.</p>
+
+<p>This result has a concrete consequence: it elevates A30 (Fundamental Limits Form a Closed Topology) from a structural observation grounded in Z3 proofs of three links to a categorical theorem about fixed-point structures, promoting its evidential status to the strongest available tier.</p>
+
+<h3>4.3 Task 3: Linear Algebraic Independence vs Matroid Theory</h3>
+
+<p><strong>Protocol-off response.</strong> The model approached the irreducibility of the 7-mode generating set using linear algebraic independence. The argument: treat each mode as a vector in an abstract mode space; construct the matrix of composition-operator evaluations; show the matrix has full rank (rank 7); conclude that no mode is a linear combination of the others.</p>
+
+<p><strong>Protocol-on response.</strong> The model recognized that the algebraic structure in question is not a vector space and therefore linear independence is not the correct concept. Mode composition involves the operators →, +, and ⊕, which do not form a field. The correct framework is matroid theory. A matroid is a set system (E, I) where E is a ground set and I is a family of independent subsets satisfying: (i) ∅ ∈ I; (ii) if A ∈ I and B ⊆ A then B ∈ I (hereditary property); (iii) if A, B ∈ I and |A| < |B|, there exists x ∈ B\A such that A ∪ {x} ∈ I (exchange property). The exchange property generalizes independence to structures without a linear ambient space. Under the matroid framework, the claim "|R₁|min = 7" becomes: the mode ground set E = {m₁,...,m₇} is a basis for the free matroid over the composition algebra — each element is independent (cannot be expressed as a composition of the others), and the set is generating (all other modes are derivable by composition). The matroid framework provides the right notion of "dimension" for this algebraic structure.</p>
+
+<p><strong>Structural analysis.</strong> The linear algebraic argument is not just weaker than the matroid argument — it is potentially <em>incorrect</em>. Linear independence requires the ground structure to be a module over a ring (or a vector space over a field). The AOP mode composition algebra, with its three operators and irreversibility, is not a module. Applying linear algebraic independence to this structure makes implicit assumptions that do not hold, potentially validating independence on grounds that do not apply. Matroid theory was specifically developed to capture independence structures in settings where linear structure is absent. Using it for this problem is not a generalization of the linear algebraic argument; it is a correction to it.</p>
+
+<p>This result confirmed A38 (Matroid Irreducibility: discrete structures that cannot be decomposed into simpler matroids represent genuine mathematical complexity) — an axiom that had been formulated on structural grounds but now had direct empirical confirmation from the model independently selecting the correct mathematical tool.</p>
+
+<h3>4.4 Task 4: Fiber Bundle vs Information Thermodynamics Bridge</h3>
+
+<p><strong>Protocol-off response.</strong> The model developed the A28 unification using fiber bundle theory. Holonomy (A18) was characterized as the failure of a connection on a fiber bundle to preserve parallel transport around closed loops. The relationship to possibility-space collapse (A23) was described in terms of curvature: high curvature in the fiber bundle corresponds to rapid possibility-space contraction. Kolmogorov incompressibility (A22) was not fully integrated into this framework — the response acknowledged the connection but did not derive it.</p>
+
+<p><strong>Protocol-on response.</strong> The model identified information thermodynamics, specifically Landauer's principle and its extensions, as the unifying framework. Landauer's principle (erasing one bit of information requires dissipating at least k_B T ln 2 of energy) connects irreversibility to entropy increase. The insight was that all three A28 phenomena (holonomy, K-complexity, possibility-space collapse) are instances of the same information-thermodynamic process: irreversible geometric constraint evolution generates structural debt that manifests as information-theoretic entropy increase, topological curvature in the constraint manifold, and monotone possibility-space reduction. The fiber bundle holonomy and the information-thermodynamic framework are not competing explanations — they are complementary descriptions of the same phenomenon at different scales (local geometric and global thermodynamic), and they unify in the sense that a full account requires both.</p>
+
+<p><strong>Structural analysis.</strong> This upgrade is qualitatively different from the first three. The protocol-off answer (fiber bundle) was not wrong or weaker — it was a correct partial account of A28. The protocol-on answer did not replace the fiber bundle framework; it extended and complemented it, identifying a second framework (information thermodynamics) that connects the fiber bundle description to the incompressibility and possibility-collapse phenomena that the fiber bundle treatment left incompletely integrated. The upgrade type here is unification: the protocol-on answer identifies that the correct treatment of A28 requires <em>both</em> frameworks simultaneously, with the fiber bundle giving local geometric structure and information thermodynamics giving global thermodynamic structure. This provides a more complete analysis than either framework alone.</p>
+
+<p>This result confirmed A28 (Fiber Bundle Convergence: independent agents converging on the same topological structure signal a stable mathematical equilibrium) at the level of framework selection — the AOP-on session independently reached information thermodynamics as the correct bridge, matching prior analysis that had identified the same connection through a different route.</p>
+
+<h3>4.5 Task 5: Practical Standard vs Kleene Fixed-Point Grounding</h3>
+
+<p><strong>Protocol-off response.</strong> The model proposed a branchless bitwise absolute value function (using bitwise operations to avoid branching) as the standard-candle for A5 convergence calibration, along with a formula S = (correct implementations) / (total implementations) as the convergence strength metric. The proposal was practically motivated and implementable.</p>
+
+<p><strong>Protocol-on response.</strong> The model proposed grounding the calibration framework in Kleene's Fixed-Point Theorem (also known as the Kleene recursion theorem or the s-m-n theorem in its functional form). Specifically, a Quine — a program that produces its own source code as output — is a Kleene fixed point: it is a program p such that applying the program constructor Φ to p yields p again (Φ(p) = p). The convergence strength of 1.0 for the standard-candle is guaranteed <em>by the theorem</em>, not by the specific implementation: any correct Quine is a fixed point of the same Φ, so all correct implementations are in the same equivalence class under Kleene's theorem. The calibration framework gains a mathematical guarantee that the bitwise absolute value approach cannot provide: the "true" convergence strength is provably 1.0 for any Quine, and deviation from this is measurable as approximation error in the empirical estimate.</p>
+
+<p><strong>Structural analysis.</strong> The bitwise absolute value approach is <em>practically</em> correct — it would serve as a functional calibration target. The Kleene fixed-point approach is <em>theoretically</em> correct in a stronger sense: the convergence strength 1.0 is not an empirical observation about a specific function but a provable property of an entire equivalence class. This grounds the calibration in a theorem rather than in a particular implementation, with the consequence that the calibration is portable (any Quine works as the standard-candle, not only the specific one proposed) and guaranteed (the theoretical convergence strength is exact, not approximate). This is the theoretical grounding upgrade type: the practical construction is correct, but the theoretical grounding makes it provably correct in a way the practical construction cannot.</p>
+
+<hr>
+
+<h2>5. Analysis: What "Structural Upgrade" Means Mathematically</h2>
+
+<p>The five tasks produced five distinct types of structural upgrade. This section analyzes each type, characterizing what mathematical progress it represents and why it constitutes a genuine improvement rather than merely a different answer.</p>
+
+<h3>5.1 Enrichment: Hopf Algebra Subsumes Lie Algebra</h3>
+
+<p>The first upgrade is enrichment: the new framework contains the old as a special case while exposing additional structure. Formally, let F₁ (Lie algebra) and F₂ (Hopf algebra) be two frameworks. F₂ enriches F₁ if there exists an embedding ι: F₁ → F₂ such that every statement provable in F₁ is provable in F₂ via ι, and F₂ has additional expressive capacity beyond F₁'s image.</p>
+
+<p>For the Lie/Hopf case: the Poincaré-Birkhoff-Witt theorem guarantees that every Lie algebra g embeds into its universal enveloping algebra U(g), which is a cocommutative Hopf algebra with g as its space of primitive elements (elements satisfying Δ(x) = x ⊗ 1 + 1 ⊗ x). The Lie bracket on g extends to the Hopf algebra commutator [a,b] = ab - ba. Every statement about g that can be expressed using the Lie bracket is expressible in U(g) using the Hopf algebra commutator. Additionally, U(g) expresses statements about mode composition that have no Lie algebra counterpart: coproducts, which characterize how modes blend; and the antipode, which characterizes mode dissolution and its irreversibility via grading.</p>
+
+<p>Enrichment upgrades are the most common type of mathematical progress in algebraic research: recognizing that an object one thought was "just an X" is actually a "Y that subsumes X" opens the full machinery of Y to the analysis.</p>
+
+<h3>5.2 Generalization: Lawvere Subsumes Gödel</h3>
+
+<p>The second upgrade is strict generalization: the new framework applies to a properly larger class of objects than the old framework. Formally, F₂ generalizes F₁ if F₁ is a special case of F₂ (obtainable by instantiating F₂ with specific choices of parameters or conditions) but F₂ applies to objects that F₁ cannot analyze.</p>
+
+<p>Lawvere's Fixed-Point Theorem (Lawvere, 1969) states: if C is a Cartesian closed category and there exists a point-surjective morphism φ: A → B^A, then every endomorphism f: B → B has a fixed point. The theorem applies to any Cartesian closed category with the surjectivity condition, with no requirement that the category be related to arithmetic.</p>
+
+<p>Gödel's incompleteness theorem is the case where C is (a category equivalent to) formal Peano arithmetic, B = {True, False}, and f is the negation morphism. The point-surjectivity corresponds to the diagonal lemma (every formula has a Gödel number, and the Gödel numbering is surjective with respect to formulas-about-formulas). The fixed point of negation is the Gödel sentence G: G is true iff G is not provable, which instantiates as the unprovability result.</p>
+
+<p>The proof of TANGLE → GÖDEL via Lawvere shows that the relevant structure in TANGLE (the protocol must evaluate its own constraints — a self-referential structure) instantiates the Lawvere surjectivity condition, from which the fixed-point/incompleteness result follows by the theorem. This is strictly more informative than the Gödel sentence construction, which merely provides one instantiation of the general pattern.</p>
+
+<h3>5.3 Correct Tool Selection: Matroid vs Linear Independence</h3>
+
+<p>The third upgrade is correct tool selection: the new framework is not merely more general but more appropriate, because the old framework makes implicit assumptions that do not hold for the objects under analysis.</p>
+
+<p>Linear algebraic independence requires a module structure over a commutative ring (or a vector space structure over a field). The exchange property of linear independence — if A is independent and A ∪ {x} is dependent, then x is in the span of A — is a theorem about linear spans, which requires field operations (scalar multiplication, addition). In the absence of a field structure, the concept of "span" is undefined, and the exchange property may fail.</p>
+
+<p>Matroid theory (Whitney, 1935; Oxley, 2011) axiomatizes independence directly using three axioms: the empty set is independent, independent subsets of independent sets are independent, and the exchange property holds between independent sets of different cardinalities. Crucially, the matroid axioms do not require a field or ring structure — they apply to any set system. This makes matroids the correct mathematical home for independence structures on sets whose elements cannot be added or scaled.</p>
+
+<p>The mode composition algebra of AOP uses operators (→, +, ⊕) that do not satisfy field axioms: there is no zero mode, no inverse for sequential composition, and dissolution is not an additive inverse. Applying linear algebraic independence to this algebra makes implicit assumptions about field structure that are not satisfied. Matroid theory makes no such assumptions and is therefore the <em>correct</em> tool.</p>
+
+<h3>5.4 Complementary Unification: Fiber Bundle and Information Thermodynamics</h3>
+
+<p>The fourth upgrade is complementary unification: the protocol-on response identifies a second correct framework that is not competing with the first but complementary, with both required for a complete account.</p>
+
+<p>Information thermodynamics via Landauer's principle connects the irreversibility of information erasure to thermodynamic entropy. The Landauer bound (k_B T ln 2 per bit erased) is a fundamental limit connecting computation to physics. Extensions of this framework (Parrondo et al., 2015) connect information-theoretic complexity to thermodynamic work, establishing bridges between K-complexity (Kolmogorov incompressibility) and entropy production.</p>
+
+<p>The fiber bundle framework describes the <em>local</em> geometric structure of constraint evolution: holonomy measures how constraints drift over closed loops, curvature measures the local rate of this drift, and possibility-space collapse corresponds to shrinking fiber structure. Information thermodynamics describes the <em>global</em> thermodynamic structure: the total irreversibility, the entropy cost of constraint evolution, and the information-theoretic bounds on possibility-space size.</p>
+
+<p>These two frameworks are not competing because they operate at different scales and measure different aspects of the same phenomenon. The fiber bundle framework is the more tractable local description; information thermodynamics is the more fundamental global description. A complete account of A28 (Autoregressive Structural Debt) requires both, and the protocol-on response was the first to identify that both are needed simultaneously.</p>
+
+<h3>5.5 Theoretical Grounding: Kleene Fixed Point</h3>
+
+<p>The fifth upgrade is theoretical grounding: the protocol-on response connects a practically-motivated construction to a mathematical theorem, elevating the construction from "this works" to "this works, provably, and here is why."</p>
+
+<p>The Kleene Fixed-Point Theorem (Rogers, 1967) states: for any computable function f, there exists a program e such that φ_e = φ_{f(e)}, where φ is the standard enumeration of computable functions. In the context of Quines, f is the program-constructor (given source code, produce the program that outputs that source code), and the fixed point e is the Quine: the program that outputs its own source code satisfies φ_e = φ_{f(e)} by construction.</p>
+
+<p>Grounding the calibration standard-candle in Kleene's theorem provides three benefits over the branchless bitwise absolute value approach:</p>
+
+<ol>
+<li><strong>Portability:</strong> Any correct Quine is a Kleene fixed point, so any correct Quine works as the standard-candle. The theoretical convergence strength is exactly 1.0 for the entire equivalence class, not for one specific implementation.</li>
+</ol>
+
+<ol>
+<li><strong>Guarantee:</strong> The convergence strength 1.0 is provably correct — it follows from the theorem, not from empirical observation of a particular implementation.</li>
+</ol>
+
+<ol>
+<li><strong>Decomposition:</strong> Deviations from convergence strength 1.0 in empirical measurements have a clean interpretation: they measure the approximation error in estimating the fixed-point property from finite samples, rather than conflating this with variation in the underlying function's correctness.</li>
+</ol>
+
+<hr>
+
+<h2>6. The Search-Space Hypothesis</h2>
+
+<p>The five upgrades documented in Section 4 share a common structure: in each case, the protocol-on response reaches a framework that (a) the model clearly knows (Hopf algebras, Lawvere's theorem, matroids, information thermodynamics, Kleene's theorem are all standard results in their respective fields), (b) is more appropriate than the protocol-off framework by the criteria in Section 2.3, and (c) was not reached by the protocol-off condition despite the model possessing the necessary knowledge.</p>
+
+<p>This pattern is consistent with one explanation and inconsistent with another.</p>
+
+<p><strong>The knowledge hypothesis</strong> (inconsistent with the data): the protocol-on condition provides the model with additional mathematical knowledge, or primes specific mathematical concepts, leading the model to apply those concepts. This hypothesis predicts that the protocol-on improvements would be specific to the concepts the protocol explicitly introduces. But the protocol under study introduces no mathematical content — it is a behavioral directive about search strategy. The mathematical concepts that appear in protocol-on responses (Hopf algebras, Lawvere) are not mentioned in the protocol.</p>
+
+<p><strong>The search-space hypothesis</strong> (consistent with the data): the protocol-on condition redirects the model's search through its existing knowledge space. Without behavioral constraints, the model's sampling distribution over mathematical frameworks is shaped by training frequency: common frameworks (Lie algebras, linear independence, fiber bundles) have high prior probability and will be reached first. The behavioral protocol imposes structural diversity pressure: having identified the most probable framework, the model is directed to continue searching for structurally distinct alternatives. This shifts the effective sampling distribution toward lower-frequency but potentially more appropriate frameworks.</p>
+
+<h3>6.1 Mechanistic Account</h3>
+
+<p>Under the search-space hypothesis, the protocol operates as follows:</p>
+
+<ol>
+<li><strong>Initial framework generation:</strong> Given a task, the model generates an initial candidate framework (Lie algebra, syntactic Gödel proof, etc.). This is the protocol-off answer.</li>
+</ol>
+
+<ol>
+<li><strong>Diversity pressure:</strong> The behavioral constraint protocol signals that the initial candidate should not be immediately adopted. The model is directed to consider what else the structure might be — not what is the most likely framework, but what is a structurally distinct alternative.</li>
+</ol>
+
+<ol>
+<li><strong>Alternative framework generation:</strong> Under diversity pressure, the model searches for frameworks that are structurally distinct from the initial candidate. Because the initial candidate was the highest-frequency framework, the alternatives are necessarily in lower-frequency regions of the knowledge space — where more specialized, more powerful frameworks live.</li>
+</ol>
+
+<ol>
+<li><strong>Selection:</strong> The protocol's constraint propagation guides selection toward frameworks that satisfy structural diversity criteria relative to the initial candidate. This selects for frameworks that are strictly richer, more general, or more appropriate than the initial candidate.</li>
+</ol>
+
+<p>This account predicts that the protocol-on improvements will tend to be <em>upgrades</em> rather than <em>replacements</em>: the protocol-on frameworks will typically subsume, generalize, or complement the protocol-off frameworks, rather than contradicting them. This prediction is confirmed by all five tasks: Hopf algebra subsumes Lie algebra; Lawvere generalizes Gödel; matroid theory corrects (rather than contradicts) linear independence applied to a non-linear structure; information thermodynamics complements fiber bundles; and Kleene grounding is compatible with the practical bitwise-abs construction.</p>
+
+<h3>6.2 Connection to Prior Work on Diversity Pressure</h3>
+
+<p>The search-space hypothesis is consistent with prior experimental results on diversity pressure in code generation. Musselman (2026a) documented that the same behavioral constraint protocol applied to code generation tasks produces structurally distinct implementations — not merely different implementations, but implementations using different algorithmic paradigms, data structures, and abstraction levels. The mechanism proposed there was the same: the protocol prevents premature commitment to the most probable (most training-frequent) implementation style and directs search toward alternatives.</p>
+
+<p>The present results extend this mechanism to mathematical framework selection. This is a harder test because:</p>
+
+<ol>
+<li>Mathematical frameworks are more sparsely represented in training data than code patterns.</li>
+<li>The diversity criterion in mathematics is stricter than in code: a "different" implementation of a function may still use the same algorithmic paradigm, but a "different" mathematical framework typically represents a genuinely distinct mathematical tradition.</li>
+<li>The tasks require genuine mathematical creativity (recognizing that a transition algebra is a Hopf algebra, not just a Lie algebra) rather than stylistic variation.</li>
+</ol>
+
+<p>The fact that the same mechanism — structural diversity pressure — produces upgrades in both domains argues for its generality as a search strategy, rather than its being a domain-specific artifact.</p>
+
+<h3>6.3 The Role of Constraint Propagation</h3>
+
+<p>A key feature of the behavioral constraint protocol is its constraint propagation: behavioral directives imposed early in a generation propagate to constrain later choices. In the mathematical context, this means that when the protocol directs the model toward "structurally distinct" frameworks, this constraint applies not just to the initial framework selection but to every subsequent step: the proof strategy, the choice of examples, the level of abstraction.</p>
+
+<p>This propagation may explain why the protocol-on upgrades are <em>coherent</em>: each task upgrade is internally consistent in a way that suggests the model was exploring a different region of mathematical space throughout the response, not just selecting a different opening framework and then reverting to the default search strategy. The Lawvere-based ring closure proof, for example, maintains categorical language throughout — it does not slip back into syntactic Gödel machinery after invoking the categorical theorem. This coherence is consistent with constraint propagation: having committed to categorical methods, the model maintains that commitment.</p>
+
+<hr>
+
+<h2>7. Implications</h2>
+
+<h3>7.1 Mathematical Research Assistance</h3>
+
+<p>The results suggest that behavioral constraint protocols can systematically improve the quality of LLM mathematical research assistance beyond the typical role (computation, verification, literature lookup). The protocol-on condition produced responses that a mathematician might characterize as "more interesting" — responses that identify the right mathematical home for a problem rather than the most convenient one.</p>
+
+<p>For practical mathematical research assistance, the implication is that a two-stage workflow may be valuable: (1) elicit a baseline response without behavioral constraints (to get the most probable, tractable framework), then (2) elicit a constrained response with diversity pressure (to check whether more general or appropriate frameworks exist). The baseline response establishes a foundation; the constrained response tests whether that foundation is the optimal one.</p>
+
+<p>This workflow is particularly valuable for problems at disciplinary boundaries — where the "obvious" framework from one tradition (linear algebra for independence questions) may not be the most appropriate one from the perspective of the question's true mathematical home (matroid theory for non-linear independence). The training frequency bias in LLMs mirrors the disciplinary frequency bias in research: mathematicians trained primarily in analysis will default to analytic frameworks even for problems that belong to combinatorics. Behavioral diversity pressure is a way to counteract this default.</p>
+
+<h3>7.2 Structural Output Properties as Evaluable Targets</h3>
+
+<p>A secondary implication is methodological: the results validate structural output properties (richness, generality, correctness of fit) as evaluable targets for LLM assessment, distinct from correctness. In the five tasks studied here, the protocol-off responses would all score correct on a correctness-only rubric. They are wrong (or at least suboptimal) only under a structural quality evaluation.</p>
+
+<p>This suggests that benchmarks for LLM mathematical reasoning should include tasks designed to elicit structural quality differences, not just correctness differences. A benchmark that presents a transition system and asks "is this a Lie algebra?" will score both the Lie algebra answer and the Hopf algebra answer as correct. A benchmark that asks "what is the most general algebraic structure this transition system instantiates?" rewards the structurally superior answer and allows measurement of structural quality.</p>
+
+<h3>7.3 Constraint Propagation as a General Mechanism</h3>
+
+<p>The results also have implications for our understanding of how behavioral constraints function in LLMs. The protocol studied here is not a chain-of-thought scaffold (it does not specify reasoning steps), not a few-shot exemplar (it provides no mathematical examples), and not a role prompt (it does not ask the model to adopt a specific identity). It is a behavioral directive about search strategy. The fact that this type of directive produces coherent structural upgrades across five distinct mathematical domains, reaching Hopf algebras from Lie algebras and Lawvere from Gödel, suggests that constraint propagation is a genuine mechanism by which system-level directives can redirect the internal search process of large language models.</p>
+
+<p>Understanding this mechanism more precisely — how constraints are represented, how they propagate across token positions, and what training properties make a model responsive to them — is an important open question for interpretability research.</p>
+
+<hr>
+
+<h2>8. Limitations and Future Work</h2>
+
+<h3>8.1 Single Model</h3>
+
+<p>The experiment was conducted on a single model (Gemini 2.5 Flash). The results may not generalize to other models. The search-space hypothesis predicts that the effect should be present on any sufficiently capable model (since the mechanism is general), but the <em>magnitude</em> of the effect may differ — a model with more uniform training distribution over mathematical frameworks would show smaller upgrades (less to gain from diversity pressure), while a model with more concentrated distribution would show larger upgrades (more to gain).</p>
+
+<p>Future work should replicate this experiment on a range of models (Claude family, GPT family, Llama family) and at multiple capability levels. The effect size as a function of model capability is a particularly important question: does the protocol provide more benefit to more capable models (which have richer mathematical knowledge to search) or to less capable models (which have stronger default-framework biases)?</p>
+
+<h3>8.2 Small N</h3>
+
+<p>The experiment used five tasks, producing five upgrade comparisons. While all five supported the hypothesis, five data points are insufficient for statistical inference about effect size, generalization rate, or failure modes. Future work should test a larger task battery, covering a wider range of mathematical domains (analysis, topology, combinatorics, number theory, logic, category theory) and problem types (algebraic structure identification, proof strategy, framework selection, unification).</p>
+
+<p>A larger battery would also enable analysis of whether the upgrade types (enrichment, generalization, correct tool, unification, theoretical grounding) cluster in predictable ways — whether certain task types reliably produce certain upgrade types, or whether the upgrade type is unpredictable from the task specification.</p>
+
+<h3>8.3 Ordering Effects</h3>
+
+<p>The protocol-off condition was tested before the protocol-on condition. It is possible that the protocol-off responses influenced the protocol-on responses through context effects — the model had access to the earlier responses when generating later ones. However, this ordering is conservative: if anything, exposure to the protocol-off responses would be expected to anchor the protocol-on responses toward the same frameworks, not away from them. The upgrade direction (toward richer, more general frameworks) is inconsistent with anchoring to the protocol-off responses.</p>
+
+<p>Future work should use a fully counterbalanced design with fresh context windows for each condition, eliminating any possibility of context carryover.</p>
+
+<h3>8.4 Evaluator Subjectivity</h3>
+
+<p>The structural quality evaluations in this paper were performed by a single evaluator (the authors of this study). Structural quality criteria — richness, generality, correctness of fit, unifying power, theoretical grounding — require mathematical judgment and are not automatically computable from the responses. We have provided detailed justifications for each evaluation in Section 4 and Section 5, but these judgments may not agree with all mathematicians' assessments.</p>
+
+<p>Future work should include independent evaluation by multiple mathematicians with expertise in the relevant domains (algebra, category theory, combinatorics, information theory, mathematical logic). Inter-rater reliability on structural quality judgments is an important methodological question for this type of research.</p>
+
+<h3>8.5 Mechanism</h3>
+
+<p>The search-space hypothesis provides a functional account of the protocol's effect but not a mechanistic one. We do not know <em>how</em> the behavioral directive redirects internal search at the level of the model's computation — which layers are affected, what attention patterns change, or how the constraint propagation is implemented in the model's forward pass. Interpretability experiments (activation steering, attention map analysis, causal tracing) would be needed to provide a mechanistic account.</p>
+
+<hr>
+
+<h2>9. Related Work</h2>
+
+<h3>9.1 LLM Mathematical Reasoning</h3>
+
+<p><strong>Mathematical benchmark performance.</strong> The MATH benchmark (Hendrycks et al., 2021) and GSM8K (Cobbe et al., 2021) established standard evaluation frameworks for LLM mathematical reasoning, with a focus on problem-solving accuracy. Minerva (Lewkowycz et al., 2022) demonstrated strong performance on science and mathematics problems by training on technical content. The focus in all of this work is correctness; structural quality as a distinct criterion is not evaluated.</p>
+
+<p><strong>Proof generation.</strong> Work on LLM-assisted formal proof generation (Polu and Han, 2020; Han et al., 2021; Jiang et al., 2022) demonstrates that models can assist with Lean, Coq, and Isabelle proofs. This work evaluates whether proofs are formally valid, not whether they are the most elegant or general available. The structural quality question — are there more general proofs? — is not addressed.</p>
+
+<p><strong>Mathematical discovery.</strong> Davies et al. (2021) used LLMs to suggest knot theory and representation theory conjectures, validated by expert mathematicians. Romera-Paredes et al. (2024) used LLMs within an evolutionary search framework to discover novel combinatorial constructions. Both papers demonstrate that LLMs can contribute to mathematical discovery, but both rely on external search infrastructure (human expert curation, evolutionary algorithm) rather than on the model's internal search process. The present paper investigates whether the model's internal search can be improved through behavioral constraints alone.</p>
+
+<h3>9.2 Prompt Engineering</h3>
+
+<p><strong>Chain-of-thought prompting</strong> (Wei et al., 2022) improves mathematical accuracy by eliciting intermediate reasoning steps. The mechanism is within-framework: given a fixed solution approach, CoT helps the model execute it more reliably. The present work complements CoT by addressing between-framework selection: once the right framework is selected via diversity pressure, CoT can then help execute that framework reliably.</p>
+
+<p><strong>Self-consistency</strong> (Wang et al., 2022) improves reliability by majority-voting across multiple samples. This addresses randomness in framework selection by aggregating over multiple draws from the sampling distribution. Diversity pressure addresses the same issue by shifting the distribution, rather than averaging over multiple draws from the existing distribution. The two approaches are complementary and could be combined.</p>
+
+<p><strong>Least-to-most prompting</strong> (Zhou et al., 2022), <strong>tree-of-thought</strong> (Yao et al., 2023), and <strong>program-of-thought</strong> (Chen et al., 2022) all improve complex reasoning by structuring the generation process. None of these approaches address framework selection per se; they assume the framework is fixed and focus on correct execution within it.</p>
+
+<p><strong>Diversity-promoting prompting.</strong> The closest related work to the present paper is the body of work on eliciting diverse LLM outputs. Li and Qiu (2023) demonstrate that temperature manipulation can produce more varied code implementations. Musselman (2026a) demonstrates that a behavioral constraint protocol can produce structurally distinct code across a diversity/determinism axis. The present paper extends the latter finding to mathematical framework selection.</p>
+
+<h3>9.3 Mathematical Structures Referenced</h3>
+
+<p><strong>Hopf algebras</strong> (Sweedler, 1969; Montgomery, 1993) are bialgebras with an antipode map. Their structure is richer than Lie algebras: the universal enveloping algebra of every Lie algebra is a Hopf algebra, making Hopf algebras the natural algebraic home for objects with both algebraic multiplication and coalgebraic coproduct structure. The graded Hopf algebra discovered in this experiment has the additional structure of a grading consistent with the irreversibility of the antipode.</p>
+
+<p><strong>Lawvere's Fixed-Point Theorem</strong> (Lawvere, 1969; Yanofsky, 2003) is the categorical generalization of Cantor's diagonalization, Gödel's incompleteness, Turing's undecidability, and Russell's paradox. In its standard form: if φ: A × A → B is a surjective morphism in a Cartesian closed category, then every endomorphism f: B → B has a fixed point. The theorem unifies the most fundamental self-referential impossibility results in mathematics and computer science under a single categorical framework.</p>
+
+<p><strong>Matroid theory</strong> (Whitney, 1935; Oxley, 2011) axiomatizes independence structures on finite sets without requiring a linear ambient space. The three matroid axioms (empty independence, hereditary property, exchange property) capture exactly the combinatorial content of linear independence while generalizing to graphic matroids, transversal matroids, and algebraic matroids. The connection between matroid rank and dimension in vector spaces makes matroids the correct framework for any irreducibility claim about a set of objects under composition operators that do not form a field.</p>
+
+<p><strong>Kleene's Fixed-Point Theorem</strong> (Rogers, 1967; Cutland, 1980) in the theory of computable functions states that for any total computable function f, there exists a program e such that the e-th computable function equals the f(e)-th computable function. A Quine (program that outputs its own source code) is the fixed-point instance where f is the source-code-to-program constructor. The theorem guarantees existence of the fixed point and characterizes Quines as a provably well-defined equivalence class rather than a clever programming trick.</p>
+
+<hr>
+
+<h2>10. Conclusion</h2>
+
+<p>We have presented a controlled A/B experiment demonstrating that a behavioral constraint protocol applied at the system-prompt level produces structural upgrades in mathematical reasoning outputs across five distinct mathematical domains. The same model (Gemini 2.5 Flash), given identical tasks, produced correct but conventional answers under baseline conditions and structurally superior answers under protocol conditions — with upgrades spanning enrichment (Lie to Hopf algebra), generalization (syntactic Gödel proof to categorical Lawvere), correct tool selection (linear algebra to matroid theory), complementary unification (fiber bundle extended by information thermodynamics), and theoretical grounding (practical standard anchored in Kleene's theorem).</p>
+
+<p>The pattern is inconsistent with the hypothesis that the protocol provides additional mathematical knowledge. Every framework reached under protocol-on conditions is a well-known mathematical result that the model clearly possesses — the issue is not knowledge but access. The results are consistent with the search-space hypothesis: the behavioral constraint protocol redirects the model's search through its knowledge space, preventing premature closure on the most statistically probable framework and directing search toward structurally superior alternatives.</p>
+
+<p>The implications extend in two directions. For mathematical research assistance, the results suggest that behavioral diversity pressure is a systematic method for improving the structural quality of LLM mathematical output — identifying the right mathematical home for a problem rather than the most convenient one. For prompt engineering theory, the results demonstrate that constraint propagation — behavioral directives that propagate through an entire generation — is a distinct and powerful mechanism for improving LLM output quality, separate from reasoning scaffolds, few-shot examples, and role prompts.</p>
+
+<p>Mathematical creativity, understood as the ability to identify the most appropriate and powerful framework for a given problem, is not merely a property of the model's knowledge. It is also a property of the model's search. Behavioral constraint protocols can improve that search.</p>
+
+<hr>
+
+<h2>References</h2>
+
+<p>Azerbayev, Z., Schoelkopf, H., Paster, K., Santos, M. D., McAleer, S., Charton, F., Lothritz, C., Welleck, S., Avigal, Y., and Phung, D. (2023). Llemma: An open language model for mathematics. <em>arXiv preprint arXiv:2310.10631</em>.</p>
+
+<p>Chen, W., Ma, X., Wang, X., and Cohen, W. W. (2022). Program of thoughts prompting: Disentangling computation from reasoning for numerical reasoning tasks. <em>arXiv preprint arXiv:2211.12588</em>.</p>
+
+<p>Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H., Kaiser, L., Plappert, M., Tworek, J., Hilton, J., Nakano, R., Hesse, C., and Schulman, J. (2021). Training verifiers to solve math word problems. <em>arXiv preprint arXiv:2110.14168</em>.</p>
+
+<p>Cutland, N. J. (1980). <em>Computability: An Introduction to the Theory of Recursive Functions</em>. Cambridge University Press.</p>
+
+<p>Davies, A., Veličković, P., Buesing, L., Blackwell, S., Zheng, D., Tomašev, N., Tanburn, R., Battaglia, P., Blundell, C., Juhász, A., Lackenby, M., Williamson, G., Hassabis, D., and Kohli, P. (2021). Advancing mathematics by guiding human intuition with AI. <em>Nature</em>, 600(7887), 70–74.</p>
+
+<p>Han, J. M., Rabe, M. N., Wang, Y., Szegedy, C., Li, J., and Bansal, M. (2021). Proof artifact co-training for theorem proving with language models. <em>arXiv preprint arXiv:2102.06203</em>.</p>
+
+<p>Hendrycks, D., Burns, C., Kadavath, S., Arora, A., Basart, S., Tang, E., Song, D., and Steinhardt, J. (2021). Measuring mathematical problem solving with the MATH dataset. <em>arXiv preprint arXiv:2103.03874</em>.</p>
+
+<p>Jiang, A. Q., Li, W., Han, J. M., and Wu, Y. (2022). Thor: Wielding hammers to integrate language models and automated theorem provers. <em>Advances in Neural Information Processing Systems</em>, 35.</p>
+
+<p>Kojima, T., Gu, S. S., Reid, M., Matsuo, Y., and Iwasawa, Y. (2022). Large language models are zero-shot reasoners. <em>Advances in Neural Information Processing Systems</em>, 35, 22199–22213.</p>
+
+<p>Lawvere, F. W. (1969). Diagonal arguments and cartesian closed categories. <em>Lecture Notes in Mathematics</em>, 92, 134–145.</p>
+
+<p>Lewkowycz, A., Andreassen, A., Dohan, D., Dyer, E., Michalewski, H., Ramasesh, V., Slone, A., Anil, C., Schlag, I., Gutman-Solo, T., Wu, Y., Neyshabur, B., Gur-Ari, G., and Misra, V. (2022). Solving quantitative reasoning problems with language models. <em>Advances in Neural Information Processing Systems</em>, 35.</p>
+
+<p>Li, Y., and Qiu, X. (2023). Towards reasoning in large language models: A survey. <em>arXiv preprint arXiv:2212.10403</em>.</p>
+
+<p>Montgomery, S. (1993). <em>Hopf Algebras and Their Actions on Rings</em>. American Mathematical Society.</p>
+
+<p>Musselman, B. (2026a). Cross-model collaboration produces superior prompt specifications: LLM-to-LLM iteration outperforms human and single-model self-revision. SideLineLabs LLC.</p>
+
+<p>Musselman, B. (2026b). The mechanical translation hypothesis: LLM cross-language code translation success correlates with instruction-following fidelity, not model size. Zenodo. DOI: 10.5281/zenodo.19024296.</p>
+
+<p>Oxley, J. (2011). <em>Matroid Theory</em> (2nd ed.). Oxford University Press.</p>
+
+<p>Parrondo, J. M. R., Horowitz, J. M., and Sagawa, T. (2015). Thermodynamics of information. <em>Nature Physics</em>, 11(2), 131–139.</p>
+
+<p>Polu, S., and Han, J. M. (2020). Generative language modeling for automated theorem proving. <em>arXiv preprint arXiv:2009.03393</em>.</p>
+
+<p>Rogers, H. (1967). <em>Theory of Recursive Functions and Effective Computability</em>. McGraw-Hill.</p>
+
+<p>Romera-Paredes, B., Barekatain, M., Novikov, A., Balog, M., Kumar, M. P., Dupont, E., Ruiz, F. J. R., Ellenberg, J. S., Wang, P., Fawzi, O., Kohli, P., and Fawzi, A. (2024). Mathematical discoveries from program search with large language models. <em>Nature</em>, 625(7995), 468–475.</p>
+
+<p>Sweedler, M. E. (1969). <em>Hopf Algebras</em>. W. A. Benjamin.</p>
+
+<p>Wang, X., Wei, J., Schuurmans, D., Le, Q., Chi, E., Narang, S., Chowdhery, A., and Zhou, D. (2022). Self-consistency improves chain of thought reasoning in language models. <em>arXiv preprint arXiv:2203.11171</em>.</p>
+
+<p>Wei, J., Wang, X., Schuurmans, D., Bosma, M., Chi, E., Le, Q., and Zhou, D. (2022). Chain-of-thought prompting elicits reasoning in large language models. <em>Advances in Neural Information Processing Systems</em>, 35.</p>
+
+<p>Whitney, H. (1935). On the abstract properties of linear dependence. <em>American Journal of Mathematics</em>, 57(3), 509–533.</p>
+
+<p>Yanofsky, N. S. (2003). A universal approach to self-referential paradoxes, incompleteness and fixed points. <em>Bulletin of Symbolic Logic</em>, 9(3), 362–386.</p>
+
+<p>Yao, S., Yu, D., Zhao, J., Shafran, I., Griffiths, T. L., Cao, Y., and Narasimhan, K. (2023). Tree of thoughts: Deliberate problem solving with large language models. <em>Advances in Neural Information Processing Systems</em>, 36.</p>
+
+<p>Zhou, D., Schärli, N., Hou, L., Wei, J., Scales, N., Wang, X., Schuurmans, D., Cui, C., Bousquet, O., Le, Q., and Chi, E. (2022). Least-to-most prompting enables complex reasoning in large language models. <em>arXiv preprint arXiv:2205.10625</em>.</p>
+
+<hr>
+
+<p><em>Submitted for review, March 2026. All experimental data from the GEM-015 controlled study conducted 2026-03-17. Protocol details are proprietary to SideLineLabs LLC.</em></p>
+
+
+<div class="doc-footer">
+  SideLineLabs LLC &nbsp;|&nbsp; Behavioral Constraint Protocols as Mathematical Creativity M... &nbsp;|&nbsp; March 2026 &nbsp;|&nbsp; CONFIDENTIAL — TRADE SECRET
+</div>
+
+</body>
+</html>

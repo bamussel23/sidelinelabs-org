@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AOP - Adaptive Output Protocol | SideLineLabs</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+  :root {
+    --void: #0D0D0D;
+    --green: #00FF88;
+    --cyan: #00D4FF;
+    --pink: #FF3366;
+    --violet: #7B2FFF;
+    --white: #FFFFFF;
+    --gray: #888888;
+    --dark-gray: #1a1a1a;
+    --mid-gray: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  @page {
+    size: letter;
+    margin: 0;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--void);
+    color: var(--white);
+    width: 8.5in;
+    min-height: 11in;
+    margin: 0 auto;
+    padding: 0.4in 0.5in 0.35in;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.15in;
+    border-bottom: 2px solid var(--green);
+    margin-bottom: 0.2in;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.2in;
+  }
+  .logo {
+    height: 28px;
+    opacity: 0.95;
+  }
+  .header-divider {
+    width: 1px;
+    height: 28px;
+    background: var(--gray);
+  }
+  .product-name {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--green), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-right {
+    text-align: right;
+    font-size: 9px;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    padding: 0.18in 0;
+    margin-bottom: 0.15in;
+  }
+  .hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--green);
+  }
+  .hero .subtitle {
+    font-size: 12.5px;
+    color: var(--gray);
+    font-weight: 400;
+    max-width: 6in;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  /* ── PROBLEM BAR ── */
+  .problem-bar {
+    background: var(--dark-gray);
+    border: 1px solid var(--mid-gray);
+    border-radius: 6px;
+    padding: 0.12in 0.2in;
+    margin-bottom: 0.18in;
+    display: flex;
+    gap: 0.25in;
+    align-items: flex-start;
+  }
+  .problem-bar .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--pink);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+  .problem-bar .problems {
+    display: flex;
+    gap: 0.3in;
+    flex: 1;
+  }
+  .problem-bar .problem {
+    flex: 1;
+  }
+  .problem-bar .problem strong {
+    font-size: 10.5px;
+    display: block;
+    margin-bottom: 2px;
+    color: var(--white);
+  }
+  .problem-bar .problem span {
+    font-size: 9px;
+    color: var(--gray);
+    line-height: 1.4;
+  }
+
+  /* ── THREE PILLARS ── */
+  .pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.15in;
+    margin-bottom: 0.18in;
+  }
+  .pillar {
+    background: var(--dark-gray);
+    border: 1px solid var(--mid-gray);
+    border-radius: 6px;
+    padding: 0.14in 0.15in;
+    position: relative;
+    overflow: hidden;
+  }
+  .pillar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+  .pillar:nth-child(1)::before { background: var(--green); }
+  .pillar:nth-child(2)::before { background: var(--cyan); }
+  .pillar:nth-child(3)::before { background: var(--violet); }
+  .pillar .pillar-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .pillar:nth-child(1) .pillar-num { color: var(--green); }
+  .pillar:nth-child(2) .pillar-num { color: var(--cyan); }
+  .pillar:nth-child(3) .pillar-num { color: var(--violet); }
+  .pillar h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    line-height: 1.25;
+  }
+  .pillar p {
+    font-size: 9.5px;
+    line-height: 1.45;
+    color: #ccc;
+  }
+  .pillar .proof {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--mid-gray);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    line-height: 1.5;
+  }
+  .pillar:nth-child(1) .proof { color: var(--green); }
+  .pillar:nth-child(2) .proof { color: var(--cyan); }
+  .pillar:nth-child(3) .proof { color: var(--violet); }
+
+  /* ── CODE DEMO ── */
+  .code-demo {
+    background: var(--dark-gray);
+    border: 1px solid var(--mid-gray);
+    border-radius: 6px;
+    padding: 0.12in 0.18in;
+    margin-bottom: 0.18in;
+    display: flex;
+    gap: 0.2in;
+    align-items: stretch;
+  }
+  .code-block {
+    flex: 1;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    line-height: 1.55;
+  }
+  .code-block .code-label {
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 5px;
+    display: block;
+  }
+  .code-block:nth-child(1) .code-label { color: var(--green); }
+  .code-block:nth-child(2) .code-label { color: var(--pink); }
+  .code-block:nth-child(3) .code-label { color: var(--cyan); }
+  .code-block pre {
+    background: rgba(0,0,0,0.4);
+    padding: 6px 8px;
+    border-radius: 4px;
+    white-space: pre;
+    overflow: hidden;
+    color: #bbb;
+    height: calc(100% - 18px);
+  }
+  .code-block pre .kw { color: var(--cyan); }
+  .code-block pre .fn { color: var(--green); }
+  .code-block pre .cm { color: #666; }
+  .code-block pre .num { color: var(--violet); }
+  .code-block pre .op { color: var(--pink); }
+
+  .code-arrow {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+    color: var(--gray);
+    min-width: 20px;
+    padding-top: 14px;
+  }
+  .code-arrow span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--gray);
+    writing-mode: vertical-lr;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* ── BOTTOM SECTION ── */
+  .bottom {
+    display: flex;
+    gap: 0.2in;
+    flex: 1;
+  }
+
+  /* ── METRICS ── */
+  .metrics {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.08in;
+  }
+  .metric {
+    background: var(--dark-gray);
+    border: 1px solid var(--mid-gray);
+    border-radius: 5px;
+    padding: 0.07in 0.12in;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .metric .num {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--green);
+    white-space: nowrap;
+  }
+  .metric .desc {
+    font-size: 9px;
+    color: #aaa;
+    line-height: 1.35;
+  }
+
+  /* ── BUYERS TABLE ── */
+  .buyers {
+    flex: 1.2;
+    background: var(--dark-gray);
+    border: 1px solid var(--mid-gray);
+    border-radius: 6px;
+    padding: 0.1in 0.14in;
+  }
+  .buyers .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .buyers table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .buyers td {
+    font-size: 9px;
+    padding: 3px 0;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+  .buyers td:first-child {
+    font-weight: 600;
+    color: var(--white);
+    white-space: nowrap;
+    padding-right: 10px;
+    width: 35%;
+  }
+  .buyers td:last-child {
+    color: #aaa;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 0.15in;
+    padding-top: 0.1in;
+    border-top: 1px solid var(--mid-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-left {
+    font-size: 8.5px;
+    color: var(--gray);
+  }
+  .footer-left strong {
+    color: var(--white);
+    font-weight: 600;
+  }
+  .footer-tagline {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--green);
+    text-transform: uppercase;
+  }
+  .footer-right {
+    font-size: 8px;
+    color: var(--gray);
+    text-align: right;
+    line-height: 1.5;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    body {
+      width: 8.5in;
+      height: 11in;
+      padding: 0.4in 0.5in 0.35in;
+    }
+    .pillar, .code-demo, .problem-bar, .metric, .buyers {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <img class="logo" src="../SLL/branding/brand_logos/logo_green_transparent.png" alt="SideLineLabs">
+    <div class="header-divider"></div>
+    <div class="product-name">AOP</div>
+  </div>
+  <div class="header-right">
+    Adaptive Output Protocol<br>
+    Proprietary &middot; SideLineLabs LLC
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Prove AI Output Is <em>Correct</em>.<br>Across Any Model. In Any Language.</h1>
+  <div class="subtitle">
+    AOP is the first protocol that lets you <strong>algebraically verify</strong> AI-generated code
+    produces identical results across languages, models, and runtimes &mdash; turning trust into math.
+  </div>
+</div>
+
+<!-- PROBLEM BAR -->
+<div class="problem-bar">
+  <div class="label">The Problem</div>
+  <div class="problems">
+    <div class="problem">
+      <strong>Inconsistency</strong>
+      <span>Same prompt, different output. No control over <em>how</em> a model approaches a problem.</span>
+    </div>
+    <div class="problem">
+      <strong>No Verification</strong>
+      <span>AI writes code &mdash; you hope it's right. No algebraic proof of correctness exists.</span>
+    </div>
+    <div class="problem">
+      <strong>Model Lock-In</strong>
+      <span>Prompts work on one model, break on another. Your prompt engineering is non-portable.</span>
+    </div>
+  </div>
+</div>
+
+<!-- THREE PILLARS -->
+<div class="pillars">
+
+  <div class="pillar">
+    <div class="pillar-num">01</div>
+    <h3>Verified Output via<br>VOID Singularity Strings</h3>
+    <p>
+      AOP produces code in VOID format &mdash; branchless, purely arithmetic, language-agnostic.
+      The <strong>Parity Gate</strong> then fuzzes 10,000+ inputs to prove bitwise equivalence
+      between human-readable code and VOID across every language simultaneously.
+    </p>
+    <div class="proof">
+      QuadGate: 4 paths &times; 6 legs<br>
+      Python &harr; JS &harr; WASM &harr; VOID<br>
+      10,000 inputs &mdash; ALL LOCKED
+    </div>
+  </div>
+
+  <div class="pillar">
+    <div class="pillar-num">02</div>
+    <h3>Model-Agnostic<br>Protocol</h3>
+    <p>
+      8 operational modes (EXPLORE, BUILD, HARDEN, CHAOS, MUTATE, EVOLVE, EVOLVE_AUTO, ADAPTIVE)
+      work identically across any LLM. Same interface, predictable behavior. Your investment in
+      AOP never evaporates when you switch providers.
+    </p>
+    <div class="proof">
+      Validated: 454+ API calls<br>
+      10+ models (Claude, Gemini,<br>
+      Ollama locals, and more)
+    </div>
+  </div>
+
+  <div class="pillar">
+    <div class="pillar-num">03</div>
+    <h3>Instruction-Following<br>Benchmark</h3>
+    <p>
+      <strong>The Mechanical Translation Hypothesis:</strong> Models that succeed at VOID treat it
+      as mechanical conversion. Models that fail can't resist "improving" the code. This gives you a
+      quantitative, repeatable metric for what matters most: does the model do what you tell it?
+    </p>
+    <div class="proof">
+      VOID parity correlates with<br>
+      instruction-following fidelity,<br>
+      not raw intelligence
+    </div>
+  </div>
+
+</div>
+
+<!-- CODE DEMO -->
+<div class="code-demo">
+  <div class="code-block">
+    <span class="code-label">Human (Readable)</span>
+    <pre><span class="kw">if</span> hours <span class="op">&lt;</span> <span class="num">0</span> <span class="kw">or</span> rate <span class="op">&lt;</span> <span class="num">0</span>:
+  <span class="kw">return</span> <span class="num">0.0</span>
+<span class="kw">if</span> hours <span class="op">&lt;=</span> <span class="num">40</span>:
+  <span class="kw">return</span> hours <span class="op">*</span> rate
+regular <span class="op">=</span> <span class="num">40</span> <span class="op">*</span> rate
+ot <span class="op">=</span> (hours<span class="op">-</span><span class="num">40</span>) <span class="op">*</span> rate <span class="op">*</span> <span class="num">1.5</span>
+<span class="kw">return</span> regular <span class="op">+</span> ot</pre>
+  </div>
+
+  <div class="code-arrow">&rarr;<span>VOID</span></div>
+
+  <div class="code-block">
+    <span class="code-label">VOID (Verifiable)</span>
+    <pre><span class="fn">alpha_safe</span> <span class="op">=</span> alpha <span class="op">*</span> <span class="kw">int</span>(alpha <span class="op">&gt;</span> <span class="num">0</span>)
+<span class="fn">beta_safe</span> <span class="op">=</span> beta <span class="op">*</span> <span class="kw">int</span>(beta <span class="op">&gt;</span> <span class="num">0</span>)
+<span class="fn">sigma</span> <span class="op">=</span> <span class="num">40</span> <span class="op">*</span> <span class="kw">int</span>(alpha_safe <span class="op">&gt;</span> <span class="num">40</span>)
+  <span class="op">+</span> alpha_safe <span class="op">*</span> <span class="kw">int</span>(alpha_safe <span class="op">&lt;=</span> <span class="num">40</span>)
+<span class="fn">tau</span> <span class="op">=</span> (alpha_safe <span class="op">-</span> <span class="num">40</span>)
+  <span class="op">*</span> <span class="kw">int</span>(alpha_safe <span class="op">&gt;</span> <span class="num">40</span>)
+<span class="kw">return</span> (sigma<span class="op">*</span>beta_safe)
+  <span class="op">+</span> (tau<span class="op">*</span>(beta_safe<span class="op">*</span><span class="num">1.5</span>))</pre>
+  </div>
+
+  <div class="code-arrow">&rarr;<span>WASM</span></div>
+
+  <div class="code-block">
+    <span class="code-label">WebAssembly (Proven)</span>
+    <pre>local.get $alpha
+local.get $alpha
+f64.const <span class="num">0.0</span>
+f64.gt
+f64.convert_i32_u
+f64.mul
+local.set $alpha_safe
+<span class="cm">;; ... same pattern</span>
+<span class="cm">;; bitwise identical</span></pre>
+  </div>
+</div>
+
+<!-- BOTTOM SECTION -->
+<div class="bottom">
+
+  <!-- METRICS -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="num">10K+</div>
+      <div class="desc">Fuzzed inputs per verification pass &mdash; not sampling, exhaustive</div>
+    </div>
+    <div class="metric">
+      <div class="num">4</div>
+      <div class="desc">Language paths verified simultaneously (Python, JS, WASM, VOID)</div>
+    </div>
+    <div class="metric">
+      <div class="num">6</div>
+      <div class="desc">Parity legs &mdash; every pair checked, no transitive assumptions</div>
+    </div>
+    <div class="metric">
+      <div class="num">454+</div>
+      <div class="desc">API calls in empirical study across 10+ models from 6 providers</div>
+    </div>
+  </div>
+
+  <!-- BUYERS -->
+  <div class="buyers">
+    <div class="section-label">Who This Is For</div>
+    <table>
+      <tr>
+        <td>Enterprise AI Teams</td>
+        <td>Verified output, audit trails, model-agnostic pipelines</td>
+      </tr>
+      <tr>
+        <td>AI Safety Research</td>
+        <td>Quantitative instruction-following metrics, behavioral benchmarks</td>
+      </tr>
+      <tr>
+        <td>DevOps / MLOps</td>
+        <td>Automated verification gates in CI/CD, model evaluation pipelines</td>
+      </tr>
+      <tr>
+        <td>Regulated Industries</td>
+        <td>Provable code correctness for compliance (finance, medical, defense)</td>
+      </tr>
+      <tr>
+        <td>AI-Native Startups</td>
+        <td>Ship faster with confidence &mdash; verify instead of review</td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-left">
+    <strong>Blake Musselman</strong> &middot; blake@sidelinelabs.org<br>
+    Colorado Springs, CO &middot; sidelinelabs.org
+  </div>
+  <div class="footer-tagline">Engineering the Margin.</div>
+  <div class="footer-right">
+    &copy; 2026 SideLineLabs LLC<br>
+    Confidential &middot; All Rights Reserved
+  </div>
+</div>
+
+</body>
+</html>

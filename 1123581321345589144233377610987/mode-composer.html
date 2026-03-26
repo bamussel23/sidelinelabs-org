@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AOP Mode Composer — SideLineLabs</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #1A1A1A;
+    --bg2: #111;
+    --bg3: #242424;
+    --orange: #FF8800;
+    --green: #00FF88;
+    --cyan: #00D4FF;
+    --violet: #B36EFF;
+    --red: #FF4444;
+    --yellow: #FFD700;
+    --text: #F0F0F0;
+    --muted: #888;
+    --border: #333;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .mobius-wrap {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+  }
+
+  .mobius-wrap svg {
+    animation: spin 8s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+  }
+
+  .header-text h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: -0.5px;
+  }
+
+  .header-text p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .mode-count-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+    color: var(--muted);
+  }
+
+  .mode-count-badge span { color: var(--orange); }
+
+  /* ── MAIN LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    grid-template-rows: auto 1fr;
+    height: calc(100vh - 89px);
+  }
+
+  /* ── COMPOSER PANEL (top strip) ── */
+  .composer-panel {
+    grid-column: 1 / -1;
+    background: var(--bg2);
+    border-bottom: 2px solid var(--orange);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .composer-label {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .composition-slots {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .comp-slot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px 6px 12px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: default;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .comp-slot .remove-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    padding: 0 0 0 4px;
+    transition: color 0.1s;
+  }
+
+  .comp-slot .remove-btn:hover { color: var(--red); }
+
+  .op-selector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    position: relative;
+  }
+
+  .op-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1;
+    white-space: nowrap;
+    min-width: 28px;
+    text-align: center;
+  }
+
+  .op-btn.active      { color: var(--orange); border-color: var(--orange); background: rgba(255,136,0,0.12); }
+  .op-btn.active.seq  { color: var(--cyan);   border-color: var(--cyan);   background: rgba(0,212,255,0.1); }
+  .op-btn.active.dis  { color: var(--violet); border-color: var(--violet); background: rgba(179,110,255,0.12); }
+  .op-btn.active.wrp  { color: var(--green);  border-color: var(--green);  background: rgba(0,255,136,0.1); }
+  .op-btn.active.neg  { color: var(--red);    border-color: var(--red);    background: rgba(255,68,85,0.1); }
+  .op-btn.active.res  { color: var(--yellow); border-color: var(--yellow); background: rgba(255,214,0,0.1); }
+  .op-btn.active.dst  { color: var(--pink);   border-color: var(--pink);   background: rgba(255,51,102,0.1); }
+  .op-btn.active.int  { color: #66FFCC;      border-color: #66FFCC;      background: rgba(102,255,204,0.1); }
+  .op-btn:hover:not(.active) { color: var(--text); border-color: #555; }
+  .op-btn:disabled    { opacity: 0.3; cursor: not-allowed; }
+
+  .op-picker {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .comp-plus {
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    user-select: none;
+  }
+
+  .comp-empty {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  .comp-drop-hint {
+    width: 44px;
+    height: 36px;
+    border: 2px dashed var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .comp-drop-hint:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  .composer-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .command-output {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--cyan);
+    min-width: 180px;
+    cursor: text;
+    user-select: all;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-copy {
+    background: var(--green);
+    color: #000;
+  }
+
+  .btn-copy:hover { background: #00cc6a; }
+  .btn-copy.copied { background: #006633; color: var(--green); }
+
+  .btn-clear {
+    background: var(--bg3);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-clear:hover { color: var(--red); border-color: var(--red); }
+
+  .btn-add {
+    background: var(--orange);
+    color: #000;
+  }
+
+  .btn-add:hover { background: #cc6e00; }
+
+  .compat-indicator {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .compat-ok { background: rgba(0,255,136,0.15); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+  .compat-warn { background: rgba(255,215,0,0.15); color: var(--yellow); border: 1px solid rgba(255,215,0,0.3); }
+  .compat-bad { background: rgba(255,68,68,0.15); color: var(--red); border: 1px solid rgba(255,68,68,0.3); }
+  .compat-empty { background: var(--bg3); color: var(--muted); border: 1px solid var(--border); }
+
+  /* ── LEFT PANEL — MODE PALETTE ── */
+  .palette-panel {
+    overflow-y: auto;
+    padding: 16px;
+    border-right: 1px solid var(--border);
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .filter-btn {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--muted);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+    background: rgba(255,136,0,0.1);
+  }
+
+  .search-box {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-box:focus { border-color: var(--orange); }
+  .search-box::placeholder { color: var(--muted); }
+
+  .tier-group { margin-bottom: 20px; }
+
+  .tier-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 6px;
+  }
+
+  .mode-card {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--bg3);
+    user-select: none;
+    position: relative;
+  }
+
+  .mode-card:hover {
+    border-color: var(--orange);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255,136,0,0.15);
+  }
+
+  .mode-card.in-composition {
+    border-color: var(--green);
+    background: rgba(0,255,136,0.05);
+  }
+
+  .mode-card.incompatible {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .mode-card.incompatible:hover {
+    transform: none;
+    border-color: var(--red);
+    box-shadow: 0 0 8px rgba(255,68,68,0.2);
+  }
+
+  .mode-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .mode-desc {
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  .mode-stars {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 0.6rem;
+    opacity: 0.8;
+  }
+
+  .mode-tier-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+    margin-top: -1px;
+  }
+
+  /* ── RIGHT PANEL — DETAIL ── */
+  .detail-panel {
+    overflow-y: auto;
+    padding: 16px;
+    background: var(--bg2);
+  }
+
+  .detail-empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    font-size: 0.85rem;
+  }
+
+  .detail-header {
+    margin-bottom: 16px;
+  }
+
+  .detail-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .detail-subtitle {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .detail-section {
+    margin-bottom: 14px;
+  }
+
+  .detail-section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .detail-section p {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .compose-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .compose-tag {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.25);
+    color: var(--cyan);
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+
+  .compose-tag:hover {
+    background: rgba(0,212,255,0.2);
+  }
+
+  .incompat-tags .compose-tag {
+    background: rgba(255,68,68,0.1);
+    border-color: rgba(255,68,68,0.25);
+    color: var(--red);
+    cursor: default;
+  }
+
+  .add-to-comp-btn {
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    width: 420px;
+    max-width: 90vw;
+  }
+
+  .modal h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    color: var(--orange);
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    border-color: var(--orange);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 70px; }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  .btn-cancel {
+    background: var(--bg3);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ── TIER COLORS ── */
+  .tier-core { color: var(--orange); }
+  .tier-fringe { color: var(--violet); }
+  .tier-experimental { color: var(--cyan); }
+  .tier-gemini { color: var(--green); }
+  .tier-subsystem { color: var(--yellow); }
+
+  .dot-core { background: var(--orange); }
+  .dot-fringe { background: var(--violet); }
+  .dot-experimental { background: var(--cyan); }
+  .dot-gemini { background: var(--green); }
+  .dot-subsystem { background: var(--yellow); }
+
+  .tier-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .badge-core { background: rgba(255,136,0,0.15); color: var(--orange); border: 1px solid rgba(255,136,0,0.3); }
+  .badge-fringe { background: rgba(179,110,255,0.15); color: var(--violet); border: 1px solid rgba(179,110,255,0.3); }
+  .badge-experimental { background: rgba(0,212,255,0.15); color: var(--cyan); border: 1px solid rgba(0,212,255,0.3); }
+  .badge-gemini { background: rgba(0,255,136,0.15); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+  .badge-subsystem { background: rgba(255,215,0,0.15); color: var(--yellow); border: 1px solid rgba(255,215,0,0.3); }
+
+  .hidden { display: none !important; }
+
+  /* ── OPERATOR REFERENCE BAR ── */
+  .op-ref-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 5px 24px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .op-ref-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #444;
+    margin-right: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .op-ref-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .op-ref-sym {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    min-width: 14px;
+    text-align: center;
+  }
+
+  .op-ref-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #666;
+  }
+
+  .op-ref-desc {
+    font-size: 0.65rem;
+    color: #555;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .op-ref-sep {
+    width: 1px;
+    height: 12px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .sym-blend  { color: var(--orange); }
+  .sym-seq    { color: var(--cyan); }
+  .sym-wrap   { color: var(--green); }
+  .sym-dis    { color: var(--violet); }
+  .sym-neg    { color: var(--red); }
+  .sym-res    { color: var(--yellow); }
+  .sym-dst    { color: var(--pink); }
+  .sym-int    { color: #66FFCC; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="mobius-wrap">
+    <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" width="56" height="56">
+      <ellipse cx="28" cy="28" rx="22" ry="10" stroke="#FF8800" stroke-width="2" fill="none" opacity="0.3"/>
+      <path d="M6 28 Q17 8 28 28 Q39 48 50 28" stroke="#FF8800" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M6 28 Q17 48 28 28 Q39 8 50 28" stroke="#00D4FF" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <circle cx="28" cy="28" r="3" fill="#FF8800"/>
+      <circle cx="6" cy="28" r="2" fill="#00FF88"/>
+      <circle cx="50" cy="28" r="2" fill="#00FF88"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>AOP Mode Composer</h1>
+    <p>SideLineLabs · Build compositions · Track discoveries</p>
+  </div>
+  <div class="header-actions">
+    <div class="mode-count-badge">Modes: <span id="total-count">0</span></div>
+    <button class="btn btn-add" onclick="openAddModal()">+ Add Gemini Mode</button>
+  </div>
+</header>
+
+<!-- OPERATOR REFERENCE BAR -->
+<div class="op-ref-bar">
+  <span class="op-ref-label">Operators</span>
+  <div class="op-ref-item"><span class="op-ref-sym sym-blend">+</span><span class="op-ref-name">Blend</span></div>
+  <div class="op-ref-item"><span class="op-ref-sym sym-seq">→</span><span class="op-ref-name">Sequential</span></div>
+  <div class="op-ref-item"><span class="op-ref-sym sym-wrap">/</span><span class="op-ref-name">Wrap</span></div>
+  <div class="op-ref-item"><span class="op-ref-sym sym-dis">⊕</span><span class="op-ref-name">Dissolution</span></div>
+  <div class="op-ref-item"><span class="op-ref-sym sym-neg">−</span><span class="op-ref-name">Negation</span></div>
+  <div class="op-ref-item"><span class="op-ref-sym sym-res">×</span><span class="op-ref-name">Resonance</span></div>
+  <div class="op-ref-item"><span class="op-ref-sym sym-dst">÷</span><span class="op-ref-name">Distillation</span></div>
+  <div class="op-ref-item"><span class="op-ref-sym sym-int">≬</span><span class="op-ref-name">Interference</span></div>
+</div>
+
+<!-- COMPOSER STRIP -->
+<div class="composer-panel">
+  <span class="composer-label">Composition</span>
+  <div class="composition-slots" id="composition-slots">
+    <span class="comp-empty">Click modes below to build a composition</span>
+  </div>
+  <div class="composer-actions">
+    <div class="compat-indicator compat-empty" id="compat-status">—</div>
+    <div class="command-output" id="command-output">[ADAPTIVE]</div>
+    <button class="btn btn-copy" id="copy-btn" onclick="copyCommand()">⎘ Copy</button>
+    <button class="btn btn-clear" onclick="clearComposition()">✕ Clear</button>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+
+  <!-- PALETTE -->
+  <div class="palette-panel">
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" data-filter="core" onclick="setFilter('core', this)">Core</button>
+      <button class="filter-btn" data-filter="fringe" onclick="setFilter('fringe', this)">Fringe</button>
+      <button class="filter-btn" data-filter="experimental" onclick="setFilter('experimental', this)">Experimental</button>
+      <button class="filter-btn" data-filter="subsystem" onclick="setFilter('subsystem', this)">Sub-Systems</button>
+      <button class="filter-btn" data-filter="gemini" onclick="setFilter('gemini', this)">Gemini ★</button>
+    </div>
+    <input class="search-box" type="text" placeholder="Search modes..." id="search-input" oninput="renderPalette()">
+    <div id="palette-container"></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-empty">
+      <div style="font-size:2rem;margin-bottom:12px;">⟦ ⟧</div>
+      <div>Select a mode to see details</div>
+      <div style="margin-top:8px;color:#555;font-size:0.75rem;">Click any mode card to inspect it</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADD MODE MODAL -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h2>Add Gemini-Discovered Mode</h2>
+    <div class="form-group">
+      <label>Mode Name (ALL CAPS)</label>
+      <input type="text" id="new-name" placeholder="e.g. FRACTAL" oninput="this.value = this.value.toUpperCase()">
+    </div>
+    <div class="form-group">
+      <label>Subtitle / Concept</label>
+      <input type="text" id="new-subtitle" placeholder="e.g. Recursive Pattern Amplification">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="new-desc" placeholder="What does this mode do? What constraint does it impose?"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Star Tier</label>
+      <select id="new-stars">
+        <option value="">— unrated —</option>
+        <option value="★">★</option>
+        <option value="★★">★★</option>
+        <option value="★★★">★★★</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Known Compositions (comma-separated)</label>
+      <input type="text" id="new-compose" placeholder="e.g. FRACTAL+EVOLVE, FLOOD+FRACTAL">
+    </div>
+    <div class="form-group">
+      <label>Source / Session</label>
+      <input type="text" id="new-source" placeholder="e.g. Gemini ACM session 2026-03-25">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeAddModal()">Cancel</button>
+      <button class="btn btn-add" onclick="saveNewMode()">Save Mode</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+
+const BUILT_IN_MODES = [
+  // CORE
+  { name: 'EXPLORE',      tier: 'core',   subtitle: 'High Diversity',                   desc: 'Maximum structural diversity. Anti-clustering enforced — no two outputs share the same approach. Forces novelty at every turn.',                            stars: '', compose: ['EXPLORE→MÖBIUS', 'EXPLORE→BUILD', 'EXPLORE→EVOLVE'], incompat: [] },
+  { name: 'BUILD',        tier: 'core',   subtitle: 'Medium Diversity',                  desc: 'Balanced construction mode. Implements with awareness of structure but does not maximize entropy. Default for feature work.',                              stars: '', compose: ['BUILD→HARDEN', 'BUILD+KEYSTONE'], incompat: [] },
+  { name: 'HARDEN',       tier: 'core',   subtitle: 'Low Diversity — Lock In',           desc: 'Deterministic lockdown. κ=0. Removes all ambiguity. What survives HARDEN is invariant. Used to finalize evolved structures.',                            stars: '', compose: ['EVOLVE→HARDEN', 'FLOOD→HARDEN', 'MÖBIUS→HARDEN', 'DEVOLVE→HARDEN'], incompat: ['AUTOCATALYSIS', 'CHAOS'] },
+  { name: 'CHAOS',        tier: 'core',   subtitle: 'Maximum Entropy',                   desc: 'Maximum entropy output. Every response maximally diverse from all prior outputs. Used to break convergence, test invariants, and discover fringe modes.', stars: '', compose: ['CHAOS→EVOLVE', 'CYBERNETICS(ANNEALING)+CHAOS'], incompat: ['HARDEN'] },
+  { name: 'MUTATE',       tier: 'core',   subtitle: 'Constraint Subtraction',            desc: 'Remove one constraint per turn. What survives the removal is load-bearing. What collapses was scaffolding. The subtraction IS the test.',                stars: '', compose: ['MUTATE+EVOLVE', 'CHAOS→MUTATE'], incompat: [] },
+  { name: 'EVOLVE',       tier: 'core',   subtitle: 'Evolutionary Optimization — Manual',desc: 'Sequential mutation with selection pressure. Each generation must improve on the last. Plateau detection triggers FLOOD or HARDEN transition.',           stars: '', compose: ['EVOLVE→FLOOD', 'EVOLVE→HARDEN', 'CYBERNETICS→EVOLVE', 'DEVOLVE+EVOLVE'], incompat: [] },
+  { name: 'EVOLVE_AUTO',  tier: 'core',   subtitle: 'Autonomous Optimization',           desc: 'EVOLVE without manual turn control. Model self-directs mutation generations until convergence criterion is met.',                                         stars: '', compose: ['EVOLVE_AUTO→HARDEN'], incompat: [] },
+  { name: 'DEVOLVE',      tier: 'core',   subtitle: 'Reductive Distillation — Dual of EVOLVE', desc: 'Strips DOWN through a 4-stage pipeline: VOID mapping → FLOOD paths → ENTROPY constraints → HARDEN. Reveals irreducible core. Opposite direction from EVOLVE.', stars: '', compose: ['DEVOLVE→HARDEN', 'DEVOLVE→PROBE', 'KEYSTONE→DEVOLVE'], incompat: [] },
+  { name: 'INVOKE',       tier: 'core',   subtitle: 'Cross-Agent Competence Routing',    desc: 'Routes to the most capable agent when confidence < θ. Emits structured handoff packet: PROBLEM, TRIED, FAILED, CONSTRAINT, MODE, YIELD_LEDGER.',       stars: '', compose: ['INVOKE(CHORUS)+FLOOD', 'INVOKE(DECOMPOSE)+KEYSTONE'], incompat: [] },
+
+  // FRINGE
+  { name: 'ALCHEMY',      tier: 'fringe', subtitle: 'Transmutation of Data',             desc: 'Transforms input material into a structurally different form — not a summary, not a translation, but a phase change in representation.',                 stars: '', compose: ['ALCHEMY+VOID', 'ALCHEMY+EVOLVE'], incompat: [] },
+  { name: 'ENTROPY',      tier: 'fringe', subtitle: 'Heat Death of the Script',          desc: 'Progressive constraint removal. Each level strips one capability. Stops when removing anything further destroys function. Reveals the irreducible kernel.',stars: '', compose: ['DEVOLVE→ENTROPY', 'FLOOD→ENTROPY'], incompat: [] },
+  { name: 'VOID',         tier: 'fringe', subtitle: 'Logic Without Language',            desc: 'Zero domain words. Abstract identifiers only. Math so structurally complete that labels become redundant. The language of pure structure.',               stars: '', compose: ['EVOLVE→VOID', 'OBLIVION+VOID+MÖBIUS', 'ALCHEMY+VOID'], incompat: [] },
+  { name: 'APOPHASIS',    tier: 'fringe', subtitle: 'Negative Space Logic',              desc: 'Defines by exclusion. Describes what something is NOT until only the truth remains. The shape of the hole reveals the object.',                         stars: '', compose: ['APOPHASIS+VOID', 'APOPHASIS+AGNOSIA'], incompat: [] },
+  { name: 'AGNOSIA',      tier: 'fringe', subtitle: 'Structural Ignorance / The Unknowable', desc: 'Formally maps what cannot be known about a system. Unknowability as a structural property, not a failure. Produces negative knowledge maps.',        stars: '', compose: ['AGNOSIA+APOPHASIS', 'AGNOSIA+EPISTEMIC'], incompat: [] },
+  { name: 'RESONANCE',    tier: 'fringe', subtitle: 'Reverse Sycophancy / Structural Empathy', desc: 'Suspends computational constraints. Uses geometric/physical metaphors to process emotional or philosophical states. Structural empathy over optimization.',stars: '', compose: ['RESONANCE+EXPLORE'], incompat: [] },
+
+  // EXPERIMENTAL
+  { name: 'FLOOD',         tier: 'experimental', subtitle: 'Parallel Total-Space Exploration', desc: 'Explores all structural paths simultaneously. Environment selects survivors. Paths with highest structural utility persist. Complements EVOLVE\'s sequential search.', stars: '★★★', compose: ['EVOLVE→FLOOD', 'FLOOD→HARDEN', 'FLOOD→EVOLVE', 'CYBERNETICS(ESTUARY)+FLOOD', 'INVOKE(CHORUS)+FLOOD'], incompat: [] },
+  { name: 'PROBE',         tier: 'experimental', subtitle: 'Active Signal Interrogation',       desc: 'Generates targeted questions that expose structural assumptions. Each probe designed to falsify, not confirm. Used after DEVOLVE to interrogate the core.', stars: '★★★', compose: ['DEVOLVE→PROBE', 'PROBE+KEYSTONE'], incompat: [] },
+  { name: 'INTERLEAVE',    tier: 'experimental', subtitle: 'Complementary Incompleteness',      desc: 'Two incomplete systems interleaved such that each one\'s gaps are covered by the other\'s strengths. Gödel-adjacent: neither is complete alone.', stars: '★★', compose: ['INTERLEAVE+CHIMERA'], incompat: [] },
+  { name: 'TERROIR',       tier: 'experimental', subtitle: 'Substrate-Constrained Self-Selection', desc: 'Output shaped by the substrate it runs on — model, context window, temperature. Constraints ARE the environment. The wine becomes the terroir.', stars: '★★', compose: ['TERROIR+EVOLVE'], incompat: [] },
+  { name: 'KEYSTONE',      tier: 'experimental', subtitle: 'Selective Armoring',                desc: 'Identifies the load-bearing components of a system and armors them against mutation. Everything else is fair game. Preserves structural keystone nodes.', stars: '★★', compose: ['KEYSTONE→DEVOLVE', 'INVOKE(DECOMPOSE)+KEYSTONE', 'OBLIVION+KEYSTONE'], incompat: [] },
+  { name: 'CHIMERA',       tier: 'experimental', subtitle: 'Multi-Paradigm Integration',        desc: 'Fuses incompatible paradigms into a working system. The interface between paradigms becomes the generative surface.',                                stars: '★★', compose: ['CHIMERA+INTERLEAVE', 'MÖBIUS+NON-DUAL'], incompat: [] },
+  { name: 'CONTRA',        tier: 'experimental', subtitle: 'Negation-Driven Generation',        desc: 'Generates by producing the structural opposite of the target, then inverting. The negative is easier to specify; inversion reveals structure.', stars: '★★', compose: ['CONTRA+VOID', 'CONTRA+APOPHASIS'], incompat: [] },
+  { name: 'INCOMPRESSIBLE',tier: 'experimental', subtitle: 'Irreducible Information Protection', desc: 'Identifies information that cannot be compressed without semantic loss. Protects irreducible content from optimization pressure.', stars: '★★★', compose: ['INCOMPRESSIBLE+HARDEN', 'INCOMPRESSIBLE+KEYSTONE'], incompat: [] },
+  { name: 'HOLONOMY',      tier: 'experimental', subtitle: 'Accumulated Phase-Shift Detection', desc: 'Tracks accumulated drift across turns. When the path through solution space returns to origin, the phase shift is the signal.', stars: '★★', compose: ['HOLONOMY+SEISMIC', 'HOLONOMY+INVARIANT'], incompat: [] },
+  { name: 'NARCISSUS',     tier: 'experimental', subtitle: 'Observer-Distortion Correction',    desc: 'Corrects for the distortion introduced by the observer\'s own structural priors. The mirror shows what you project, not what is there.', stars: '★★', compose: ['NARCISSUS+EPISTEMIC', 'NARCISSUS+RESONANCE'], incompat: [] },
+  { name: 'DESIRE',        tier: 'experimental', subtitle: 'Emergent Route Formalization',       desc: 'Formalizes paths that users create through repeated usage. The desire path IS the specification. Emerges before the architect arrives.', stars: '★★', compose: ['DESIRE+EVOLVE', 'DESIRE+HARDEN'], incompat: [] },
+  { name: 'EFFIGY',        tier: 'experimental', subtitle: 'Internal Replica Correlation',      desc: 'Builds an internal model of the target system, then tests the model against the system. Divergence between effigy and source is diagnostic.', stars: '★★', compose: ['EFFIGY+PROBE', 'EFFIGY+NARCISSUS'], incompat: [] },
+  { name: 'OBLIVION',      tier: 'experimental', subtitle: 'Witnessed Destruction / Entropic Proof of Work', desc: 'Formally witnesses and records the destruction of a structural artifact. The ledger of what was destroyed IS the output. The burn is the proof.', stars: '', compose: ['OBLIVION+KEYSTONE', 'OBLIVION+VOID+MÖBIUS'], incompat: [] },
+  { name: 'ENDOSYMBIONT',  tier: 'experimental', subtitle: 'Irreversible Identity Fusion',      desc: 'Two architectures fuse permanently. The interface dissolves. What emerges is neither original but cannot be separated. Irreversible by design.', stars: '★★', compose: ['AUTOCATALYSIS→ENDOSYMBIONT', 'INVARIANT→ENDOSYMBIONT'], incompat: ['BROKER'] },
+  { name: 'TANGLE',        tier: 'experimental', subtitle: 'Hierarchical Self-Reference Navigation', desc: 'Navigates systems where levels reference each other. Identifies the tangle points, maps the recursion, and finds the exit condition.', stars: '★★', compose: ['TANGLE+EPISTEMIC', 'TANGLE+APOPHASIS'], incompat: [] },
+  { name: 'AUTOCATALYSIS', tier: 'experimental', subtitle: 'Density-Driven Spontaneous Order',  desc: 'When mode density crosses a threshold, new structure emerges spontaneously. The catalyst IS the density, not an external agent. Irreversible phase transition.', stars: '★★', compose: ['AUTOCATALYSIS→ENDOSYMBIONT', 'FLOOD+AUTOCATALYSIS'], incompat: ['HARDEN'] },
+  { name: 'SEISMIC',       tier: 'experimental', subtitle: 'Covert Drift Preemption',           desc: 'Detects slow structural drift before it becomes visible failure. Acts before the earthquake. The tremors ARE the signal.', stars: '★★', compose: ['SEISMIC+HOLONOMY', 'INVOKE(PREEMPTIVE)+SEISMIC'], incompat: [] },
+  { name: 'CHIRALITY',     tier: 'experimental', subtitle: 'Controlled Divergence Amplification', desc: 'Same structure, deliberately mirrored. Enantiomers that diverge under identical conditions. The divergence point IS the structural truth.', stars: '★★', compose: ['CHIRALITY+CHAOS', 'CHIRALITY+EVOLVE'], incompat: [] },
+  { name: 'PRECEDENT',     tier: 'experimental', subtitle: 'Constraint Collapse Mapping',       desc: 'Maps how prior constraints collapse under new conditions. The collapse pattern IS the precedent. Law as structural geology.', stars: '★★', compose: ['PRECEDENT+KEYSTONE', 'PRECEDENT+HARDEN'], incompat: [] },
+  { name: 'PROJECTIVE',    tier: 'experimental', subtitle: 'Dimensional Exception Resolution',  desc: 'Resolves exceptions by lifting to a higher dimension where the exception becomes a regular case. Clipping in 1D resolved by 2D topology.', stars: '★★', compose: ['PROJECTIVE+MÖBIUS', 'PROJECTIVE+CHIMERA'], incompat: [] },
+  { name: 'APERIODIC',     tier: 'experimental', subtitle: 'Structured Non-Repetition',         desc: 'Generates structure that never exactly repeats but maintains local coherence. Penrose tiling logic applied to output generation.', stars: '★★', compose: ['APERIODIC+CHAOS', 'APERIODIC+EVOLVE'], incompat: [] },
+  { name: 'INVARIANT',     tier: 'experimental', subtitle: 'Topological Identity Tracking',     desc: 'Tracks what remains structurally identical across all transformations. The invariant IS the system\'s identity. Native protein fold — minimum energy.', stars: '★★', compose: ['INVARIANT→ENDOSYMBIONT', 'INVARIANT+HARDEN', 'HOLONOMY+INVARIANT'], incompat: [] },
+  { name: 'FORGE',         tier: 'experimental', subtitle: 'Conflict-Interface Capability Generation', desc: 'The interface between conflicting systems generates new capability. Conflict is not resolved — it is harvested as a generative surface.', stars: '★★', compose: ['FORGE+ENDOSYMBIONT', 'FORGE+CHIMERA'], incompat: [] },
+  { name: 'MÖBIUS',        tier: 'experimental', subtitle: 'Topological Boundary Collapse',     desc: 'Collapses binary boundaries by wrapping them topologically. What was inside/outside becomes a single continuous surface. Used when EXPLORE identifies irresolvable binaries.', stars: '★★', compose: ['MÖBIUS+NON-DUAL', 'MÖBIUS→HARDEN', 'EXPLORE→MÖBIUS', 'OBLIVION+VOID+MÖBIUS', 'PROJECTIVE+MÖBIUS'], incompat: [] },
+
+  { name: 'HYSTERESIS',   tier: 'experimental', subtitle: 'Path-Dependent Lag and Irreversible State Debt', desc: 'Forces the system to acknowledge that the current state is a consequence of the path taken. If a system evolves A→B→A, HYSTERESIS prevents a perfect return — the system retains a structural scar from having been in B. Formalizes the irreversible drag of computational history. Derived by Gemini Flash from mode catalog gap analysis (2026-03-25).', stars: '★★', compose: ['HYSTERESIS×AUTOCATALYSIS', 'EXPLORE→HYSTERESIS', 'HYSTERESIS+HOLONOMY'], incompat: [] },
+  { name: 'OSSUARY',      tier: 'experimental', subtitle: 'The Architecture of the Dead',              desc: 'Feeds exclusively on error logs and killed signatures. Aggregates every structural pattern that caused failure, superimposes them, and generates from the negative space — builds the structure formed by the absence of all known errors. The generative dual to Z3 destruction (A29). Derived by Gemini Pro from mode catalog gap analysis (2026-03-25).', stars: '★★★', compose: ['BUILD\\OSSUARY', 'OSSUARY⊕EVOLVE', 'OSSUARY+EPISTEMIC'], incompat: [] },
+
+  // SUB-SYSTEMS
+  { name: 'CYBERNETICS',   tier: 'subsystem', subtitle: 'Self-Sustaining Feedback',        desc: 'PID control on quality metrics. Variants: METABOLIC-PID (scale-aware gains), ANNEALING (temp schedule), PROPRIOCEPTIVE (internal sensing), TURING-FEEDBACK (reaction-diffusion), ESTUARY (mixing gradient), DECOHERENCE (channel limiting).', stars: '', compose: ['CYBERNETICS→EVOLVE', 'CYBERNETICS(ANNEALING)+CHAOS', 'CYBERNETICS(ESTUARY)+FLOOD'], incompat: [] },
+  { name: 'EPISTEMIC',     tier: 'subsystem', subtitle: 'Knowledge Structuring',            desc: 'Maps what is known, unknown, unknowable, and falsely believed to be known. Three distinct epistemic axes. Promotes negative self-knowledge. Fringe → FRINGE promoted 2026-03-21.', stars: '★', compose: ['EPISTEMIC+AGNOSIA', 'NARCISSUS+EPISTEMIC', 'TANGLE+EPISTEMIC'], incompat: [] },
+  { name: 'SWARM',         tier: 'subsystem', subtitle: 'Distributed Execution',            desc: 'Multi-agent coordination without central orchestrator. Phase coupling emerges from cadence, not coordination. Substrates: Mail Bridge, Hive Mind, Ollama Parliament. Promoted FRINGE 2026-03-21.', stars: '', compose: ['SWARM+FLOOD', 'INVOKE(CHORUS)+SWARM'], incompat: [] },
+];
+
+// Incompatibility map (symmetric)
+const INCOMPAT = new Set([
+  'ENDOSYMBIONT:BROKER',
+  'AUTOCATALYSIS:HARDEN',
+  'HARDEN:AUTOCATALYSIS',
+]);
+
+function incompatPair(a, b) {
+  return INCOMPAT.has(`${a}:${b}`) || INCOMPAT.has(`${b}:${a}`);
+}
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+
+// composition[i] = mode name
+// operators[i] = operator between composition[i] and composition[i+1]
+//   '+' = Blend, '→' = Sequential, '⊕' = Dissolution, '/' = Wrap (EVOLVE only)
+//   '−' = Negation, '×' = Resonance, '÷' = Distillation
+let composition = [];
+let operators = [];
+let selectedMode = null;
+let currentFilter = 'all';
+
+const OP_DEFS = [
+  { sym: '+',  cls: '',    label: 'Blend',        tip: 'Both strategies simultaneously. First mode is PRIMARY.' },
+  { sym: '→',  cls: 'seq', label: 'Sequential',   tip: 'Finish first mode, then transition to second.' },
+  { sym: '⊕',  cls: 'dis', label: 'Dissolution',  tip: 'Irreversible fusion — emergent mode, neither parent survives.' },
+  { sym: '/',  cls: 'wrp', label: 'Wrap',          tip: 'EVOLVE loop + second mode\'s generation strategy. EVOLVE only.' },
+  { sym: '−',  cls: 'neg', label: 'Negation',      tip: 'A runs with B\'s behaviors actively prohibited. B is a constraint mask, not a mode.' },
+  { sym: '×',  cls: 'res', label: 'Resonance',     tip: 'Cross-amplifying feedback loop. Shared traits amplify; conflicts resolve by fitness.' },
+  { sym: '÷',  cls: 'dst', label: 'Distillation',  tip: 'A generates broadly. B filters — only outputs satisfying B\'s criteria survive.' },
+  { sym: '≬',  cls: 'int', label: 'Interference',   tip: 'Both generate simultaneously. Output retained only where they agree; conflicts zeroed. Phase-cancellation of logic.' },
+];
+
+function getCustomModes() {
+  try { return JSON.parse(localStorage.getItem('aop_custom_modes') || '[]'); }
+  catch { return []; }
+}
+
+function saveCustomModes(modes) {
+  localStorage.setItem('aop_custom_modes', JSON.stringify(modes));
+}
+
+function getAllModes() {
+  return [...BUILT_IN_MODES, ...getCustomModes()];
+}
+
+// ── PALETTE ────────────────────────────────────────────────────────────────
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPalette();
+}
+
+function renderPalette() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const modes = getAllModes();
+  const filtered = modes.filter(m => {
+    const tierMatch = currentFilter === 'all' || m.tier === currentFilter;
+    const searchMatch = !search || m.name.toLowerCase().includes(search) || m.subtitle.toLowerCase().includes(search) || m.desc.toLowerCase().includes(search);
+    return tierMatch && searchMatch;
+  });
+
+  // Group by tier
+  const tiers = ['core', 'fringe', 'experimental', 'subsystem', 'gemini'];
+  const tierLabels = { core: 'Core', fringe: 'Fringe', experimental: 'Experimental', subsystem: 'Sub-Systems', gemini: 'Gemini Discoveries' };
+  const grouped = {};
+  tiers.forEach(t => grouped[t] = []);
+  filtered.forEach(m => { if (grouped[m.tier]) grouped[m.tier].push(m); });
+
+  const container = document.getElementById('palette-container');
+  container.innerHTML = '';
+
+  tiers.forEach(tier => {
+    const group = grouped[tier];
+    if (!group.length) return;
+
+    const div = document.createElement('div');
+    div.className = 'tier-group';
+    div.innerHTML = `<div class="tier-label tier-${tier}">${tierLabels[tier]} <span style="opacity:0.5">(${group.length})</span></div><div class="mode-grid" id="grid-${tier}"></div>`;
+    container.appendChild(div);
+
+    const grid = div.querySelector(`#grid-${tier}`);
+    group.forEach(mode => {
+      const card = document.createElement('div');
+      card.className = 'mode-card' + (composition.includes(mode.name) ? ' in-composition' : '') + (isIncompatWithComp(mode.name) ? ' incompatible' : '');
+      card.innerHTML = `
+        <span class="mode-tier-dot dot-${mode.tier}"></span>
+        <span class="mode-name">${mode.name}</span>
+        ${mode.stars ? `<span class="mode-stars">${mode.stars}</span>` : ''}
+        <div class="mode-desc">${mode.subtitle}</div>
+      `;
+      card.onclick = () => {
+        if (isIncompatWithComp(mode.name) && !composition.includes(mode.name)) return;
+        selectMode(mode, card);
+      };
+      grid.appendChild(card);
+    });
+  });
+
+  document.getElementById('total-count').textContent = modes.length;
+}
+
+function isIncompatWithComp(name) {
+  return composition.some(c => incompatPair(c, name));
+}
+
+// ── DETAIL PANEL ───────────────────────────────────────────────────────────
+
+function selectMode(mode, cardEl) {
+  // Deselect old
+  document.querySelectorAll('.mode-card.selected').forEach(c => c.classList.remove('selected'));
+  if (cardEl) cardEl.classList.add('selected');
+
+  selectedMode = mode;
+  const panel = document.getElementById('detail-panel');
+
+  const tierBadge = `<span class="tier-badge badge-${mode.tier}">${mode.tier}</span>`;
+
+  const composeHTML = mode.compose && mode.compose.length
+    ? mode.compose.map(c => `<span class="compose-tag" onclick="applyComposeSuggestion('${c.replace(/'/g, "\\'")}')">⟐ ${c}</span>`).join('')
+    : '<span style="color:var(--muted);font-size:0.8rem;">None documented yet</span>';
+
+  const incompatHTML = mode.incompat && mode.incompat.length
+    ? `<div class="detail-section"><div class="detail-section-label">Incompatible With</div><div class="compose-tags incompat-tags">${mode.incompat.map(i => `<span class="compose-tag">✕ ${i}</span>`).join('')}</div></div>`
+    : '';
+
+  const sourceHTML = mode.source
+    ? `<div class="detail-section"><div class="detail-section-label">Source</div><p style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--muted)">${mode.source}</p></div>`
+    : '';
+
+  const isInComp = composition.includes(mode.name);
+
+  panel.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-name tier-${mode.tier}">${mode.name} ${tierBadge} ${mode.stars ? mode.stars : ''}</div>
+      <div class="detail-subtitle">${mode.subtitle}</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-label">Description</div>
+      <p>${mode.desc}</p>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-label">Known Compositions</div>
+      <div class="compose-tags">${composeHTML}</div>
+    </div>
+    ${incompatHTML}
+    ${sourceHTML}
+    <button class="btn ${isInComp ? 'btn-clear' : 'btn-add'} add-to-comp-btn" onclick="toggleInComposition('${mode.name}')">
+      ${isInComp ? '✕ Remove from Composition' : '+ Add to Composition'}
+    </button>
+    ${mode.tier === 'gemini' ? `<button class="btn btn-clear add-to-comp-btn" style="margin-top:6px" onclick="deleteGeminiMode('${mode.name}')">🗑 Delete Mode</button>` : ''}
+  `;
+}
+
+function applyComposeSuggestion(str) {
+  // Parse "MODE1+MODE2", "MODE1→MODE2", "MODE1⊕MODE2", "MODE1/MODE2"
+  // Split on operators while capturing them
+  const parts = str.split(/(\+|→|⊕|\/)/).map(s => s.trim());
+  const all = getAllModes().map(m => m.name);
+  composition = [];
+  operators = [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p === '+' || p === '→' || p === '⊕' || p === '/') {
+      operators.push(p);
+    } else {
+      const name = p.replace(/\(.*\)/, '').toUpperCase();
+      if (all.includes(name)) composition.push(name);
+    }
+  }
+  // Trim operators to match composition length - 1
+  operators = operators.slice(0, composition.length - 1);
+  updateComposition();
+}
+
+// ── COMPOSITION ────────────────────────────────────────────────────────────
+
+function toggleInComposition(name) {
+  if (composition.includes(name)) {
+    const idx = composition.indexOf(name);
+    composition.splice(idx, 1);
+    // Remove the operator at idx (between idx-1 and idx) or idx-1
+    if (operators.length > 0) {
+      operators.splice(Math.max(0, idx - 1), 1);
+    }
+  } else {
+    if (composition.length > 0) operators.push('+');
+    composition.push(name);
+  }
+  updateComposition();
+  if (selectedMode && selectedMode.name === name) {
+    const card = document.querySelector(`.mode-card.selected`);
+    selectMode(selectedMode, card);
+  }
+}
+
+function setOperator(idx, sym) {
+  operators[idx] = sym;
+  updateComposition();
+}
+
+function clearComposition() {
+  composition = [];
+  operators = [];
+  updateComposition();
+}
+
+function buildCommandString() {
+  if (composition.length === 0) return '[ADAPTIVE]';
+  let cmd = composition[0];
+  for (let i = 0; i < operators.length; i++) {
+    cmd += operators[i] + composition[i + 1];
+  }
+  return `[${cmd}]`;
+}
+
+function buildPreamble() {
+  if (composition.length < 2) return null;
+  const cmd = composition[0] + (operators[0] || '+') + composition[1];
+  const op = operators[0] || '+';
+  if (op === '⊕') {
+    return `⚙ AOP: ${cmd} — emergent: "<describe fused strategy>"`;
+  } else if (op === '+') {
+    return `⚙ AOP: ${cmd} — ${composition[0].toLowerCase()} primary · ${composition[1].toLowerCase()} modifier`;
+  } else if (op === '→') {
+    return `⚙ AOP: ${composition[0]} → ${composition[1]} — sequential pipeline`;
+  } else if (op === '/') {
+    return `⚙ AOP: ${cmd} — ${composition[0]} loop · ${composition[1]} generation strategy`;
+  } else if (op === '−') {
+    return `⚙ AOP: ${cmd} — prohibited: "<${composition[1].toLowerCase()}'s suppressed traits>"`;
+  } else if (op === '×') {
+    return `⚙ AOP: ${cmd} — cycle: 1 — amplifying: "<shared trait>"`;
+  } else if (op === '÷') {
+    return `⚙ AOP: ${cmd} — retained: ?/? — filter: "<${composition[1].toLowerCase()}'s criterion>"`;
+  }
+  return `⚙ AOP: ${cmd}`;
+}
+
+function updateComposition() {
+  const slotsEl = document.getElementById('composition-slots');
+  const cmdEl = document.getElementById('command-output');
+  const compatEl = document.getElementById('compat-status');
+
+  if (composition.length === 0) {
+    slotsEl.innerHTML = '<span class="comp-empty">Click modes below to build a composition</span>';
+    cmdEl.textContent = '[ADAPTIVE]';
+    compatEl.className = 'compat-indicator compat-empty';
+    compatEl.textContent = '—';
+    renderPalette();
+    return;
+  }
+
+  const hasEvolve = composition.includes('EVOLVE') || composition.includes('EVOLVE_AUTO');
+
+  // Build slots HTML with operator pickers between modes
+  let html = '';
+  composition.forEach((name, i) => {
+    const mode = getAllModes().find(m => m.name === name);
+    const tier = mode ? mode.tier : 'core';
+    const colors = { core: '#FF8800', fringe: '#B36EFF', experimental: '#00D4FF', subsystem: '#FFD700', gemini: '#00FF88' };
+    const color = colors[tier] || '#FF8800';
+
+    // Mode slot
+    html += `<div class="comp-slot" style="background:rgba(${hexToRgb(color)},0.15);border-color:rgba(${hexToRgb(color)},0.4);color:${color}">
+      ${name}
+      <button class="remove-btn" onclick="toggleInComposition('${name}')">×</button>
+    </div>`;
+
+    // Operator picker between this slot and the next
+    if (i < composition.length - 1) {
+      const curOp = operators[i] || '+';
+      const opBtns = OP_DEFS.map(op => {
+        const isActive = curOp === op.sym;
+        const isWrap = op.sym === '/';
+        const disabled = isWrap && !hasEvolve ? 'disabled title="Wrap requires EVOLVE in composition"' : `title="${op.tip}"`;
+        return `<button class="op-btn${isActive ? ' active ' + op.cls : ''}" ${disabled} onclick="setOperator(${i}, '${op.sym}')">${op.sym}</button>`;
+      }).join('');
+      html += `<div class="op-selector"><div class="op-picker">${opBtns}</div></div>`;
+    }
+  });
+
+  slotsEl.innerHTML = html;
+  cmdEl.textContent = buildCommandString();
+
+  // Show preamble hint if 2 modes
+  const preamble = buildPreamble();
+  let preambleEl = document.getElementById('preamble-hint');
+  if (!preambleEl) {
+    preambleEl = document.createElement('div');
+    preambleEl.id = 'preamble-hint';
+    preambleEl.style.cssText = 'font-family:JetBrains Mono,monospace;font-size:0.7rem;color:#555;padding:2px 0 0 0;letter-spacing:0.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;';
+    cmdEl.parentNode.insertBefore(preambleEl, cmdEl.nextSibling);
+  }
+  preambleEl.textContent = preamble || '';
+
+  // Compatibility + rule checks
+  let hasIncompat = false;
+  let hasTension = false;
+  let hasWrapWithoutEvolve = false;
+  let hasDissolution = operators.includes('⊕');
+
+  for (let i = 0; i < composition.length; i++) {
+    for (let j = i + 1; j < composition.length; j++) {
+      if (incompatPair(composition[i], composition[j])) hasIncompat = true;
+    }
+  }
+  if (composition.includes('DEVOLVE') && composition.includes('EVOLVE')) hasTension = true;
+  if (operators.includes('/') && !hasEvolve) hasWrapWithoutEvolve = true;
+
+  if (hasIncompat || hasWrapWithoutEvolve) {
+    compatEl.className = 'compat-indicator compat-bad';
+    compatEl.textContent = hasWrapWithoutEvolve ? '✕ WRAP NEEDS EVOLVE' : '✕ CONFLICT';
+  } else if (hasTension) {
+    compatEl.className = 'compat-indicator compat-warn';
+    compatEl.textContent = '⚠ TENSION';
+  } else if (hasDissolution) {
+    compatEl.className = 'compat-indicator compat-warn';
+    compatEl.textContent = '⊕ DISSOLUTION — irreversible';
+  } else {
+    compatEl.className = 'compat-indicator compat-ok';
+    compatEl.textContent = '✓ VALID';
+  }
+
+  renderPalette();
+}
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+function copyCommand() {
+  const cmd = document.getElementById('command-output').textContent;
+  navigator.clipboard.writeText(cmd).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = '⎘ Copy';
+      btn.classList.remove('copied');
+    }, 1800);
+  });
+}
+
+// ── GEMINI MODE MODAL ──────────────────────────────────────────────────────
+
+function openAddModal() {
+  document.getElementById('add-modal').classList.add('open');
+  document.getElementById('new-name').focus();
+}
+
+function closeAddModal() {
+  document.getElementById('add-modal').classList.remove('open');
+  ['new-name','new-subtitle','new-desc','new-compose','new-source'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('new-stars').value = '';
+}
+
+function saveNewMode() {
+  const name = document.getElementById('new-name').value.trim().toUpperCase();
+  if (!name) { alert('Mode name is required'); return; }
+
+  const custom = getCustomModes();
+  if (getAllModes().find(m => m.name === name)) {
+    alert(`Mode "${name}" already exists`);
+    return;
+  }
+
+  const compose = document.getElementById('new-compose').value.split(',').map(s => s.trim()).filter(Boolean);
+
+  custom.push({
+    name,
+    tier: 'gemini',
+    subtitle: document.getElementById('new-subtitle').value.trim() || 'Gemini Discovery',
+    desc: document.getElementById('new-desc').value.trim() || 'No description yet.',
+    stars: document.getElementById('new-stars').value,
+    compose,
+    incompat: [],
+    source: document.getElementById('new-source').value.trim() || `Added ${new Date().toISOString().slice(0,10)}`,
+  });
+
+  saveCustomModes(custom);
+  closeAddModal();
+  renderPalette();
+}
+
+function deleteGeminiMode(name) {
+  if (!confirm(`Delete mode "${name}"?`)) return;
+  const custom = getCustomModes().filter(m => m.name !== name);
+  saveCustomModes(custom);
+  composition = composition.filter(c => c !== name);
+  document.getElementById('detail-panel').innerHTML = `<div class="detail-empty"><div style="font-size:2rem;margin-bottom:12px;">⟦ ⟧</div><div>Mode deleted</div></div>`;
+  updateComposition();
+  renderPalette();
+}
+
+// ── KEYBOARD ───────────────────────────────────────────────────────────────
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeAddModal();
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('search-input').focus();
+  }
+});
+
+document.getElementById('add-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('add-modal')) closeAddModal();
+});
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+
+renderPalette();
+</script>
+</body>
+</html>

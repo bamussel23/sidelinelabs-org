@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MITRE Application — Blake A. Musselman</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #7B2FFF;
+    --accent-light: #A06BFF;
+    --accent-dark: #4A1A99;
+    --void: #0D0D0D;
+    --near: #100D1A;
+    --char: #1E1A2E;
+    --mid: #6B5A8A;
+    --off: #F8F5FF;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: #0C0A14;
+    color: var(--white);
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .packet-header {
+    background: linear-gradient(135deg, #0C0A14 0%, #130D24 100%);
+    border-bottom: 3px solid var(--accent);
+    padding: 48px 48px 36px;
+  }
+
+  .sll-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sll-eyebrow .sll-name { color: #00FF88; }
+  .sll-eyebrow .sep { color: var(--char); }
+
+  .company-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+
+  .role-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--accent-light);
+    margin-bottom: 8px;
+  }
+
+  .role-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--mid);
+    margin-bottom: 16px;
+  }
+
+  .header-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border: 1px solid rgba(123,47,255,0.35);
+    color: var(--accent-light);
+    border-radius: 2px;
+  }
+
+  .mitre-badge {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 6px 14px;
+    background: rgba(123,47,255,0.1);
+    border: 1px solid rgba(123,47,255,0.25);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-light);
+    letter-spacing: 0.06em;
+  }
+
+  .nav-tabs {
+    background: rgba(0,0,0,0.5);
+    border-bottom: 1px solid var(--char);
+    padding: 0 48px;
+    display: flex;
+  }
+  .nav-tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mid);
+    padding: 14px 20px;
+    border-bottom: 2px solid transparent;
+  }
+  .nav-tab:first-child { border-bottom-color: var(--accent); color: var(--accent-light); }
+
+  .content { padding: 48px; }
+
+  .section { margin-bottom: 48px; }
+
+  .section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent-light);
+    border-bottom: 1px solid rgba(123,47,255,0.2);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+
+  /* Why MITRE Table */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .compare-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(123,47,255,0.2);
+  }
+  .compare-table th:first-child { color: var(--accent-light); background: rgba(123,47,255,0.08); }
+  .compare-table th:last-child { color: var(--mid); background: rgba(255,255,255,0.02); }
+  .compare-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: #BBBBBB;
+    font-size: 12.5px;
+    vertical-align: top;
+  }
+  .compare-table td:first-child { color: #DDDDDD; }
+  .compare-table tr:last-child td { border-bottom: none; }
+
+  .letter-wrap {
+    background: rgba(123,47,255,0.03);
+    border: 1px solid var(--char);
+    border-left: 3px solid var(--accent);
+    padding: 36px 40px;
+    border-radius: 2px;
+  }
+  .letter-date { font-size: 13px; color: var(--mid); margin-bottom: 4px; }
+  .letter-from {
+    font-size: 13px;
+    color: #CCCCCC;
+    margin-bottom: 24px;
+    line-height: 1.7;
+  }
+  .letter-to {
+    font-size: 13px;
+    color: #CCCCCC;
+    margin-bottom: 24px;
+    line-height: 1.7;
+  }
+  .letter-re {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+  .letter-body p { margin-bottom: 16px; color: #CCCCCC; font-size: 14px; line-height: 1.8; }
+  .letter-body strong { color: var(--white); }
+  .letter-signature { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--char); }
+  .letter-signature p { margin-bottom: 4px; color: #ccc; }
+  .sig-name { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 700; color: var(--white) !important; margin-top: 8px; }
+  .sig-title { color: var(--accent-light) !important; font-size: 13px; }
+  .sig-contact { color: var(--mid) !important; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+
+  .role-block { margin-bottom: 28px; }
+  .role-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; flex-wrap: wrap; gap: 4px; }
+  .role-name-text { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; color: var(--white); }
+  .role-period { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-light); }
+  .role-company { font-size: 12px; color: var(--mid); margin-bottom: 10px; font-style: italic; }
+  .bullet-list { list-style: none; padding: 0; }
+  .bullet-list li {
+    padding: 6px 0 6px 18px;
+    position: relative;
+    color: #BBBBBB;
+    font-size: 13.5px;
+    line-height: 1.65;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .bullet-list li::before { content: '▸'; position: absolute; left: 0; color: var(--accent-light); font-size: 10px; top: 8px; }
+
+  .tp-grid { display: flex; flex-direction: column; gap: 16px; }
+  .tp-card { background: rgba(0,0,0,0.4); border: 1px solid var(--char); border-radius: 2px; overflow: hidden; }
+  .tp-question {
+    background: rgba(123,47,255,0.08);
+    border-bottom: 1px solid rgba(123,47,255,0.15);
+    padding: 10px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-light);
+  }
+  .tp-answer { padding: 16px; color: #CCCCCC; font-size: 13.5px; line-height: 1.75; }
+  .tp-answer strong { color: var(--white); }
+
+  /* Questions */
+  .question-block { margin-bottom: 20px; background: rgba(0,0,0,0.3); border: 1px solid var(--char); border-radius: 2px; overflow: hidden; }
+  .q-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    color: var(--white);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 2px;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 14px 16px;
+    background: rgba(123,47,255,0.06);
+    border-bottom: 1px solid rgba(123,47,255,0.12);
+    gap: 10px;
+  }
+  .q-title { font-size: 13.5px; font-weight: 600; color: var(--white); }
+  .q-body { padding: 14px 16px; color: #BBBBBB; font-size: 13px; line-height: 1.75; font-style: italic; }
+  .q-why { padding: 8px 16px 14px; font-size: 12px; color: var(--mid); border-top: 1px solid rgba(255,255,255,0.04); }
+  .q-why strong { color: var(--accent-light); }
+
+  /* Clearance */
+  .clearance-box {
+    background: rgba(123,47,255,0.05);
+    border: 1px solid rgba(123,47,255,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .clearance-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-light);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .clearance-box p { color: #BBBBBB; font-size: 13px; line-height: 1.7; margin-bottom: 8px; }
+  .clearance-box strong { color: var(--white); }
+  .mitigating-list { list-style: none; padding: 0; margin-top: 10px; }
+  .mitigating-list li {
+    padding: 5px 0 5px 18px;
+    position: relative;
+    color: #BBBBBB;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .mitigating-list li::before { content: '✓'; position: absolute; left: 0; color: #00FF88; font-size: 11px; top: 6px; }
+
+  /* Salary */
+  .salary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .salary-card {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--char);
+    border-radius: 2px;
+    padding: 14px 16px;
+  }
+  .salary-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mid); margin-bottom: 6px; }
+  .salary-value { font-size: 15px; font-weight: 700; color: var(--white); }
+  .salary-note { font-size: 12px; color: #888; margin-top: 4px; }
+
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--char);
+    border-radius: 2px;
+    font-size: 13.5px; color: #CCCCCC;
+  }
+  .checkbox { width: 16px; height: 16px; min-width: 16px; border: 1.5px solid var(--accent); border-radius: 2px; margin-top: 1px; display: inline-block; }
+  .check-link { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-light); text-decoration: none; word-break: break-all; }
+
+  .packet-footer {
+    background: rgba(0,0,0,0.5);
+    border-top: 1px solid var(--char);
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-mark { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--mid); }
+  .footer-mark .sll { color: #00FF88; }
+  .footer-tagline { font-size: 11px; color: var(--char); font-style: italic; }
+
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; color: #1A1A1A; font-size: 11.5px; max-width: 100%; }
+    .packet-header { background: #fff !important; border-bottom: 3px solid #7B2FFF !important; padding: 24px 32px 20px; }
+    .sll-eyebrow { color: #666 !important; }
+    .sll-eyebrow .sll-name { color: #006633 !important; }
+    .company-name { color: #1A1A1A !important; font-size: 36px; }
+    .role-title { color: #4A1A99 !important; font-size: 14px; }
+    .role-subtitle { color: #666 !important; }
+    .tag { border-color: #7B2FFF !important; color: #4A1A99 !important; }
+    .mitre-badge { background: #f5f0ff !important; border-color: #c4a8ff !important; color: #4A1A99 !important; }
+    .nav-tabs { display: none; }
+    .content { padding: 24px 32px; }
+    .section-title { color: #4A1A99 !important; border-bottom-color: #7B2FFF !important; }
+    .compare-table th:first-child { background: #f5f0ff !important; color: #4A1A99 !important; }
+    .compare-table th:last-child { background: #fafafa !important; color: #666 !important; }
+    .compare-table td, .bullet-list li, .tp-answer, .check-item, .clearance-box p, .q-body { color: #333 !important; }
+    .compare-table td:first-child, .role-name-text, .letter-body strong { color: #1A1A1A !important; }
+    .letter-wrap { background: #fff !important; border-color: #ddd !important; border-left-color: #7B2FFF !important; padding: 24px 28px; }
+    .letter-from, .letter-to, .letter-body p { color: #333 !important; }
+    .letter-re { color: #1A1A1A !important; }
+    .letter-date { color: #666 !important; }
+    .letter-signature { border-top-color: #ddd !important; }
+    .sig-name { color: #1A1A1A !important; }
+    .sig-title { color: #4A1A99 !important; }
+    .sig-contact { color: #666 !important; }
+    .tp-card { background: #fff !important; border-color: #ddd !important; }
+    .tp-question { background: #f5f0ff !important; border-bottom-color: #c4a8ff !important; color: #4A1A99 !important; }
+    .role-period { color: #4A1A99 !important; }
+    .role-company { color: #666 !important; }
+    .bullet-list li::before { color: #7B2FFF !important; }
+    .question-block { background: #fff !important; border-color: #ddd !important; }
+    .q-number { background: #7B2FFF !important; }
+    .q-header { background: #f5f0ff !important; border-bottom-color: #c4a8ff !important; }
+    .q-title { color: #1A1A1A !important; }
+    .q-why { color: #666 !important; border-top-color: #f0f0f0 !important; }
+    .q-why strong { color: #4A1A99 !important; }
+    .clearance-box { background: #f5f0ff !important; border-color: #c4a8ff !important; border-left-color: #7B2FFF !important; }
+    .clearance-title { color: #4A1A99 !important; }
+    .clearance-box strong { color: #1A1A1A !important; }
+    .mitigating-list li { color: #333 !important; }
+    .mitigating-list li::before { color: #006633 !important; }
+    .salary-card { background: #fff !important; border-color: #ddd !important; }
+    .salary-label { color: #666 !important; }
+    .salary-value { color: #1A1A1A !important; }
+    .salary-note { color: #666 !important; }
+    .check-item { background: #fff !important; border-color: #ddd !important; }
+    .checkbox { border-color: #7B2FFF !important; }
+    .check-link { color: #4A1A99 !important; }
+    .packet-footer { background: #fff !important; border-top-color: #ddd !important; }
+    .footer-mark { color: #999 !important; }
+    .footer-mark .sll { color: #006633 !important; }
+    .section { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="packet-header">
+  <div class="sll-eyebrow">
+    <span class="sll-name">//SideLineLabs//</span>
+    <span class="sep">·</span>
+    <span>Application Packet</span>
+    <span class="sep">·</span>
+    <span>March 13, 2026</span>
+  </div>
+  <h1 class="company-name">MITRE</h1>
+  <p class="role-title">Senior AI/ML Engineer</p>
+  <p class="role-subtitle">Colorado Springs, CO · National Security Engineering Center (FFRDC)</p>
+  <div class="header-tags">
+    <span class="tag">FFRDC Research</span>
+    <span class="tag">Formal Verification</span>
+    <span class="tag">AI Safety</span>
+    <span class="tag">Empirical Study</span>
+    <span class="tag">Defense AI</span>
+    <span class="tag">Navy Veteran</span>
+  </div>
+  <div class="mitre-badge">No profit motive · Public interest charter · Research autonomy</div>
+</header>
+
+<div class="nav-tabs">
+  <div class="nav-tab">Cover Letter</div>
+  <div class="nav-tab">Resume</div>
+  <div class="nav-tab">Talking Points</div>
+  <div class="nav-tab">Questions</div>
+  <div class="nav-tab">Clearance</div>
+  <div class="nav-tab">Checklist</div>
+</div>
+
+<div class="content">
+
+  <!-- Why MITRE Over a Contractor -->
+  <section class="section">
+    <h2 class="section-title">Why MITRE Over a Contractor</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th>MITRE (FFRDC)</th><th>Defense Contractor</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>No profit motive — pure research</td><td>Billable hours and contract margins</td></tr>
+        <tr><td>Trusted advisor to government</td><td>Vendor competing for contracts</td></tr>
+        <tr><td>Can recommend any vendor's solution</td><td>Must push own products</td></tr>
+        <tr><td>Publishes open frameworks (ATT&amp;CK, CVE, CWE)</td><td>Proprietary everything</td></tr>
+        <tr><td>Research autonomy and independent R&amp;D budget</td><td>Research tied to contract scope</td></tr>
+        <tr><td>Mission-driven culture</td><td>Shareholder-driven culture</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Cover Letter -->
+  <section class="section">
+    <h2 class="section-title">Cover Letter</h2>
+    <div class="letter-wrap">
+      <p class="letter-date">March 13, 2026</p>
+      <p class="letter-from">
+        Blake A. Musselman<br>
+        blake@sidelinelabs.org · 719-453-5815 · Colorado Springs, CO<br>
+        github.com/bamussel23
+      </p>
+      <p class="letter-to">
+        Hiring Manager<br>
+        The MITRE Corporation<br>
+        Colorado Springs, CO
+      </p>
+      <p class="letter-re">Re: Senior AI/ML Engineer — Colorado Springs</p>
+      <div class="letter-body">
+        <p>Dear Hiring Team,</p>
+        <p>I am writing to express my interest in joining MITRE as a Senior AI/ML Engineer at your Colorado Springs site. MITRE's mission — solving problems for a safer world without commercial conflicts of interest — resonates deeply with someone who founded an AI engineering company on the principle that "AI is a tool, not an authority" and that every claim must be backed by reproducible evidence.</p>
+        <p><strong>Research rigor, not demos.</strong> At SideLineLabs LLC, I designed and executed a 554+ API call empirical study benchmarking 13 large language models across behavioral compliance metrics. This was not a marketing exercise — it was controlled experimentation with documented methodology, honest reporting of negative results, and a published failure taxonomy. The study identified the "Mechanical Translation Hypothesis": that LLM output quality correlates with instruction-following fidelity rather than model scale. This kind of empirical discipline — hypothesize, test, measure, publish — is the foundation I would bring to MITRE's research programs.</p>
+        <p><strong>Formal verification for safety-critical systems.</strong> I built the Parity Gate framework: a formal verification pipeline for AI-generated code using Z3 SMT solvers. It includes 10,000-input fuzz suites, Z3 proofs of functional equivalence, and a WASM binary (QuadGate) that enforces verification across four execution paths. Separately, I built the Vishnu Engine — an NLP-to-SMT constraint extraction system that converts natural language specifications into Z3-verifiable formal constraints (81 tests, all passing). These tools directly address the challenge MITRE faces in validating AI systems for government deployment: how do you prove that an AI-generated artifact does what the specification says it should?</p>
+        <p><strong>Multi-model orchestration at scale.</strong> I built the Singularity Compiler (3 LLM backends — Claude, Ollama, Gemini — with automated testing and a 10-model gauntlet) and the Night Watchman daemon (autonomous task routing with health monitoring, failover, and event-driven architecture). I operate daily across Claude, GPT, Gemini, and local models (Llama, Qwen, Gemma). I understand how these systems fail, not just how they succeed — a perspective essential for defense and national security applications.</p>
+        <p><strong>Government and military culture.</strong> As a Navy Hospital Corpsman embedded with the United States Marine Corps at MCB Quantico, I provided direct patient care in a high-volume military medical environment. I understand the chain of command, the importance of documentation, and the culture of service that drives MITRE's workforce.</p>
+        <p><strong>Independent research capability.</strong> I founded SideLineLabs LLC and built its entire technical infrastructure as a solo founder. I have authored 30+ custom Claude Code skills, designed inter-agent communication protocols, and built automated evaluation pipelines. I am not waiting for someone to hand me a research agenda; I build them.</p>
+        <p>MITRE's public interest charter means you can take risks where others cannot. I would welcome the opportunity to bring empirical rigor, formal methods expertise, and multi-model orchestration capability to your Colorado Springs team — particularly in support of the Missile Defense Agency or AI/ML programs where verification and validation are not optional.</p>
+      </div>
+      <div class="letter-signature">
+        <p>Respectfully,</p>
+        <p class="sig-name">Blake A. Musselman</p>
+        <p class="sig-title">Founder, SideLineLabs LLC · Navy Veteran</p>
+        <p class="sig-contact">blake@sidelinelabs.org · 719-453-5815</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resume Bullets -->
+  <section class="section">
+    <h2 class="section-title">Tailored Resume Bullets — MITRE Version</h2>
+    <div class="role-block">
+      <div class="role-header">
+        <span class="role-name-text">Founder &amp; AI Engineer — SideLineLabs LLC</span>
+        <span class="role-period">2025–Present</span>
+      </div>
+      <p class="role-company">Colorado Springs, CO</p>
+      <ul class="bullet-list">
+        <li>Designed and executed a 554+ API call empirical study benchmarking 13 LLMs across behavioral compliance and instruction fidelity — controlled methodology with documented failure taxonomy, negative result reporting, and reproducible test harnesses</li>
+        <li>Built NLP-to-SMT constraint extraction engine (Vishnu Engine) converting natural language specifications into Z3-verifiable formal constraints — 81-test suite, all passing — directly applicable to specification validation in safety-critical government systems</li>
+        <li>Developed formal verification pipeline (Parity Gate) for AI-generated code using Z3 SMT proofs, 10K-input fuzz testing, and WASM binary enforcement across 4 execution paths — proved functional equivalence at proof level</li>
+        <li>Architected multi-backend LLM compiler (Singularity Compiler) coordinating 3 API providers (Claude, Ollama, Gemini) with automated testing, cross-model evaluation, and a 10-model gauntlet — 33 tests, all passing</li>
+        <li>Built autonomous task routing daemon (Night Watchman) with multi-model agent coordination, health monitoring, failover logic, and event-driven architecture for unattended AI operations</li>
+        <li>Operate daily across 6 model families (Claude, GPT, Gemini, Llama, Qwen, Gemma) via API, CLI, and local inference — deep understanding of model failure modes, capability boundaries, and behavioral differences across architectures</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Talking Points -->
+  <section class="section">
+    <h2 class="section-title">Interview Talking Points</h2>
+    <div class="tp-grid">
+      <div class="tp-card">
+        <div class="tp-question">Empirical Rigor as a Research Methodology</div>
+        <div class="tp-answer">"My 554-call empirical study wasn't about finding the 'best' model — it was about building a reproducible methodology for evaluating LLM behavioral compliance. I documented negative results, published a failure taxonomy, and identified the Mechanical Translation Hypothesis: output quality tracks instruction fidelity, not model scale. At MITRE, where recommendations to government sponsors must be defensible, I'd bring that same commitment to evidence-based evaluation — no hand-waving, no cherry-picked results."</div>
+      </div>
+      <div class="tp-card">
+        <div class="tp-question">Formal Verification for Government AI Systems</div>
+        <div class="tp-answer">"The core question in deploying AI for defense is: how do you prove it does what the spec says? My Vishnu Engine converts natural language specifications into Z3 SMT constraints — it's an NLP-to-formal-methods pipeline. Combined with the Parity Gate (Z3 proofs + 10K-input fuzz + WASM enforcement), I've built a verification stack that addresses exactly the kind of trust problem MITRE faces when advising government sponsors on AI adoption. Not theoretical — the tools exist, they're tested, and they work."</div>
+      </div>
+      <div class="tp-card">
+        <div class="tp-question">Multi-Model Orchestration and Failure Analysis</div>
+        <div class="tp-answer">"I don't just know how to call an API — I operate across 6 model families daily and understand where each one breaks. I built the Singularity Compiler to stress-test cross-model translation, and the 10-model gauntlet revealed that weaker models fail in predictable ways — they can't resist 'improving' the code. For MITRE's work on AI safety and evaluation, understanding failure modes is more valuable than understanding success cases."</div>
+      </div>
+      <div class="tp-card">
+        <div class="tp-question">Military Background and Government Culture Fit</div>
+        <div class="tp-answer">"I was a Navy Hospital Corpsman embedded with the Marines at Quantico — I provided direct patient care in a military medical environment where documentation, precision, and chain of command aren't optional. That experience gave me an intuitive understanding of how government organizations operate and why institutional trust matters. MITRE's 'Mission First, People Always' isn't a slogan to me — it's the culture I was trained in."</div>
+      </div>
+      <div class="tp-card">
+        <div class="tp-question">Independent Research Capability</div>
+        <div class="tp-answer">"I founded SideLineLabs, built the entire technical stack, and executed a research program that would be respectable output for a small team — as a solo founder. I'm not waiting for someone to define the problem. At MITRE, where researchers are expected to identify emerging challenges and propose solutions, I'd bring the same initiative: see the gap, build the tool, validate it empirically, and document the findings."</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Questions to Ask -->
+  <section class="section">
+    <h2 class="section-title">Questions to Ask MITRE</h2>
+
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-number">1</span>
+        <span class="q-title">Research Autonomy</span>
+      </div>
+      <div class="q-body">"MITRE invests in 200+ independent research projects annually. How much latitude does a Colorado Springs-based engineer have to propose and lead an independent research effort — particularly in AI verification and evaluation methodology? What does the path from proposal to funded project look like?"</div>
+    </div>
+
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-number">2</span>
+        <span class="q-title">Cross-Center Collaboration</span>
+      </div>
+      <div class="q-body">"MITRE operates across multiple FFRDCs and sites. For AI/ML work in Colorado Springs — particularly supporting MDA or Space Command — how much collaboration happens with the Bedford or McLean teams? Is there a formal mechanism for cross-site research partnerships, or is it more organic?"</div>
+    </div>
+
+    <div class="question-block">
+      <div class="q-header">
+        <span class="q-number">3</span>
+        <span class="q-title">AI Safety and Evaluation Standards</span>
+      </div>
+      <div class="q-body">"MITRE has been involved in defining AI evaluation frameworks for the government. Where do you see the biggest gap right now between what AI systems can do and what the government can verify they do reliably? I'm particularly interested in whether formal methods (SMT solvers, model checking) are gaining traction in your AI assurance work, or if the community is still primarily using empirical benchmarks."</div>
+    </div>
+  </section>
+
+  <!-- Security Clearance -->
+  <section class="section">
+    <h2 class="section-title">Security Clearance — Strategy</h2>
+
+    <div class="clearance-box">
+      <div class="clearance-title">Key Facts — Felony &amp; Clearance</div>
+      <p>A felony conviction is <strong>not an automatic disqualifier</strong> for a security clearance. The adjudicative process evaluates the "whole person" under 13 adjudicative guidelines (SEAD 4). Criminal conduct falls under Guideline J — mitigating factors are evaluated holistically.</p>
+      <p><strong>Mitigating factors in Blake's case:</strong></p>
+      <ul class="mitigating-list">
+        <li>Honorable military service (Navy Hospital Corpsman) — strong positive factor</li>
+        <li>Time elapsed since the offense — the further back, the less weight it carries</li>
+        <li>Stable employment — Stresscon (3.5 years), SideLineLabs (active)</li>
+        <li>Founded a business — demonstrates responsibility and stability</li>
+        <li>No subsequent criminal activity — clean record since the offense</li>
+        <li>Technical contribution — building formal verification tools for government AI</li>
+      </ul>
+    </div>
+
+    <div class="clearance-box">
+      <div class="clearance-title">Practical Strategy</div>
+      <p><strong>Do not volunteer the felony in the cover letter or interview.</strong> It is not relevant to the hiring decision and will be evaluated separately during the clearance investigation (SF-86).</p>
+      <p><strong>Be 100% honest on the SF-86.</strong> Lying or omitting on the SF-86 is itself a federal crime and a guaranteed disqualifier. Full disclosure with context is always the right move.</p>
+      <p><strong>Prepare a personal statement for the SF-86</strong> — the offense, what happened, what you learned, how your life has changed. Include completion of all court-ordered requirements, stable employment history, military service, and founding SideLineLabs.</p>
+      <p><strong>MITRE sponsors clearances.</strong> You do not need to already hold a clearance to be hired. The investigation typically takes 3–12 months. Many positions start with interim Secret clearance.</p>
+      <p><strong>If asked in the interview:</strong> "I have a felony conviction from [year]. Since then, I served in the Navy, built a career in QA, founded a company, and have had no further involvement with the criminal justice system. I'm prepared to be fully forthcoming on the SF-86. The record since that time speaks for itself."</p>
+    </div>
+  </section>
+
+  <!-- Salary -->
+  <section class="section">
+    <h2 class="section-title">Salary Expectations</h2>
+    <div class="salary-grid">
+      <div class="salary-card">
+        <div class="salary-label">Target Range</div>
+        <div class="salary-value">$130K–$180K</div>
+        <div class="salary-note">National Glassdoor/Levels.fyi data for Senior AI Engineer</div>
+      </div>
+      <div class="salary-card">
+        <div class="salary-label">Blake's Floor</div>
+        <div class="salary-value">$120K+</div>
+        <div class="salary-note">Any offer above $120K is worth serious consideration given benefits</div>
+      </div>
+      <div class="salary-card">
+        <div class="salary-label">MITRE Benefits</div>
+        <div class="salary-value">Pension + 401k</div>
+        <div class="salary-note">Defined benefit pension (rare), generous 401k match, tuition reimbursement, flex schedule</div>
+      </div>
+      <div class="salary-card">
+        <div class="salary-label">Negotiation Note</div>
+        <div class="salary-value">Nonprofit = Low Flex</div>
+        <div class="salary-note">MITRE doesn't negotiate aggressively but doesn't lowball. Benefits add significant total comp.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Checklist -->
+  <section class="section">
+    <h2 class="section-title">Application Checklist</h2>
+    <ul class="checklist">
+      <li class="check-item"><span class="checkbox"></span><span>Monitor <a class="check-link" href="https://careers.mitre.org">careers.mitre.org</a> weekly for Colorado Springs AI/ML openings</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Tailor resume with MITRE-specific bullets from this packet</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Adapt cover letter to specific job requisition when posted — fill in [Date] and exact role title</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Create MITRE-specific version of resume as PDF</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Draft SF-86 personal statement (felony context) — keep on file for when needed</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Identify 3–5 character references for clearance investigation</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Review MITRE's recent publications and blog posts before interview</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Research MITRE ATT&amp;CK framework — it's their most famous open-source project; knowing it signals genuine interest</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Research the specific MITRE FFRDC for COS (likely NSE — National Security Engineering Center)</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Practice talking points — record yourself, aim for 90 seconds each</span></li>
+      <li class="check-item"><span class="checkbox"></span><span>Prepare questions (Section 4) — have all 3 ready, use whichever fits the conversation</span></li>
+    </ul>
+  </section>
+
+</div>
+
+<footer class="packet-footer">
+  <span class="footer-mark"><span class="sll">//SideLineLabs//</span> · Blake A. Musselman · March 2026</span>
+  <span class="footer-tagline">Engineering the Margin.</span>
+</footer>
+
+</body>
+</html>

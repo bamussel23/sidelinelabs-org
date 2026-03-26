@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AOP: {{MODE_NAME}} — SideLineLabs</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg:       #0E0E0E;
+    --bg2:      #141414;
+    --bg3:      #1E1E1E;
+    --orange:   #FF8800;
+    --green:    #00FF88;
+    --cyan:     #00D4FF;
+    --violet:   #9B6DFF;
+    --text:     #F0F0F0;
+    --muted:    #777;
+    --border:   #2A2A2A;
+    --accent:   {{MODE_COLOR}};
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.03) 0px,
+      rgba(0,0,0,0.03) 1px,
+      transparent 1px,
+      transparent 2px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .mobius-wrap {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+
+  .mobius-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: spin 10s linear infinite;
+    opacity: 0.9;
+  }
+
+  @keyframes spin {
+    from { transform: rotateY(0deg); }
+    to   { transform: rotateY(360deg); }
+  }
+
+  .header-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .header-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+    line-height: 1;
+    margin-top: 2px;
+  }
+
+  .header-meta {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .layer-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: var(--bg3);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 28px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  /* ── SECTION CARD ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+
+  .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .card-accent-bar {
+    width: 3px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .card-body {
+    padding: 20px;
+  }
+
+  /* ── IDENTITY CARD ── */
+  .identity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .identity-field label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 5px;
+  }
+
+  .identity-field .value {
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .identity-field.full { grid-column: 1 / -1; }
+
+  .color-swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .color-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .color-hex {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  /* ── AXIOMS ── */
+  .axiom-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .axiom-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 12px;
+    border-radius: 4px;
+    transition: border-color 0.15s;
+  }
+
+  .axiom-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── OPERATORS ── */
+  .operator-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .op-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+  }
+
+  .op-symbol {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.3rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .op-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* ── EMERGENCE / EXAMPLES ── */
+  .prose {
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: #C8C8C8;
+    white-space: pre-wrap;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 24px;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="mobius-wrap">
+    <img src="../SLL/branding/brand_logos/logo_orange_transparent.png"
+         alt="SLL Möbius"
+         onerror="this.style.display='none'">
+  </div>
+  <div>
+    <div class="header-eyebrow">// SLL · AOP //</div>
+    <div class="header-title">{{MODE_NAME}}</div>
+  </div>
+  <div class="header-meta">
+    <span class="layer-badge">{{MODE_LAYER}}</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- IDENTITY CARD -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-accent-bar"></div>
+      <span class="card-label">Identity</span>
+    </div>
+    <div class="card-body">
+      <div class="identity-grid">
+        <div class="identity-field">
+          <label>Mode Name</label>
+          <div class="value">{{MODE_NAME}}</div>
+        </div>
+        <div class="identity-field">
+          <label>Layer</label>
+          <div class="value">{{MODE_LAYER}}</div>
+        </div>
+        <div class="identity-field">
+          <label>Accent Color</label>
+          <div class="value">
+            <div class="color-swatch">
+              <div class="color-dot"></div>
+              <span class="color-hex">{{MODE_COLOR}}</span>
+            </div>
+          </div>
+        </div>
+        <div class="identity-field full">
+          <label>Description</label>
+          <div class="value">{{MODE_DESCRIPTION}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AXIOMS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-accent-bar"></div>
+      <span class="card-label">Axioms</span>
+    </div>
+    <div class="card-body">
+      <div class="axiom-list" id="axiom-list">
+        <!-- populated from {{MODE_AXIOMS}} -->
+      </div>
+    </div>
+  </div>
+
+  <!-- OPERATORS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-accent-bar"></div>
+      <span class="card-label">Operators</span>
+    </div>
+    <div class="card-body">
+      <div class="operator-row" id="operator-row">
+        <!-- populated from {{MODE_OPERATORS}} -->
+      </div>
+    </div>
+  </div>
+
+  <!-- EMERGENCE CONDITIONS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-accent-bar"></div>
+      <span class="card-label">Emergence Conditions</span>
+    </div>
+    <div class="card-body">
+      <div class="prose">{{MODE_EMERGENCE}}</div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE OUTPUTS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-accent-bar"></div>
+      <span class="card-label">Example Outputs</span>
+    </div>
+    <div class="card-body">
+      <div class="prose">{{MODE_EXAMPLES}}</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Generated by <span>Night Watchman</span> · {{GENERATED_DATE}} · SideLineLabs AOP v3.3
+</footer>
+
+<script>
+  // Render axiom chips from {{MODE_AXIOMS}}
+  (function () {
+    var raw = "{{MODE_AXIOMS}}";
+    var container = document.getElementById("axiom-list");
+    if (!raw || raw === "{{MODE_AXIOMS}}") return;
+    raw.split(",").map(function (a) { return a.trim(); }).filter(Boolean).forEach(function (a) {
+      var chip = document.createElement("span");
+      chip.className = "axiom-chip";
+      chip.textContent = a;
+      container.appendChild(chip);
+    });
+  })();
+
+  // Render operator cards from {{MODE_OPERATORS}}
+  (function () {
+    var opLabels = {
+      "⊕": "Dissolution",
+      "→": "Sequence",
+      "+": "Blend",
+      "/": "Wrap",
+      "÷": "Distillation",
+      "≬": "Interference",
+      "×": "Cross",
+      "\\": "Set Difference"
+    };
+    var raw = "{{MODE_OPERATORS}}";
+    var container = document.getElementById("operator-row");
+    if (!raw || raw === "{{MODE_OPERATORS}}") return;
+    raw.split(",").map(function (o) { return o.trim(); }).filter(Boolean).forEach(function (sym) {
+      var card = document.createElement("div");
+      card.className = "op-card";
+      card.innerHTML =
+        '<span class="op-symbol">' + sym + '</span>' +
+        '<span class="op-label">' + (opLabels[sym] || sym) + '</span>';
+      container.appendChild(card);
+    });
+  })();
+</script>
+
+</body>
+</html>

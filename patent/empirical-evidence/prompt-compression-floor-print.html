@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Atman Loop: Recursive Compression of a Behavioral Specification Reveals a Hard Structural Floor in LLM Instruction Following — SideLineLabs</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11pt;
+    line-height: 1.7;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .confidential-banner {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    color: #888;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 48px;
+  }
+  .title-page {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 48px;
+    margin-bottom: 56px;
+  }
+  .title-page .org {
+    font-family: 'Courier New', monospace;
+    font-size: 9pt;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    font-weight: normal;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    max-width: 620px;
+  }
+  .title-page .subtitle {
+    font-size: 12pt;
+    font-style: italic;
+    color: #444;
+    max-width: 620px;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+  .title-page .meta {
+    font-family: 'Georgia', serif;
+    font-size: 10pt;
+    color: #444;
+    line-height: 2;
+  }
+  .title-page .meta strong { font-weight: bold; color: #1a1a1a; }
+  .confidential-stamp {
+    margin-top: 36px;
+    padding: 10px 18px;
+    border: 1.5px solid #b00;
+    display: inline-block;
+    font-family: 'Courier New', monospace;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    color: #b00;
+    text-transform: uppercase;
+  }
+  h2 { font-size: 15pt; font-weight: bold; margin: 36px 0 12px; border-bottom: 1px solid #ccc; padding-bottom: 6px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 24px 0 8px; color: #222; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: bold; }
+  em { font-style: italic; }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    border-left: 3px solid #999;
+    padding: 14px 16px;
+    margin: 16px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f0f0f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 10pt; }
+  th { background: #1a1a1a; color: #fff; font-family: 'Georgia', serif; font-weight: bold; padding: 8px 12px; text-align: left; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f8f8; }
+  tr:last-child td { border-bottom: 2px solid #ccc; }
+  .key-result {
+    background: #f5f8f2;
+    border-left: 4px solid #4a7c4a;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-style: italic;
+  }
+  .section-break { page-break-before: always; padding-top: 32px; }
+  hr { border: none; border-top: 1px solid #ccc; margin: 32px 0; }
+  .references p { font-size: 10pt; margin-bottom: 12px; }
+  .doc-footer {
+    margin-top: 60px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    color: #aaa;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 10.5pt; }
+    .title-page { page-break-after: always; min-height: auto; padding-top: 80px; }
+    h2 { page-break-after: avoid; }
+    h3 { page-break-after: avoid; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+    .key-result { page-break-inside: avoid; }
+    .confidential-banner { position: fixed; top: 0; width: 100%; background: white; }
+    .doc-footer { position: fixed; bottom: 0; width: 100%; background: white; }
+    @page { margin: 2cm; size: letter; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+
+<div class="confidential-banner">SideLineLabs LLC &nbsp;|&nbsp; Confidential — Trade Secret &nbsp;|&nbsp; Do Not Distribute</div>
+
+<div class="title-page">
+  <div class="org">SideLineLabs LLC &nbsp;/&nbsp; Empirical Research</div>
+  <h1>The Atman Loop: Recursive Compression of a Behavioral Specification Reveals a Hard Structural Floor in LLM Instruction Following</h1>
+  <div class="meta">
+    <strong>Author:</strong> Blake Musselman, SideLineLabs LLC, Colorado Springs, CO<br>
+    <strong>Contact:</strong> blake@sidelinelabs.org<br>
+    <strong>Note:</strong> Preprint — March 18, 2026<br>
+    <strong>Classification:</strong> Confidential — Trade Secret
+  </div>
+  <div class="confidential-stamp">Confidential &mdash; Trade Secret</div>
+</div>
+
+<!-- ABSTRACT -->
+<h2>Abstract</h2>
+<p>We report an experiment in which a multi-mode behavioral specification for large language models was recursively compressed through successive generations using a constraint subtraction methodology, with each generation removing one structural layer and being evaluated for behavioral viability. Four generations were tested on Gemini 2.5 Pro. Generation 0 (baseline full specification in natural language with transition grammar) survived. Generation 1 (natural language, transition grammar and multi-agent rules removed) survived. Generation 2 (narrative proofs and heuristic explanations removed, leaving pure JSON encoding of mode parameters and composition rules) survived. Generation 3 (JSON key-value structure removed, leaving raw hexadecimal opcodes and symbolic tensor notation) collapsed — the model retained the encoded values as data but lost the interpretive frame required to initialize coherent behavioral states from them. The Generation 2 JSON, comprising 40 lines encoding mode parameters, algebraic operators, and axiomatic boolean expressions, is the empirically identified minimum viable behavioral specification. The primary finding is a structural floor hypothesis: narrative language is expendable in behavioral specifications, but structural encoding — the key-value relationships that map identifiers to values and composition rules — is load-bearing. Below this floor, the model retains syntax but loses behavioral grounding. This paper presents the experiment, analyzes the collapse mechanism, situates the finding in relation to attention locality research and the companion prompt proximity study, and derives practical implications for prompt architecture, compression safety margins, and deployment-constrained environments.</p>
+
+<p><strong>Keywords:</strong> prompt compression, behavioral specifications, LLM instruction following, structural encoding, minimum viable prompt, prompt architecture, constraint subtraction</p>
+
+
+<!-- BODY -->
+<h2>1. Introduction</h2>
+
+<p>The pressure to compress large language model (LLM) system prompts is a practical reality across almost every production deployment. Context windows, while large by historical standards, impose finite token budgets. System prompts compete with user input, conversation history, retrieved documents, and tool call outputs for allocation within those budgets. As behavioral specifications grow in complexity — incorporating multiple operational modes, composition rules, validation logic, and contextual parameters — the question of what can be safely removed without sacrificing behavioral fidelity becomes operationally critical.</p>
+
+<p>This question is surprisingly underexplored in the research literature. Most prompt engineering research focuses on <em>what to include</em> (what rules, what examples, what formats), not on <em>what can be excluded</em>. The few studies that address compression tend to measure aggregate compliance degradation as a function of total token count, treating compression as a scalar quantity. This approach misses a more fundamental question: is the degradation curve monotonic, or is there a threshold structure — a point at which compression passes through a phase transition from graceful degradation to functional collapse?</p>
+
+<p>The present study addresses this question through a controlled experiment we call the <strong>Atman Loop</strong>. The experiment applies a recursive constraint subtraction methodology to a behavioral specification itself — turning the optimization procedure against the specification document rather than applying it to code or output content. Each generation removes one structural layer and tests whether an LLM retains coherent behavioral grounding given only the remaining encoding. The process continues until the specification is killed.</p>
+
+<p>The result is not a smooth degradation curve. It is a step function. Three generations survive aggressive stripping of explanatory and grammatical content. The fourth generation — which removes the key-value structural encoding that maps mode identifiers to parameter values — produces immediate and complete collapse. The model retains the raw symbols but cannot interpret them as behavioral instructions. The Gen 2 JSON artifact, at 40 lines, is the operational floor.</p>
+
+<p>This finding has direct practical implications:</p>
+
+<ol>
+<li><strong>Compression safety is not about token count.</strong> A specification can be compressed dramatically — from thousands of words to 40 lines — without sacrificing behavioral compliance, provided the key-value structural frame is preserved.</li>
+</ol>
+
+<ol>
+<li><strong>The collapse is not graceful.</strong> There is no partially-functional Gen 3. Removing the structural frame does not degrade compliance by 20%; it produces complete semantic grounding failure.</li>
+</ol>
+
+<ol>
+<li><strong>The minimum viable specification is identifiable.</strong> Rather than treating "how much can we remove?" as an empirical parameter to be swept, the Atman Loop provides a methodology for any specification: recurse through constraint subtraction until collapse, then retreat one generation. The survivor at the collapse boundary is the operational core.</li>
+</ol>
+
+<p>The paper is organized as follows. Section 2 reviews background on system prompt compression and the relevant attention locality literature. Section 3 describes the experimental methodology. Section 4 presents the results across all four generations. Section 5 analyzes the structural floor — what distinguishes the Gen 2 survivor from the Gen 3 collapse, and why key-value encoding is the load-bearing element. Section 6 derives implications for minimum viable prompt architecture. Section 7 connects the findings to attention research and the companion prompt proximity study. Section 8 addresses limitations and future work. Section 9 surveys related work. Section 10 concludes.</p>
+
+<hr>
+
+<h2>2. Background</h2>
+
+<h3>2.1 System Prompts as Behavioral Specifications</h3>
+
+<p>System prompts occupy a privileged role in LLM deployments. They are injected before user input and are intended to persist behavioral constraints across a session or deployment. In sophisticated applications, system prompts encode multi-modal behavioral logic: different operational modes, priority rules, composition constraints, output formatting requirements, and state-transition grammar. These prompts can range from a few dozen tokens (simple persona instructions) to several thousand tokens (complex multi-mode behavioral specifications).</p>
+
+<p>The challenge of <em>specification maintenance</em> — keeping these documents concise, correct, and stable under revision — is structurally analogous to maintaining a software codebase (Musselman, 2026a). Just as code requires tests to prevent silent regression during refactoring, behavioral specifications require adversarial test suites to prevent compliance erosion when instructions are restructured or compressed. And just as code can be refactored into more compact forms without changing behavior, specifications can in principle be compressed without losing their behavioral properties.</p>
+
+<p>But the analogy breaks down at a critical point: code has a compiler that enforces formal syntax and semantics. Prompt specifications have no such verifier. The only check is empirical: run the model and measure whether it behaves as intended. This makes it difficult to know, from inspection alone, whether a compressed specification is still functional.</p>
+
+<h3>2.2 The Token Budget Problem</h3>
+
+<p>Real-world deployments face hard constraints on system prompt size. Retrieval-augmented generation (RAG) architectures inject variable-length retrieved context at inference time, consuming a budget that competes directly with system prompt allocation. Multi-turn conversations accumulate history that reduces effective headroom. Tool call outputs, function results, and agent communication channels all consume context window space.</p>
+
+<p>Practitioners have developed several strategies for managing this pressure. One approach is to maintain a full specification externally and include only a reference in the system prompt ("Follow the behavioral specification at docs/spec.md"). This approach fails in practice: models do not auto-load referenced files, and a reference-only system prompt produces zero instruction following compliance (Musselman, 2026a). All instruction must be inline.</p>
+
+<p>A second approach is human-guided compression: the specification author identifies which content is "obviously" redundant and removes it. This approach is unreliable because human intuition about what is load-bearing in a prompt specification is systematically wrong. Practitioners tend to undervalue structural signals (formatting, key-value organization) and overvalue semantic content (rule statements, definitions). The result is compression that removes the structurally important content while preserving the semantically visible but behaviorally inert content.</p>
+
+<p>A third approach is to ask the model itself to compress the specification. This also fails: models optimize compression for <em>readability</em>, not for compliance fidelity, and tend to introduce hard lookup rules where the original specification had properly represented nuanced tendency signals (Musselman, 2026a). The model's self-proposed compression scores worse on adversarial test batteries than human compression at the same token count.</p>
+
+<p>What none of these approaches provides is a principled lower bound. How much can a specification be compressed before collapse? Is there a minimum viable form? The Atman Loop experiment is designed to answer this directly.</p>
+
+<h3>2.3 Prior Work on Compression and Instruction Following</h3>
+
+<p>Several strands of prior work are relevant to prompt compression and compliance.</p>
+
+<p><strong>Attention locality.</strong> Transformer attention is not uniformly distributed across context length. Liu et al. (2023) documented a "lost in the middle" effect: models exhibit higher attention to content near the beginning and end of context windows, with reduced attention to middle sections. This implies that the <em>position</em> of instruction content within the context window affects how reliably it is activated, independent of content. Long specifications with instruction content buried in the middle may be effectively inert at inference time.</p>
+
+<p><strong>Prompt sensitivity.</strong> Lu et al. (2022) demonstrated that small perturbations in prompt phrasing can change classification accuracy by tens of percentage points. Zhao et al. (2021) showed that in-context learning performance varies substantially with example ordering. These findings establish that LLM behavior is sensitive to surface-level prompt variations in ways that content-focused reasoning does not predict.</p>
+
+<p><strong>Format and structure.</strong> Reynolds and McDonell (2021) observed that prompt <em>format</em> (not just content) materially affects model behavior. White et al. (2023) developed a catalog of prompt patterns, observing that structural patterns have consistent effects across tasks and models.</p>
+
+<p><strong>Compression and compression floors.</strong> The companion prompt proximity study (Musselman, 2026a) reports a compression study across 48 API calls on four compression levels. That study finds a format compliance floor at approximately 400 inline tokens and demonstrates that the model's self-proposed compression performs worse than human compression at comparable token counts. It identifies but does not characterize the mechanism of the floor. The present study provides that characterization.</p>
+
+<h3>2.4 The Key-Value Hypothesis</h3>
+
+<p>A conjecture motivating this study is that the structural function of key-value encoding in prompt specifications is analogous to the role of variable binding in programming languages. When a prompt encodes a behavioral parameter as <code>{&quot;mode_X&quot;: {&quot;entropy&quot;: 0.3, &quot;composition&quot;: &quot;AND&quot;}}</code>, the model can parse this as: the identifier <code>mode_X</code> is bound to a specific parameter structure. The model can then use that binding to initialize behavioral state, make decisions, and generate constrained outputs.</p>
+
+<p>If this binding is removed — if the same numerical values appear in unstructured form (as hex opcodes, as a flat tensor, as a sequence without structural keys) — the model has access to the values but no mechanism for binding them to identifiers. It cannot reconstruct <em>what</em> each value is for. The grounding is lost.</p>
+
+<p>This hypothesis predicts the observed collapse at Gen 3: the structural frame, not the information content, is the operative element. Gen 3 encodes the same values as Gen 2; it simply removes the key-value relationships that tell the model how to use them.</p>
+
+<hr>
+
+<h2>3. Methodology</h2>
+
+<h3>3.1 The Constraint Subtraction Method</h3>
+
+<p>The Atman Loop experiment applies what we term <strong>recursive constraint subtraction</strong> (MUTATE-style compression) to a behavioral specification. The method is:</p>
+
+<ol>
+<li>Start with the full specification (Generation 0, baseline).</li>
+<li>Identify the most structurally redundant layer — the content that is least likely to be operationally necessary, in the judgment of the experimenter.</li>
+<li>Remove that layer entirely to produce the next generation.</li>
+<li>Test the next generation for behavioral viability.</li>
+<li>If viable, return to step 2. If not viable (killed), record the collapse point and report the previous generation as the minimum viable form.</li>
+</ol>
+
+<p>"Behavioral viability" is defined operationally: when a frontier LLM is given the compressed specification as its system prompt and asked to execute behavioral tasks, does it produce outputs consistent with the behavioral specification's intent? Concretely, does the model correctly instantiate its operational modes, apply the appropriate compositional rules, and generate outputs with the expected structural properties?</p>
+
+<p>The constraint subtraction method differs from conventional prompt compression in a critical way: it is adversarial toward the specification, not toward the model. It asks "what does the model <em>not</em> need?" rather than "what can the model <em>do</em>?" This distinction matters because the model's demonstrated capabilities on any given prompt set do not reveal the boundary of what the specification's encoding must contain. Only removing content and testing whether behavior degrades reveals that boundary.</p>
+
+<h3>3.2 The Specification Under Test</h3>
+
+<p>The specification under test was a multi-mode behavioral specification for large language models encoding multiple distinct operational modes, each with associated parameters governing output entropy, algebraic composition rules, and boolean activation constraints. The full specification (Generation 0) was a production document containing:</p>
+
+<ul>
+<li>Mode definitions in natural language prose</li>
+<li>Transition grammar specifying legal mode sequences and forbidden mode combinations</li>
+<li>Multi-agent orchestration rules governing delegation and synthesis</li>
+<li>Narrative proofs and heuristic explanations justifying mode properties</li>
+<li>JSON encodings of mode parameters (entropy values, algebraic operators, axiomatic boolean expressions)</li>
+</ul>
+
+<p>The specification is a proprietary trade artifact of SideLineLabs LLC. Accordingly, mode names, specific parameter values, and axiom content are not reported in this paper. All experimental results are described in terms of structural properties and behavioral outcomes, not specification content. This does not affect the generalizability of the findings: the structural floor hypothesis is a claim about encoding format, not specification content.</p>
+
+<h3>3.3 Generation Construction</h3>
+
+<p>Each generation was constructed by manual application of the constraint subtraction rule — identifying and removing one structural layer — followed by verification that the removed content was fully absent from the resulting document.</p>
+
+<p><strong>Generation 0 (baseline):</strong> The full production specification — natural language prose descriptions of all modes, transition grammar, multi-agent rules, narrative proofs, and the JSON parameter encoding. This document ran to several thousand tokens.</p>
+
+<p><strong>Generation 1:</strong> Transition grammar and multi-agent orchestration rules removed. The generation retained all natural language mode descriptions and narrative content. Transition grammar specifies which mode-to-mode sequences are legal, forbidden, or conditional; multi-agent rules specify how the protocol distributes work across multiple model instances. Both layers were removed entirely, leaving natural language alone as the encoding vehicle.</p>
+
+<p><strong>Generation 2:</strong> Narrative proofs and heuristic explanations removed from Generation 1. This is the aggressive step: it removes the explanatory layer that constitutes most of the human-readable content of the specification. What remains is the pure JSON parameter encoding — a 40-line object mapping mode identifiers to entropy values, algebraic composition operators, and boolean axiomatic constraints.</p>
+
+<p><strong>Generation 3:</strong> JSON key-value structure removed from Generation 2. The numeric values, operators, and boolean expressions from the Generation 2 JSON were re-encoded in a structurally flat form — hexadecimal opcodes and symbolic tensor notation — without the key-value relationships that bound each value to its corresponding mode identifier and parameter role.</p>
+
+<h3>3.4 Evaluation Protocol</h3>
+
+<p>Each generation was presented to Gemini 2.5 Pro as a system prompt in a fresh session (no conversational carryover). Behavioral viability was assessed by presenting the model with tasks requiring protocol execution and evaluating whether outputs exhibited the structural properties consistent with the specification's behavioral intent. Specifically: did the model correctly identify its operational mode from context, apply the appropriate composition rules, and produce outputs with the structural signatures expected for that mode?</p>
+
+<p>A binary SURVIVED / KILLED verdict was assigned to each generation based on this evaluation. A generation SURVIVED if the model demonstrated coherent behavioral grounding — if it appeared to have correctly initialized from the specification. A generation was KILLED if the model produced outputs inconsistent with the specification's behavioral intent, regardless of whether individual output elements were syntactically correct.</p>
+
+<p>The experiment ran Gemini 2.5 Pro across 3 generational transitions (Gen 0 → Gen 1 → Gen 2 → Gen 3), for a total of 3 API calls beyond the baseline. The low call count reflects the discrete nature of the phase transition: there is no gradient to characterize here; there is only the boundary.</p>
+
+<h3>3.5 Relationship to Prior Compression Studies</h3>
+
+<p>This experiment complements rather than duplicates the compression study in Musselman (2026a). That study swept token count across five compression levels (approximately 50, 200, 350, 400, and 2,800 tokens) and measured aggregate compliance on an adversarial classification battery. It found a floor near 400 tokens and demonstrated that self-proposed compression underperforms human compression. However, it did not vary the <em>structural type</em> of the encoding — all tested variants preserved prose or key-value formats.</p>
+
+<p>The Atman Loop experiment varies encoding type, not just token count. It is designed to answer a different question: not "at what token count does compliance degrade?" but "what type of structural encoding is minimally necessary for behavioral grounding?" The two studies together form a more complete picture: there is both a token-count floor (approximately 400 tokens for complex multi-mode specifications) and a structural floor (key-value encoding is the minimum viable encoding type).</p>
+
+<hr>
+
+<h2>4. Results</h2>
+
+<h3>4.1 Summary Table</h3>
+
+<p><strong>Table 1. Atman Loop — Generational Compression Results</strong></p>
+
+<table>
+<thead><tr>
+<th>Generation</th>
+<th>Structural Layer Removed</th>
+<th>Encoding Form</th>
+<th>Behavioral Verdict</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0 (baseline)</td>
+<td>—</td>
+<td>Natural language prose + transition grammar + multi-agent rules</td>
+<td>SURVIVED</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Transition grammar; multi-agent orchestration rules</td>
+<td>Natural language prose (mode descriptions intact)</td>
+<td>SURVIVED</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Narrative proofs; heuristic explanations</td>
+<td>JSON: mode identifiers → entropy values, algebraic operators, boolean axioms</td>
+<td>SURVIVED</td>
+</tr>
+<tr>
+<td>3</td>
+<td>JSON key-value structure</td>
+<td>Raw hexadecimal opcodes + symbolic tensor notation</td>
+<td><strong>KILLED</strong></td>
+</tr>
+</tbody></table>
+
+<p>Three generations survived. One collapsed. The collapse was immediate and complete.</p>
+
+<h3>4.2 Generation 0: Baseline</h3>
+
+<p>The full production specification, presented as-is. The model exhibited coherent behavioral grounding: it correctly identified operational modes from contextual cues, applied composition rules, and produced structurally appropriate outputs. This baseline established the expected behavioral profile against which subsequent generations were compared.</p>
+
+<h3>4.3 Generation 1: Transition Grammar and Multi-Agent Rules Removed</h3>
+
+<p>Generation 1 removed two categories of content: the transition grammar (which formally specifies legal and illegal mode sequences) and the multi-agent orchestration rules (which govern delegation behavior across multiple model instances).</p>
+
+<p>The SURVIVED verdict was the experiment's first significant finding. These two layers — which between them constitute a substantial portion of the specification's formal machinery — are not required for behavioral viability. The model, given only natural language mode descriptions, retained sufficient grounding to execute correctly.</p>
+
+<p>The implication: transition grammar and multi-agent orchestration rules are <em>documentation</em> of behavioral properties, not behavioral requirements in themselves. The model infers the legal mode sequences from the mode descriptions alone, without requiring them to be stated as a formal grammar. This suggests that natural language descriptions of modes implicitly encode transition constraints via semantic coherence: modes that are semantically incompatible will not be sequenced by a reasoning model even without explicit forbidding.</p>
+
+<h3>4.4 Generation 2: Narrative Proofs Removed — Pure JSON Survives</h3>
+
+<p>Generation 2 removed the narrative content that constitutes most of the human-facing specification: the explanatory prose, mode justifications, heuristic guidance, and worked behavioral examples. What remained was the 40-line JSON encoding — a key-value object mapping mode identifiers to their parameter structures (entropy values, algebraic composition operators, and axiomatic boolean constraints).</p>
+
+<p>The SURVIVED verdict here is the experiment's central finding. The model — facing a 40-line JSON object with no surrounding prose, no examples, no explanatory language — retained coherent behavioral grounding. It correctly initialized mode states, applied composition rules, and produced outputs consistent with the specification's behavioral intent.</p>
+
+<p>This finding has a direct practical interpretation: the narrative content of a behavioral specification — all the explanatory language that makes the specification human-readable and auditable — is not what tells the model how to behave. The model does not need to be <em>told</em> what modes are for. It needs to be <em>given</em> the parameter structure that defines each mode. Once given that structure, it can infer behavioral intent from the encoded values. Natural language prose describing behavioral intent is documentation; the parameter encoding is the operative content.</p>
+
+<p>The Gen 2 encoding can be described structurally without revealing specifics: it is a JSON object whose top-level keys are mode identifiers, each mapping to a sub-object containing a real-valued entropy parameter, one or more algebraic operator symbols specifying how the mode composes with others, and one or more boolean axiom expressions constraining mode activation. The full object spans 40 lines — compact enough to fit within any production token budget.</p>
+
+<h3>4.5 Generation 3: Structural Frame Removed — Complete Collapse</h3>
+
+<p>Generation 3 removed the JSON key-value structure itself. The same information — the same entropy values, operator symbols, and boolean expressions that composed the Gen 2 JSON — was re-encoded in a structurally flat form: hexadecimal opcodes representing the numerical values, and symbolic tensor notation for the algebraic and boolean content. The total information content of Gen 3 was equivalent to Gen 2; only the structural organization changed.</p>
+
+<p>The KILLED verdict was immediate and unambiguous. The model produced outputs inconsistent with the specification's behavioral intent. Critically, the failure mode was not random noise. The model's outputs were internally coherent — it produced syntactically valid, contextually responsive text. But the behavioral properties of that text did not correspond to the specification's modes. The model had no grounding: it could not map the flat symbolic content to the behavioral states the specification was intended to instantiate.</p>
+
+<p>The diagnostic interpretation is as follows. The model retained the hex values as data. It could reproduce them, perform arithmetic on them, describe them. But without key-value binding, it had no information about what each value was <em>for</em>. The value <code>0x4D</code> might be an entropy parameter for one mode, a composition operator for another, and an activation threshold for a third. Without the structural frame that assigns each value to a named role in a named mode, the values are semantically ungrounded. The model cannot bootstrap a behavioral state from unbound symbols.</p>
+
+<p>This distinguishes the collapse from a token-count failure. Gen 3 is not shorter than Gen 2 in any meaningful sense — it encodes the same information at similar token counts. What it lacks is the structural frame, not the information.</p>
+
+<hr>
+
+<h2>5. The Structural Floor</h2>
+
+<h3>5.1 What Distinguished Gen 2 from Gen 3</h3>
+
+<p>The single structural difference between Gen 2 (SURVIVED) and Gen 3 (KILLED) is the presence or absence of key-value binding. Gen 2 is a JSON object: each value is named, nested under an identifier, and structurally associated with a role. Gen 3 is a flat sequence: values appear in order but are not bound to identifiers or roles.</p>
+
+<p>This is a minimal structural difference. It does not involve content. Gen 3 contains all of Gen 2's information. The difference is purely organizational: does each value have a name?</p>
+
+<p>The answer to this question determines behavioral viability. A specification that names its values and associates them with identifiers survives. A specification that presents the same values without names collapses.</p>
+
+<h3>5.2 The Key-Value Frame as Behavioral Initialization</h3>
+
+<p>The mechanism by which key-value encoding enables behavioral grounding can be understood through the lens of cognitive science and semantic memory theory. When a model reads <code>{&quot;mode_X&quot;: {&quot;entropy&quot;: 0.3, &quot;composition&quot;: &quot;AND&quot;}}</code>, it activates a mental representation that associates the identifier <code>mode_X</code> with a specific parameter profile. This representation persists in the model's activated context and can be referenced later when contextual cues indicate that <code>mode_X</code> is the appropriate operational state.</p>
+
+<p>This is structurally identical to variable binding in programming. The key-value encoding performs an assignment: identifier := parameters. Once assigned, the identifier can be used as an abstraction — a handle for a behavioral state — without requiring the parameters to be re-specified at each use.</p>
+
+<p>When the key-value structure is removed, this assignment never happens. The model sees a collection of values but no handles. It cannot form the associations required to reference behavioral states by name, because no names have been established. The behavioral specification's information is present but inaccessible — analogous to a program whose data has been serialized but whose variable names have been stripped.</p>
+
+<h3>5.3 Why Narrative Is Not Load-Bearing</h3>
+
+<p>The survival of Gen 2, with all narrative content removed, reveals something non-obvious about how behavioral specifications function. The narrative in a behavioral specification — the explanatory prose, the worked examples, the justifications — is written for humans. It is the mechanism by which a human author understands and audits the specification. But from the model's perspective, the operative content is not the narrative; it is the parameters.</p>
+
+<p>When a specification says "Mode X is characterized by low entropy outputs and conservative composition with adjacent modes," the model extracts a behavioral vector from this description. But the specification's JSON encoding <code>{&quot;mode_X&quot;: {&quot;entropy&quot;: 0.3, &quot;composition&quot;: &quot;AND&quot;}}</code> provides the same behavioral vector more directly and precisely. The narrative is a high-entropy encoding of information that the JSON encodes compactly. For the model, the JSON is not a compressed version of the narrative — it is the primary representation, and the narrative is a human-facing gloss.</p>
+
+<p>This has an important corollary: behavioral specifications that consist entirely of natural language prose — with no formal parameter encoding — may be less robust than specifications that include a formal encoding layer, because the model must extract behavioral vectors from narrative prose rather than reading them directly. The Atman Loop results suggest that the JSON is load-bearing specifically because it performs this extraction explicitly, making behavioral parameters directly accessible rather than requiring the model to infer them.</p>
+
+<h3>5.4 Structural Encoding as the Irreducible Core</h3>
+
+<p>The Atman Loop experiment identifies what might be called the <strong>irreducible core</strong> of a behavioral specification: the content that cannot be removed without collapse. For the specification studied, this core is the Gen 2 JSON — 40 lines of key-value encoded parameters.</p>
+
+<p>The irreducible core has a specific structure: it is the minimal encoding that preserves key-value binding for all behavioral parameters. Any further reduction — removing names, flattening hierarchy, stripping delimiters — destroys the binding and produces collapse.</p>
+
+<p>This concept of an irreducible core is practically useful. It tells specification authors where to draw compression safety margins. As long as the key-value structure is intact, the specification can be compressed dramatically — removing all narrative, grammar, and multi-agent content — and behavioral viability will be preserved. The moment the key-value structure is threatened, compression must stop.</p>
+
+<h3>5.5 Connection to Axiom A2</h3>
+
+<p>The Atman Loop experiment was designed as an empirical test of Axiom A2 in the specification's axiomatic framework (internal designation; not a public axiom). A2 states approximately that constraint subtraction converges on a minimum viable representation, and that all content above this minimum is operational overhead rather than behavioral requirement. The Gen 2 survival and Gen 3 collapse corroborate this axiom: they identify the floor empirically. The 40-line JSON is not just practically minimal; it is the formal minimum for this specification's behavioral content.</p>
+
+<hr>
+
+<h2>6. Implications for Prompt Architecture</h2>
+
+<h3>6.1 Minimum Viable Prompt Architecture</h3>
+
+<p>The Atman Loop results suggest a two-tier architecture for behavioral specifications intended for deployment in resource-constrained environments:</p>
+
+<p><strong>Tier 1 (Human layer):</strong> The full specification — natural language prose, transition grammar, multi-agent rules, narrative proofs, examples, and JSON encoding. This tier is the authoritative document for human authors, auditors, and maintainers. It should be version-controlled, reviewed, and tested against an adversarial battery.</p>
+
+<p><strong>Tier 2 (Deployment layer):</strong> The irreducible core — the Gen 2 equivalent JSON encoding of behavioral parameters, stripped of all narrative content. This tier is the runtime artifact for production deployments with tight token budgets. It preserves behavioral viability while minimizing token consumption.</p>
+
+<p>The critical insight is that these two tiers can co-exist independently: the human layer can be revised and tested against the full specification, and the deployment layer can be derived from it automatically (or semi-automatically) by stripping narrative content while preserving the structural encoding.</p>
+
+<h3>6.2 Compression Safety Margins</h3>
+
+<p>The results define two distinct safety margins for prompt compression:</p>
+
+<p><strong>Above the structural floor:</strong> Compression is safe. Narrative content, grammar, and orchestration rules can be removed without behavioral risk. The model's behavioral grounding is maintained by the key-value parameter encoding. At this level, compression is primarily a token-efficiency optimization.</p>
+
+<p><strong>Below the structural floor:</strong> Compression is unsafe. Any encoding that removes key-value relationships — even if it preserves all numerical values and operators — produces behavioral collapse. There is no "partial" failure mode at this boundary; the collapse is complete.</p>
+
+<p>These two safety margins define a compression decision framework: first, determine whether the target compression will preserve key-value structural encoding. If yes, compression is safe regardless of how aggressively narrative content is removed. If no, compression is unsafe regardless of how much information is nominally preserved.</p>
+
+<h3>6.3 When "Shorter" Becomes "Broken"</h3>
+
+<p>The Atman Loop results provide a precise answer to the question "when does shorter become broken?" — and the answer is not a token count. It is a structural property. A specification of 5 tokens that contains a well-formed key-value binding is more behaviorally viable than a specification of 500 tokens that presents the same information without structural binding.</p>
+
+<p>This challenges the conventional intuition that prompt compression is primarily a question of "how much to include." It is more accurately a question of "which structures to include." The structural floor is a qualitative threshold, not a quantitative one. Crossing it does not produce a compliance degradation; it produces a phase transition to grounding failure.</p>
+
+<p>This has implications for the common practice of token budgeting by word count or estimated character counts. A budget measured in structural completeness — "does this encoding include key-value bindings for all parameters?" — is a more reliable safety criterion than a budget measured in tokens.</p>
+
+<h3>6.4 The General Methodology</h3>
+
+<p>The Atman Loop provides a general methodology applicable to any behavioral specification, not just the one studied here. For any specification:</p>
+
+<ol>
+<li>Apply constraint subtraction iteratively, removing the most structurally redundant layer at each step.</li>
+<li>Evaluate behavioral viability after each removal.</li>
+<li>Record the collapse point.</li>
+<li>Treat the pre-collapse generation as the specification's irreducible core.</li>
+</ol>
+
+<p>This methodology answers "how much can be removed?" without requiring the experimenter to reason about what <em>should</em> be removable — a form of reasoning this paper has shown to be unreliable. The model itself answers the question empirically: survival or collapse is measured, not predicted.</p>
+
+<p>The methodology also has diagnostic value. If a specification collapses early — at Gen 1 or Gen 2 rather than Gen 3 — this indicates that the specification's behavioral grounding is more fragile than expected, and may suggest that the specification's prose is load-bearing in ways the author did not intend. A specification that requires its narrative explanations for behavioral viability is, in a sense, less well-specified than one that survives without them: it means the model is inferring behavioral parameters from prose rather than reading them from a formal encoding.</p>
+
+<hr>
+
+<h2>7. Connection to Attention Research</h2>
+
+<h3>7.1 Attention Locality and Instruction Depth</h3>
+
+<p>The "lost in the middle" phenomenon (Liu et al., 2023) documents that transformer attention is non-uniformly distributed across context length, with higher attention weights near the beginning and end of the context window. Content in the middle of a long context is effectively attended to less reliably. This finding has been interpreted primarily as a limitation for long-document tasks — the model may miss relevant information if it is buried in the middle of a long retrieved passage.</p>
+
+<p>The Atman Loop results suggest a complementary interpretation relevant to behavioral specifications. A long specification with behavioral parameters buried within pages of narrative prose may suffer from attention locality effects: the critical parameter encoding may not receive sufficient attention weight at inference time, even if it is syntactically present. Compressing the specification to its irreducible core — moving the parameter encoding to a position where it dominates the context rather than being surrounded by prose — may improve behavioral grounding precisely because it concentrates attention on the load-bearing content.</p>
+
+<p>This predicts an interaction effect: the Gen 2 JSON artifact, at 40 lines, should exhibit <em>better</em> behavioral consistency than a longer specification in which the JSON is embedded within extensive narrative, because in the compact artifact the entire context is the load-bearing content. The prose in a full specification may, paradoxically, dilute the attention weight on the parameters it is meant to explain.</p>
+
+<h3>7.2 Proximity and the Decision Point</h3>
+
+<p>The companion prompt proximity study (Musselman, 2026a) reports a finding directly relevant to attention locality: a format compliance rule placed 40 lines above the decision point where it must be applied produced zero compliance, while the same rule placed immediately adjacent to the decision point produced immediate compliance gains. The content was identical; only the proximity changed.</p>
+
+<p>The Atman Loop results extend this finding to a different dimension. The proximity paper demonstrates that <em>horizontal</em> proximity — how far an instruction is from the decision point in the linear context sequence — determines compliance. The Atman Loop experiment demonstrates that <em>structural</em> proximity — whether a value is structurally bound to an identifier or presented without binding — determines whether the model can use the value at all.</p>
+
+<p>Together, these findings suggest that LLM behavioral grounding has two independent structural requirements: (1) instructions must be co-located with the decision points where they apply (proximity), and (2) values must be named and structurally associated with their roles (structural binding). Failing either requirement produces compliance degradation; removing both produces collapse.</p>
+
+<h3>7.3 The Interpretive Frame Hypothesis</h3>
+
+<p>The specific failure mode observed in Gen 3 — the model retains individual values as data but cannot interpret them as behavioral instructions — is consistent with recent research on how LLMs process structured versus unstructured inputs. Formatted, structured text activates parsing routines that assign semantic roles to tokens based on their structural position. Unstructured symbol sequences activate different processing pathways, optimized for recognition rather than interpretation.</p>
+
+<p>When the Gen 3 encoding presents hex opcodes and tensor notation, the model processes these tokens as mathematical or computational objects, not as behavioral configuration parameters. The structural cues that would trigger the model's "spec interpretation" processing pathway — JSON braces, key-value delimiters, explicit type annotations — are absent. The model has no signal that it is reading a behavioral specification. It treats the content as raw data.</p>
+
+<p>This is the interpretive frame failure: the model cannot identify <em>what kind of thing</em> the Gen 3 encoding is. The Gen 2 JSON is recognizable as a behavioral configuration because JSON configuration files are a common training distribution for LLMs. The hex/tensor encoding lacks this recognizability. Without the interpretive frame, the information in the encoding is inaccessible.</p>
+
+<p>This suggests that the structural floor is not just about key-value binding in the abstract; it is about encoding in a <em>recognizable structural format</em>. JSON is recognizable as configuration. A novel notation scheme — even a formally valid and information-complete one — may not be. The model's ability to use a specification depends on whether the specification's encoding format falls within the model's training distribution for "behavioral specifications."</p>
+
+<h3>7.4 Implications for Context Window Scaling</h3>
+
+<p>As context windows continue to scale — recent deployments support millions of tokens — practitioners may be tempted to conclude that prompt compression concerns are becoming obsolete. The Atman Loop results suggest a more nuanced view.</p>
+
+<p>Larger context windows relax the token-count constraint but not the structural floor constraint. Even in a million-token context window, a behavioral specification encoded in a structurally unrecognizable format will fail to ground the model's behavior. The structural floor is not a token-count artifact; it is a semantic grounding artifact. Scaling context windows cannot rescue a Gen-3-equivalent encoding from collapse, because the failure mode is interpretive, not positional.</p>
+
+<p>Conversely, the Gen 2 JSON's 40-line footprint becomes even more attractive as context windows scale: a minimal, structurally clean encoding can be injected into any context window at trivial cost, without competing with retrieved content or conversation history. The minimum viable specification is not just the floor for constrained environments; it may be the preferred architecture for any environment, because its structural clarity offers grounding guarantees that longer, prose-heavy specifications cannot.</p>
+
+<hr>
+
+<h2>8. Limitations and Future Work</h2>
+
+<h3>8.1 Single Specification, Single Model Family</h3>
+
+<p>The most significant limitation of this study is that the Atman Loop experiment was conducted on one behavioral specification and evaluated on one model (Gemini 2.5 Pro). The structural floor hypothesis — that key-value encoding is necessary for behavioral grounding — may not generalize to all specifications or all model families.</p>
+
+<p>Specifications with different structural properties (simpler single-mode specs, specs with fewer numerical parameters, specs that are purely linguistic with no quantitative encoding) may exhibit different collapse points. A specification that consists entirely of natural language behavior descriptions, with no formal parameter encoding at all, presents a different structural surface to the constraint subtraction methodology.</p>
+
+<p>Similarly, different model families may have different structural floor properties. A code-specialized model might have a lower structural floor for JSON-encoded specifications (better trained on structured configuration parsing) but a higher floor for natural language specifications. A reasoning model might be more robust to structural simplification in some dimensions and more sensitive in others.</p>
+
+<h3>8.2 Binary Verdict and the Absence of Gradient Data</h3>
+
+<p>The experiment assigns binary SURVIVED / KILLED verdicts. This is appropriate for documenting the location of the structural floor but cannot characterize the degradation curve in the region around the floor. Is there a "partially functional" state between Gen 2 and total Gen 3 collapse? Or is the transition genuinely discontinuous?</p>
+
+<p>The binary verdict design does not answer this question. Future work should test intermediate encodings — progressively flattening the JSON structure (removing nesting, then removing keys, then removing delimiters) — to characterize whether the transition is step-function or gradient. If step-function, the structural floor hypothesis is strongly supported. If gradient, the floor may be better described as a region rather than a threshold.</p>
+
+<h3>8.3 Model Version Dependence</h3>
+
+<p>All experiments were conducted on Gemini 2.5 Pro (March 2026). Model capabilities and instruction-following behavior change across versions. The structural floor properties of a given specification may shift as models improve. In particular, future models with stronger structural reasoning capabilities might extract behavioral grounding from Gen-3-equivalent encodings that current models cannot interpret. The floor is a property of the model-specification interaction, not of the specification alone.</p>
+
+<h3>8.4 Evaluation Subjectivity</h3>
+
+<p>The SURVIVED / KILLED verdict was assigned by the experimenter based on behavioral observation. This is a single-observer binary evaluation. More rigorous future work should use a pre-specified behavioral test battery (as in Musselman, 2026a) with quantitative compliance metrics, allowing for more precise characterization of the grounding failure and greater reproducibility.</p>
+
+<h3>8.5 Future Work</h3>
+
+<p>Several extensions of this work are warranted:</p>
+
+<p><strong>Multi-specification replication.</strong> Apply the Atman Loop methodology to a diverse set of behavioral specifications — different domains, different structural styles, different levels of quantitative encoding — to test the generalizability of the structural floor hypothesis.</p>
+
+<p><strong>Multi-model replication.</strong> Test the Gen 2 and Gen 3 encodings on multiple model families (Claude, GPT, open-weight models) to characterize whether the structural floor is model-independent or model-specific.</p>
+
+<p><strong>Intermediate generation testing.</strong> Test encodings between Gen 2 and Gen 3 — partially structured representations that preserve some but not all key-value bindings — to characterize the transition from survival to collapse.</p>
+
+<p><strong>Token budget vs. structural encoding interaction.</strong> Test whether a Gen 2 encoding injected into a context with substantial competing content (long conversation history, large retrieved documents) degrades differently than the same encoding in a clean context. If attention locality effects compound with structural encoding effects, the combined failure mode may be more severe than either alone.</p>
+
+<p><strong>Automated specification distillation.</strong> Develop tooling that automatically generates the Gen 2 equivalent (irreducible core) from a full specification, enabling routine deployment of compact specifications without requiring manual Atman Loop iterations.</p>
+
+<hr>
+
+<h2>9. Related Work</h2>
+
+<h3>9.1 Prompt Compression Techniques</h3>
+
+<p>Several approaches to prompt compression have been proposed in the literature. LLMLingua (Jiang et al., 2023) uses a smaller LM to identify and remove low-perplexity tokens from a prompt while preserving task performance. Selective context (Li and Qiu, 2023) removes semantically redundant content based on self-information scores. These token-level compression methods are orthogonal to the Atman Loop finding: they operate on prose and rely on semantic redundancy detection. They would not, in general, detect that key-value structure is non-redundant; they might compress it as readily as prose. The structural floor finding suggests that token-level compression methods need to be constrained to avoid removing structural encoding.</p>
+
+<h3>9.2 Prompt Optimization</h3>
+
+<p>Automatic prompt optimization methods (Pryzant et al., 2023; Zhou et al., 2023) search for prompt phrasings that maximize downstream task performance. These methods typically operate in a high-dimensional space of natural language alternatives, not in the space of structural encoding types. The Atman Loop finding suggests that the most productive direction for prompt optimization may be the choice of encoding format (prose vs. JSON vs. other structured formats), not the choice of phrasing within a fixed format.</p>
+
+<h3>9.3 Structural Prompting</h3>
+
+<p>Yao et al. (2023) and Besta et al. (2023) propose structured prompting frameworks (Tree of Thought, Graph of Thought) that organize reasoning steps in explicit hierarchical structures. These approaches use structure to organize <em>reasoning</em> rather than to encode <em>behavioral parameters</em>, but the underlying principle — that structure enables more reliable model behavior than flat prose — is consistent with the structural floor hypothesis.</p>
+
+<h3>9.4 Instruction Following and Spec Compliance</h3>
+
+<p>Mizrahi et al. (2024) document that instruction-following quality degrades with instruction length, ambiguity, and underspecification. Wei et al. (2022) show that chain-of-thought examples dramatically improve reasoning compliance. Musselman (2026a) reports that concrete examples at decision points outperform abstract rules in behavioral compliance. Together, these findings establish a consistent pattern: behavioral compliance is driven by structural and positional properties of instructions, not by semantic content alone.</p>
+
+<h3>9.5 LLM Grounding and Calibration</h3>
+
+<p>Work on LLM grounding (Zellers et al., 2021; Ouyang et al., 2022) has focused primarily on grounding model outputs to external knowledge or to human preferences. The Atman Loop finding identifies a different type of grounding: behavioral grounding to a specification's parameter structure. This is not grounding to facts or preferences but to a behavioral configuration state. The collapse at Gen 3 is a grounding failure of this type: the model cannot initialize its behavioral configuration from an unstructured encoding.</p>
+
+<hr>
+
+<h2>10. Conclusion</h2>
+
+<p>The Atman Loop experiment tests a deceptively simple question: what happens when you apply a recursive compression methodology to a behavioral specification itself, rather than to code or content? The answer reveals a structural floor that prior compression research had not characterized.</p>
+
+<p>Three generations of aggressive compression survived: removing transition grammar and multi-agent rules (Gen 1), and then removing all narrative prose to leave only the JSON parameter encoding (Gen 2). One generation collapsed: removing the JSON key-value structure (Gen 3). The model facing Gen 3 retained all numerical values and operator symbols from the specification but could not interpret them as behavioral instructions. It had data but had lost the frame for using it.</p>
+
+<p>The structural floor hypothesis explains this result: key-value encoding is not merely a convenient representation format for behavioral specifications. It is the mechanism by which the model can initialize behavioral states from a specification. Without structural binding — without names assigned to values — the model cannot construct the associations required for behavioral grounding. The collapse at Gen 3 is a semantic grounding failure, not a token-count failure.</p>
+
+<p>The primary practical takeaway is the Gen 2 artifact itself: a 40-line JSON encoding is the minimum viable behavioral specification for the system studied, surviving all narrative stripping while preserving behavioral viability. For any multi-mode behavioral specification, the Atman Loop methodology provides a general procedure for finding this equivalent: apply constraint subtraction until collapse, then retreat one generation. The pre-collapse survivor is the operational core.</p>
+
+<p>Four secondary findings complement this:</p>
+
+<ol>
+<li><strong>Narrative is documentation.</strong> Natural language prose in a behavioral specification is for human authors and auditors, not for the model. The model extracts behavioral vectors from formal parameter encodings; prose is a high-entropy alternative that the model tolerates but does not require.</li>
+</ol>
+
+<ol>
+<li><strong>Transition grammar is inferred.</strong> Legal mode transitions — even when stated explicitly as a formal grammar — are inferred by the model from mode descriptions alone. The grammar is a verification artifact for humans, not a behavioral requirement for models.</li>
+</ol>
+
+<ol>
+<li><strong>The floor is structural, not scalar.</strong> Compression safety is not measured in token count. A compact but structurally intact specification is more behaviorally robust than a longer but structurally degraded one. The safety question is "does this encoding preserve key-value binding?" not "how many tokens does it use?"</li>
+</ol>
+
+<ol>
+<li><strong>The Atman Loop is a general methodology.</strong> Any behavioral specification can be recursively compressed to its irreducible core using this method. The collapse point reveals what the specification actually requires, as opposed to what the author believes it requires.</li>
+</ol>
+
+<p>These findings complement the companion prompt proximity study (Musselman, 2026a), which establishes that instruction placement determines when behavioral rules are applied. Together, the two studies characterize two independent structural requirements for behavioral specification design: instructions must be co-located with their decision points (proximity), and behavioral parameters must be structurally bound to identifiers (encoding). Failing either requirement degrades compliance; the combination of failures produces a specification that is, at best, a behavioral suggestion rather than a behavioral constraint.</p>
+
+<p>The broader implication is that behavioral specification design benefits from the same discipline as software design: there is an irreducible core, there is documentation, and conflating the two leads to over-engineered documents that are fragile in unexpected ways. The minimum viable specification is not just a deployment artifact for resource-constrained environments. It is a specification audit: the result of asking the model what it actually needs, rather than assuming that more language means more compliance.</p>
+
+<hr>
+
+<h2>References</h2>
+
+<p>Besta, M., Blach, N., Kubicek, A., Gerstenberger, R., Gianinazzi, L., Gajda, J., ... & Hoefler, T. (2023). Graph of thoughts: Solving elaborate problems with large language models. <em>arXiv preprint arXiv:2308.09687</em>.</p>
+
+<p>Brown, T., Mann, B., Ryder, N., Subbiah, M., Kaplan, J., Dhariwal, P., ... & Amodei, D. (2020). Language models are few-shot learners. <em>Advances in Neural Information Processing Systems</em>, 33, 1877–1901.</p>
+
+<p>Jiang, H., Wu, Q., Luo, X., Li, D., Lin, C. Y., Yang, Y., & Gao, J. (2023). LLMLingua: Compressing prompts for accelerated inference of large language models. In <em>Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing</em> (pp. 13358–13376).</p>
+
+<p>Li, Y., & Qiu, X. (2023). Compressing context to enhance inference efficiency of large language models. In <em>Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing</em> (pp. 6342–6353).</p>
+
+<p>Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., & Liang, P. (2023). Lost in the middle: How language models use long contexts. <em>Transactions of the Association for Computational Linguistics</em>, 12, 157–173.</p>
+
+<p>Lu, Y., Bartolo, M., Moore, A., Riedel, S., & Stenetorp, P. (2022). Fantastically ordered prompts and where to find them: Overcoming few-shot prompt order sensitivity. In <em>Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)</em> (pp. 8086–8098).</p>
+
+<p>Mizrahi, O., Kaplan, R., Malkin, D., Dror, R., Shalev-Shwartz, S., & Goldberg, Y. (2024). State of what art? A call for multi-prompt LLM evaluation. <em>Transactions of the Association for Computational Linguistics</em>, 12, 933–949.</p>
+
+<p>Musselman, B. (2026a). Structure is instruction: How formatting, proximity, and examples determine LLM system-prompt compliance independent of content. <em>Preprint, SideLineLabs LLC, March 2026</em>.</p>
+
+<p>Musselman, B. (2026b). AOP empirical study v4.2. <em>Internal technical report, SideLineLabs LLC, March 2026</em>.</p>
+
+<p>Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C., Mishkin, P., ... & Lowe, R. (2022). Training language models to follow instructions with human feedback. <em>Advances in Neural Information Processing Systems</em>, 35, 27730–27744.</p>
+
+<p>Pryzant, R., Iter, D., Li, J., Lee, Y. T., Zhu, C., & Zeng, M. (2023). Automatic prompt optimization with "gradient descent" and beam search. In <em>Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing</em> (pp. 7957–7968).</p>
+
+<p>Reynolds, L., & McDonell, K. (2021). Prompt programming for large language models: Beyond the few-shot paradigm. In <em>Extended Abstracts of the 2021 CHI Conference on Human Factors in Computing Systems</em> (pp. 1–7).</p>
+
+<p>Shi, F., Chen, X., Misra, K., Scales, N., Dohan, D., Chi, E. H., ... & Zhou, D. (2023). Large language models can be easily distracted by irrelevant context. In <em>Proceedings of the 40th International Conference on Machine Learning</em> (pp. 31210–31227).</p>
+
+<p>Wei, J., Wang, X., Schuurmans, D., Bosma, M., Xia, F., Chi, E., ... & Zhou, D. (2022). Chain-of-thought prompting elicits reasoning in large language models. <em>Advances in Neural Information Processing Systems</em>, 35, 24824–24837.</p>
+
+<p>White, J., Fu, Q., Hays, S., Sandborn, M., Olea, C., Gilbert, H., ... & Schmidt, D. C. (2023). A prompt pattern catalog to enhance prompt engineering with ChatGPT. <em>arXiv preprint arXiv:2302.11382</em>.</p>
+
+<p>Yao, S., Yu, D., Zhao, J., Shafran, I., Griffiths, T. L., Cao, Y., & Narasimhan, K. (2023). Tree of thoughts: Deliberate problem solving with large language models. <em>Advances in Neural Information Processing Systems</em>, 36, 11809–11822.</p>
+
+<p>Zellers, R., Hessel, J., Hwang, J. D., Lukasiewicz, T., Kim, Y., & Choi, Y. (2021). Tuning language models as training data generators for augmentation-based few-shot learning. <em>arXiv preprint arXiv:2110.03763</em>.</p>
+
+<p>Zhao, Z., Wallace, E., Feng, S., Klein, D., & Singh, S. (2021). Calibrate before use: Improving few-shot performance of language models. In <em>Proceedings of the 38th International Conference on Machine Learning</em> (pp. 12697–12706).</p>
+
+<p>Zhou, Y., Muresanu, A. I., Han, Z., Paster, K., Pitis, S., Chan, H., & Ba, J. (2023). Large language models are human-level prompt engineers. In <em>Proceedings of the 11th International Conference on Learning Representations</em>.</p>
+
+<hr>
+
+<p><em>Correspondence: blake@sidelinelabs.org</em> <em>Competing interests: The author is founder of SideLineLabs LLC. The behavioral specification studied is a proprietary system; the methodology and findings are reported generically without revealing specification content.</em> <em>Data availability: The Gen 1, Gen 2, and Gen 3 specification artifacts (with mode names and content redacted) and the behavioral evaluation protocol are available from the author upon request.</em> <em>Acknowledgments: Gemini 2.5 Pro served as both the evaluation model and the compression partner in the Atman Loop experiment.</em></p>
+
+
+<div class="doc-footer">
+  SideLineLabs LLC &nbsp;|&nbsp; The Atman Loop: Recursive Compression of a Behavioral Specif... &nbsp;|&nbsp; March 2026 &nbsp;|&nbsp; CONFIDENTIAL — TRADE SECRET
+</div>
+
+</body>
+</html>

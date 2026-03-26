@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="See the difference adaptive intelligence makes. Pick a prompt, click Generate, and compare standard AI output vs AOP-enhanced output side by side." />
+  <meta property="og:title" content="AOP Live Demo — SideLineLabs" />
+  <meta property="og:description" content="Pick a prompt. Click Generate. Compare the results." />
+  <meta property="og:type" content="website" />
+  <title>AOP Live Demo — SideLineLabs</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+  <style>
+    /* ═══════════════════════════════════════════════════
+       //SideLineLabs// Brand Extension — AOP Demo
+       Section 007 of sidelinelabs.org
+       ═══════════════════════════════════════════════════ */
+    :root {
+      --void:   #0D0D0D;
+      --green:  #00FF88;
+      --white:  #FFFFFF;
+      --cyan:   #00D4FF;
+      --pink:   #FF3366;
+      --violet: #7B2FFF;
+      --orange: #FF8800;
+      --near:   #1A1A1A;
+      --char:   #2A2A2A;
+      --graph:  #3D3D3D;
+      --mid:    #6B6B6B;
+      --off:    #F5F5F5;
+      --display: 'Outfit', system-ui, sans-serif;
+      --body:    'DM Sans', sans-serif;
+      --mono:    'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--void);
+      color: var(--white);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    ::selection { background: var(--green); color: var(--void); }
+
+    /* ═══ GRID TEXTURE ═══ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ═══ NAV ═══ */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0 clamp(1.5rem, 4vw, 3rem);
+      height: 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(13,13,13,0.92);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      text-decoration: none;
+    }
+
+    .nav-wm {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--white);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-wm .s { color: var(--green); }
+
+    .nav-back {
+      font-family: var(--body);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--mid);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .nav-back::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0; right: 0;
+      height: 1px;
+      background: var(--green);
+      transform: scaleX(0);
+      transition: transform 0.2s;
+    }
+
+    .nav-back:hover { color: var(--green); }
+    .nav-back:hover::after { transform: scaleX(1); }
+
+    /* ═══ LAYOUT ═══ */
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 4vw, 3rem);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ═══ SECTION DIVIDERS ═══ */
+    section {
+      padding: clamp(4rem, 8vw, 6rem) 0;
+      position: relative;
+    }
+
+    section::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 5%; right: 5%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--graph), transparent);
+    }
+
+    /* ═══ SECTION NUMBERING ═══ */
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sec-num::after {
+      content: '';
+      flex: 1;
+      max-width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--green), transparent);
+    }
+
+    /* ═══ ANIMATIONS ═══ */
+    @keyframes up {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      50%       { opacity: 1;   transform: scale(1.1); }
+    }
+
+    /* ═══ HERO SECTION ═══ */
+    .hero {
+      padding: 80px 0 40px;
+    }
+
+    .hero .sec-num {
+      opacity: 0;
+      animation: up 0.5s ease forwards 0.1s;
+    }
+
+    .hero-headline {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.75rem;
+      opacity: 0;
+      animation: up 0.5s ease forwards 0.2s;
+    }
+
+    .hero-headline .accent { color: var(--green); }
+
+    .hero-sub {
+      font-family: var(--body);
+      font-style: italic;
+      color: var(--mid);
+      font-size: 1.05rem;
+      margin-bottom: 0;
+      opacity: 0;
+      animation: up 0.5s ease forwards 0.3s;
+    }
+
+    /* ═══ SELECTOR SECTION ═══ */
+    .selector-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: up 0.5s ease forwards 0.4s;
+    }
+
+    #prompt-select {
+      width: 100%;
+      max-width: 640px;
+      padding: 12px 36px 12px 16px;
+      background-color: var(--void);
+      border: 1px solid var(--graph);
+      border-radius: 0;
+      color: var(--white);
+      font-size: 0.97rem;
+      font-family: var(--body);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6B6B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #prompt-select:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(0,255,136,0.3);
+    }
+
+    #prompt-select option,
+    #prompt-select optgroup {
+      background-color: var(--near);
+      color: var(--white);
+      font-family: var(--body);
+    }
+
+    /* ═══ PROMPT PREVIEW ═══ */
+    #prompt-preview {
+      width: 100%;
+      max-width: 640px;
+      min-height: 52px;
+      background-color: var(--near);
+      border: 1px solid var(--graph);
+      border-left: 3px solid var(--green);
+      border-radius: 0;
+      padding: 14px 18px;
+      color: var(--mid);
+      font-size: 0.93rem;
+      font-family: var(--body);
+      line-height: 1.6;
+      font-style: italic;
+      transition: color 0.2s;
+    }
+
+    #prompt-preview.has-text {
+      color: var(--off);
+      font-style: normal;
+    }
+
+    /* ═══ GENERATE BUTTON ═══ */
+    #generate-btn {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--orange);
+      color: var(--void);
+      font-weight: 700;
+      font-size: 0.9rem;
+      font-family: var(--display);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 0;
+      padding: 13px 40px;
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.2s;
+    }
+
+    #generate-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.15), transparent);
+      transition: transform 0.4s ease;
+    }
+
+    #generate-btn:hover:not(:disabled)::before {
+      transform: translateX(200%);
+    }
+
+    #generate-btn:hover:not(:disabled) {
+      background-color: #e67a00;
+    }
+
+    #generate-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ═══ MOBILE TAB TOGGLE ═══ */
+    .tab-toggle {
+      display: none;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto 20px;
+      border: 1px solid var(--graph);
+      overflow: hidden;
+    }
+
+    .tab-toggle .tab {
+      flex: 1;
+      padding: 10px 16px;
+      background-color: var(--near);
+      color: var(--mid);
+      border: none;
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .tab-toggle .tab[data-tab="dry"].active {
+      background-color: var(--void);
+      color: var(--cyan);
+    }
+
+    .tab-toggle .tab[data-tab="aop"].active {
+      background-color: var(--void);
+      color: var(--green);
+    }
+
+    /* ═══ OUTPUT GRID ═══ */
+    .output-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .output-col {
+      background-color: var(--near);
+      border-radius: 0;
+      overflow: hidden;
+      border: 1px solid var(--graph);
+    }
+
+    .output-col.aop-col {
+      box-shadow: 0 0 20px rgba(0,255,136,0.1);
+      border-color: rgba(0,255,136,0.25);
+    }
+
+    .output-col.dry-col {
+      box-shadow: 0 0 20px rgba(0,212,255,0.06);
+      border-color: rgba(0,212,255,0.18);
+    }
+
+    /* ═══ COLUMN HEADERS ═══ */
+    .col-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--graph);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dry-col .col-header {
+      border-left: 3px solid var(--cyan);
+    }
+
+    .aop-col .col-header {
+      border-left: 3px solid var(--green);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dry-col .status-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 6px rgba(0,212,255,0.5);
+    }
+
+    .aop-col .status-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(0,255,136,0.4);
+    }
+
+    .col-label {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .dry-col .col-label { color: var(--mid); }
+    .aop-col .col-label { color: var(--green); }
+
+    /* ═══ OUTPUT BODY ═══ */
+    .output-body {
+      max-height: 600px;
+      overflow-y: auto;
+      padding: 18px;
+      background-color: var(--void);
+      font-size: 0.93rem;
+      font-family: var(--body);
+      line-height: 1.7;
+      color: var(--off);
+    }
+
+    .output-body::-webkit-scrollbar { width: 6px; }
+    .output-body::-webkit-scrollbar-track { background: var(--void); }
+    .output-body::-webkit-scrollbar-thumb { background: var(--graph); }
+
+    /* ═══ MARKDOWN RENDERING ═══ */
+    .output-body h1,
+    .output-body h2,
+    .output-body h3,
+    .output-body h4 {
+      font-family: var(--display);
+      color: var(--white);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .output-body h1 { font-size: 1.4rem; margin: 18px 0 10px; }
+    .output-body h2 { font-size: 1.2rem; margin: 16px 0 8px; }
+
+    .output-body h3 {
+      font-size: 1.05rem;
+      margin: 14px 0 6px;
+      padding: 0;
+      border: none;
+      text-transform: none;
+      letter-spacing: normal;
+      font-weight: 600;
+    }
+
+    .output-body h4 {
+      font-size: 0.97rem;
+      margin: 10px 0 4px;
+      padding: 0;
+      border: none;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .output-body p { margin-bottom: 10px; }
+
+    .output-body ul,
+    .output-body ol {
+      padding-left: 24px;
+      margin-bottom: 10px;
+    }
+
+    .output-body li { margin-bottom: 4px; }
+
+    .output-body strong { color: var(--white); font-weight: 600; }
+
+    .output-body code {
+      background-color: var(--char);
+      font-family: var(--mono);
+      font-size: 0.85em;
+      padding: 2px 5px;
+      border: 1px solid var(--graph);
+      color: var(--off);
+    }
+
+    .output-body pre {
+      background-color: var(--near);
+      border: 1px solid var(--graph);
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+
+    .output-body pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.87em;
+      font-family: var(--mono);
+      color: var(--cyan);
+    }
+
+    .output-body blockquote {
+      border-left: 3px solid var(--green);
+      padding-left: 14px;
+      margin: 10px 0;
+      color: var(--mid);
+      font-style: italic;
+    }
+
+    .output-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+
+    .output-body th,
+    .output-body td {
+      border: 1px solid var(--graph);
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .output-body th {
+      background-color: var(--near);
+      color: var(--mid);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .output-body tr:nth-child(even) td { background-color: rgba(26,26,26,0.5); }
+
+    .output-body a { color: var(--cyan); text-decoration: none; }
+    .output-body a:hover { text-decoration: underline; }
+
+    /* ═══ SPINNER ═══ */
+    .spinner {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--orange);
+      margin: 48px auto;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    /* ═══ ERROR STATE ═══ */
+    .error { color: var(--pink); }
+
+    /* ═══ UTILITY ═══ */
+    .hidden { display: none; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ═══ NOTICE ═══ */
+    .notice {
+      text-align: center;
+      color: var(--green);
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: 28px;
+      letter-spacing: -0.01em;
+      text-shadow: 0 0 20px rgba(0,255,136,0.3);
+      animation: up 0.6s ease-in-out;
+    }
+
+    /* ═══ FOOTER ═══ */
+    .site-footer {
+      margin-top: 80px;
+      border-top: 1px solid var(--graph);
+      padding: 48px clamp(1.5rem, 4vw, 3rem);
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .footer-sec-num {
+      font-family: var(--mono);
+      font-size: 0.6875rem;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 4px;
+    }
+
+    .footer-desc {
+      font-family: var(--body);
+      color: var(--mid);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      max-width: 520px;
+      margin-bottom: 8px;
+    }
+
+    .footer-link {
+      font-family: var(--body);
+      color: var(--green);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: opacity 0.2s;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+
+    .footer-link:hover { opacity: 0.75; text-decoration: underline; }
+
+    .footer-copy {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--mid);
+      letter-spacing: 0.06em;
+    }
+
+    /* ═══ RESPONSIVE ═══ */
+    @media (max-width: 767px) {
+      .output-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tab-toggle {
+        display: flex;
+      }
+
+      .aop-col {
+        display: none;
+      }
+
+      .hero-headline {
+        font-size: clamp(1.6rem, 5vw, 2.2rem);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="https://sidelinelabs.org" class="nav-brand">
+      <span class="nav-wm"><span class="s">//</span>SideLineLabs<span class="s">//</span></span>
+    </a>
+    <a href="https://sidelinelabs.org" class="nav-back">sidelinelabs.org →</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="sec-num">// 007 — Live Demo</div>
+      <h1 class="hero-headline">See the <span class="accent">Difference.</span></h1>
+      <p class="hero-sub">Same model. Same prompt. Different protocol.</p>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <div class="wrap">
+
+      <section class="selector-section">
+        <label for="prompt-select" class="sr-only">Select a demo prompt</label>
+        <select id="prompt-select">
+          <option value="">Choose a prompt...</option>
+          <option value="p21">Build a cost calculator.</option>
+          <optgroup label="Parenting">
+            <option value="p01">My kid won't eat vegetables. Give me a plan.</option>
+            <option value="p02">Write a bedtime story about a brave soccer goalie.</option>
+          </optgroup>
+          <optgroup label="Soccer Mom">
+            <option value="p03">Draft a text to the other parents about carpool changes.</option>
+            <option value="p04">Plan snacks for 15 kids with nut allergies at a tournament.</option>
+          </optgroup>
+          <optgroup label="Corrections">
+            <option value="p05">Write a training outline for new correctional officers.</option>
+            <option value="p06">How do you de-escalate an inmate confrontation?</option>
+          </optgroup>
+          <optgroup label="Blue Collar">
+            <option value="p07">Explain how to troubleshoot a furnace that won't ignite.</option>
+            <option value="p08">Write a safety briefing for a concrete pour in winter.</option>
+          </optgroup>
+          <optgroup label="Small Business">
+            <option value="p09">Write a tagline for a mobile dog grooming business.</option>
+            <option value="p10">How do I price my services as a freelance photographer?</option>
+          </optgroup>
+          <optgroup label="Student">
+            <option value="p11">Explain the water cycle to a 5th grader.</option>
+            <option value="p12">Help me outline a persuasive essay on school uniforms.</option>
+          </optgroup>
+          <optgroup label="Code">
+            <option value="p13">Write a Python function to find duplicates in a list.</option>
+            <option value="p14">Design a REST API for a task management app.</option>
+          </optgroup>
+          <optgroup label="Health">
+            <option value="p15">Create a beginner workout plan for someone with bad knees.</option>
+            <option value="p16">What should I ask my doctor about a new medication?</option>
+          </optgroup>
+          <optgroup label="Finance">
+            <option value="p17">Explain a 401k to someone who's never invested.</option>
+            <option value="p18">Help me make a budget for a family of four on $55k.</option>
+          </optgroup>
+          <optgroup label="Creative">
+            <option value="p19">Write a best man speech for my brother who loves fishing.</option>
+            <option value="p20">Design a scavenger hunt for a 7-year-old birthday party.</option>
+          </optgroup>
+        </select>
+
+        <div id="prompt-preview">Select a prompt above to preview it here.</div>
+
+        <button id="generate-btn" disabled>Generate</button>
+      </section>
+
+      <div class="tab-toggle" id="tab-toggle" role="tablist" aria-label="Output panels">
+        <button class="tab active" data-tab="dry" role="tab" aria-selected="true">Standard AI</button>
+        <button class="tab" data-tab="aop" role="tab" aria-selected="false">With AOP</button>
+      </div>
+
+      <div class="output-grid">
+        <div class="output-col dry-col">
+          <div class="col-header">
+            <span class="status-dot"></span>
+            <span class="col-label">Standard Output</span>
+          </div>
+          <div id="dry-output" class="output-body"></div>
+        </div>
+        <div class="output-col aop-col" id="aop-col">
+          <div class="col-header">
+            <span class="status-dot"></span>
+            <span class="col-label">AOP Output</span>
+          </div>
+          <div id="aop-output" class="output-body"></div>
+        </div>
+      </div>
+
+      <div id="notice" class="notice hidden">Notice the difference?</div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-sec-num">// About</div>
+      <p class="footer-desc">AOP helps AI organize its thinking before responding. It classifies tasks by type and applies structured reasoning, producing more diverse and useful results — across any model.</p>
+      <a href="https://sidelinelabs.org/developer" class="footer-link" rel="noopener noreferrer">sidelinelabs.org/developer →</a>
+      <span class="footer-copy">© 2026 SideLineLabs LLC</span>
+    </div>
+  </footer>
+
+  <script>
+    marked.use({ breaks: true });
+
+    // Ensure rendered markdown links are safe
+    DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+      if (node.tagName === 'A') {
+        node.setAttribute('rel', 'noopener noreferrer');
+        node.setAttribute('target', '_blank');
+      }
+    });
+
+    const select    = document.getElementById('prompt-select');
+    const preview   = document.getElementById('prompt-preview');
+    const btn       = document.getElementById('generate-btn');
+    const dryOut    = document.getElementById('dry-output');
+    const aopOut    = document.getElementById('aop-output');
+    const notice    = document.getElementById('notice');
+    const tabToggle = document.getElementById('tab-toggle');
+    const aopCol    = document.getElementById('aop-col');
+    const dryCol    = document.querySelector('.dry-col');
+
+    // ── Prompt selection ──
+    select.addEventListener('change', () => {
+      const selected = select.options[select.selectedIndex];
+      if (select.value) {
+        preview.textContent = selected.text;
+        preview.classList.add('has-text');
+        btn.disabled = false;
+      } else {
+        preview.textContent = 'Select a prompt above to preview it here.';
+        preview.classList.remove('has-text');
+        btn.disabled = true;
+      }
+    });
+
+    // ── Mobile tab toggle ──
+    tabToggle.addEventListener('click', (e) => {
+      const tab = e.target.closest('.tab');
+      if (!tab) return;
+
+      tabToggle.querySelectorAll('.tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      if (tab.dataset.tab === 'dry') {
+        dryCol.style.display = 'block';
+        aopCol.style.display = 'none';
+      } else {
+        dryCol.style.display = 'none';
+        aopCol.style.display = 'block';
+      }
+    });
+
+    // ── Generate ──
+    btn.addEventListener('click', () => {
+      const id = select.value;
+      if (!id) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      // Reset any tab-driven inline display overrides so both columns are visible on desktop
+      dryCol.style.display = '';
+      aopCol.style.display = '';
+      dryOut.innerHTML = '<div class="spinner"></div>';
+      aopOut.innerHTML = '<div class="spinner"></div>';
+      notice.classList.add('hidden');
+      let completed = 0;
+
+      const callApi = (mode, outputEl) => {
+        fetch('/api/aop-demo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, mode }),
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.error) {
+              const p = document.createElement('p');
+              p.className = 'error';
+              p.textContent = data.error;
+              outputEl.replaceChildren(p);
+            } else {
+              outputEl.innerHTML = DOMPurify.sanitize(marked.parse(data.text));
+            }
+          })
+          .catch(() => {
+            outputEl.innerHTML = '<p class="error">Request failed — please try again.</p>';
+          })
+          .finally(() => {
+            completed++;
+            if (completed === 2) {
+              notice.classList.remove('hidden');
+              btn.disabled = false;
+              btn.textContent = 'Generate';
+            }
+          });
+      };
+
+      callApi('dry', dryOut);
+      callApi('aop', aopOut);
+    });
+  </script>
+
+</body>
+</html>
