@@ -7,7 +7,154 @@
  */
 
 const AOP_DREAMS = (function() {
-    
+
+    // --- WAVE 2 TELEMETRY LAYER ---
+    // Architecture: Path B (static JSONL mirror). Polls /dreams/data/ snapshots.
+    // Offline-graceful: fetch failure → delta = 0, physics falls back to static behaviour.
+
+    const BASE = '/dreams/data';
+    const POLL_MS = 7000; // 7s — minimum 5s per spec
+
+    // Shared telemetry state (written by pollers, read by engine frames)
+    const TEL = {
+        errors:   { rowCount: 0, delta: 0, status: 'pending' },
+        routing:  { rowCount: 0, delta: 0, modes: [], status: 'pending' },
+        mail:     { rowCount: 0, delta: 0, lastRows: [], status: 'pending' },
+        burn:     { sat: 0, unsat: 0, autotomy: 0, status: 'pending' },
+        graveyard:{ count: 0, status: 'pending' }
+    };
+
+    // Abortable fetch with 3s timeout
+    async function fetchText(url) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 3000);
+        try {
+            const r = await fetch(url, { signal: ctrl.signal });
+            clearTimeout(tid);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return await r.text();
+        } catch(e) {
+            clearTimeout(tid);
+            throw e;
+        }
+    }
+
+    function parseJSONL(text) {
+        return text.split('\n').filter(l => l.trim()).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    }
+
+    // Poller: aop-errors.jsonl → errors + graveyard
+    async function pollErrors() {
+        try {
+            const text = await fetchText(`${BASE}/aop-errors.jsonl`);
+            const lines = text.split('\n').filter(l => l.trim());
+            const delta = Math.max(0, lines.length - TEL.errors.rowCount);
+            TEL.errors.rowCount = lines.length;
+            TEL.errors.delta = delta;
+            TEL.errors.status = 'ok';
+        } catch { TEL.errors.delta = 0; TEL.errors.status = 'error'; }
+
+        try {
+            const ct = await fetchText(`${BASE}/graveyard-count.txt`);
+            TEL.graveyard.count = parseInt(ct.trim(), 10) || 0;
+            TEL.graveyard.status = 'ok';
+        } catch { TEL.graveyard.status = 'error'; }
+    }
+
+    // Poller: aop-meta-routing.jsonl → MODE transitions (drinfeld twists)
+    async function pollRouting() {
+        try {
+            const text = await fetchText(`${BASE}/aop-meta-routing.jsonl`);
+            const rows = parseJSONL(text);
+            const delta = Math.max(0, rows.length - TEL.routing.rowCount);
+            TEL.routing.rowCount = rows.length;
+            TEL.routing.delta = delta;
+            // Collect recent MODE values for hue encoding
+            TEL.routing.modes = rows.slice(-10).map(r => r.mode || r.modes || '').flat();
+            TEL.routing.status = 'ok';
+        } catch { TEL.routing.delta = 0; TEL.routing.status = 'error'; }
+    }
+
+    // Poller: routing-log.jsonl → mail messages (mobius_flow)
+    async function pollMail() {
+        try {
+            const text = await fetchText(`${BASE}/routing-log.jsonl`);
+            const rows = parseJSONL(text);
+            const delta = Math.max(0, rows.length - TEL.mail.rowCount);
+            TEL.mail.rowCount = rows.length;
+            TEL.mail.delta = delta;
+            TEL.mail.lastRows = rows.slice(-delta || -5);
+            TEL.mail.status = 'ok';
+        } catch { TEL.mail.delta = 0; TEL.mail.status = 'error'; }
+    }
+
+    // Poller: burn-ledger-latest.jsonl → SAT/UNSAT/AUTOTOMY counts (z3_gate)
+    async function pollBurn() {
+        try {
+            const text = await fetchText(`${BASE}/burn-ledger-latest.jsonl`);
+            const rows = parseJSONL(text);
+            TEL.burn.sat      = rows.filter(r => r.gate === 'Z3_SAT → PROCEED' || r.action === 'Z3_SAT').length;
+            TEL.burn.unsat    = rows.filter(r => r.gate === 'Z3_UNSAT' || r.action === 'Z3_UNSAT').length;
+            TEL.burn.autotomy = rows.filter(r => r.action === 'AUTOTOMY' || r.reason_code === 'AUTOTOMY').length;
+            TEL.burn.status = 'ok';
+        } catch { TEL.burn.status = 'error'; }
+    }
+
+    // Start all pollers on a staggered interval
+    function startPollers() {
+        pollErrors();   pollRouting();  pollMail();  pollBurn();
+        setInterval(pollErrors,   POLL_MS);
+        setInterval(pollRouting,  POLL_MS + 500);
+        setInterval(pollMail,     POLL_MS + 1000);
+        setInterval(pollBurn,     POLL_MS + 1500);
+    }
+
+    // Live-indicator badge factory — injected into each standalone page
+    function injectBadge(statusFn) {
+        const badge = document.createElement('div');
+        badge.id = 'aop-live-badge';
+        badge.style.cssText = [
+            'position:fixed', 'top:24px', 'right:80px', 'z-index:20',
+            'display:flex', 'align-items:center', 'gap:6px',
+            'font-family:monospace', 'font-size:10px',
+            'color:rgba(255,255,255,0.4)', 'letter-spacing:1px',
+            'pointer-events:all', 'cursor:default'
+        ].join(';');
+        const dot = document.createElement('span');
+        dot.style.cssText = 'width:6px;height:6px;border-radius:50%;background:#888;display:inline-block;transition:background 0.4s';
+        const label = document.createElement('span');
+        label.textContent = 'LIVE';
+        badge.appendChild(dot);
+        badge.appendChild(label);
+        badge.title = 'Telemetry: initializing…';
+        document.body.appendChild(badge);
+
+        // Pulse animation via keyframes (injected once)
+        if (!document.getElementById('aop-badge-style')) {
+            const s = document.createElement('style');
+            s.id = 'aop-badge-style';
+            s.textContent = '@keyframes aop-pulse{0%,100%{opacity:1}50%{opacity:0.3}}';
+            document.head.appendChild(s);
+        }
+
+        setInterval(() => {
+            const { ok, rowCount, ts } = statusFn();
+            if (ok === null) {
+                dot.style.background = '#888';
+                dot.style.animation = '';
+                badge.title = 'Telemetry: no data yet';
+            } else if (ok) {
+                dot.style.background = '#00D4FF';
+                dot.style.animation = 'aop-pulse 2s ease-in-out infinite';
+                badge.title = `Telemetry OK · ${rowCount} rows · ${ts}`;
+            } else {
+                dot.style.background = '#FF8800';
+                dot.style.animation = '';
+                badge.title = `Telemetry: fetch failed · ${ts}`;
+            }
+        }, 3000);
+    }
+
     // --- PHYSICS ENGINES (THE MATRIX) ---
     
     const ENGINES = {
@@ -144,10 +291,16 @@ const AOP_DREAMS = (function() {
             let springs = [...springsA, ...springsB];
             let flashTimer = 0, twistTimer = 0;
 
+            // Telemetry: consume MODE delta as twist events
+            let telTwistPending = 0;
+            setInterval(() => { telTwistPending += TEL.routing.delta; }, POLL_MS);
+
             return function frame() {
                 ctx.fillStyle = 'rgba(3,3,3,0.15)'; ctx.fillRect(0, 0, w, h);
                 twistTimer++;
-                // Twist every ~360 frames (~6s at 60fps)
+                // Telemetry-driven twist: each new MODE row fires one twist
+                if (telTwistPending > 0) { telTwistPending--; twistTimer = 999; }
+                // Static fallback twist every ~360 frames (~6s at 60fps)
                 if (twistTimer > 360) {
                     twistTimer = 0; flashTimer = 20;
                     // Rewire: swap half of A's cross-links with B's
@@ -191,11 +344,25 @@ const AOP_DREAMS = (function() {
             }));
             let time = 0;
             let regenTimer = 0;
+            // Telemetry: error rows → force segment detachment
+            let telShedPending = 0;
+            setInterval(() => { telShedPending += TEL.errors.delta; }, POLL_MS);
 
             return function frame() {
                 ctx.fillStyle = 'rgba(3,3,3,0.18)'; ctx.fillRect(0, 0, w, h);
                 time += 0.02;
                 regenTimer++;
+                // Consume telemetry shed events — force-detach next undetached segment
+                if (telShedPending > 0) {
+                    telShedPending--;
+                    let target = segs.find(s => !s.detached && s !== segs[0]);
+                    if (target) {
+                        target.detached = true;
+                        target.stress = 30;
+                        target.vx = (Math.random()-0.5)*4;
+                        target.vy = (Math.random()-0.5)*4;
+                    }
+                }
 
                 // Move head sinusoidally
                 let head = segs[0];
@@ -277,9 +444,25 @@ const AOP_DREAMS = (function() {
                 speed: 0.008 + Math.random() * 0.006
             }));
             const scale = Math.min(w, h) * 0.32;
+            // Telemetry: each new mail message injects a particle with sender-encoded hue
+            const SENDER_HUES = { claude: 190, gemini: 120, gpt: 280, sll: 30 };
+            let telMailQueue = [];
+            setInterval(() => {
+                if (TEL.mail.delta > 0 && TEL.mail.lastRows.length) {
+                    for (let row of TEL.mail.lastRows) {
+                        let h = SENDER_HUES[row.from] || (Math.abs(String(row.from||'').charCodeAt(0) * 37) % 360);
+                        telMailQueue.push(h);
+                    }
+                }
+            }, POLL_MS);
 
             return function frame() {
                 ctx.fillStyle = 'rgba(3,3,3,0.12)'; ctx.fillRect(0, 0, w, h);
+                // Inject telemetry particle hue into next traversing particle
+                if (telMailQueue.length > 0) {
+                    let hue = telMailQueue.shift();
+                    particles[Math.floor(Math.random() * particles.length)].hue = hue;
+                }
                 for (let p of particles) {
                     p.u += p.speed;
                     // Hue invert on full loop crossing 2π
@@ -318,6 +501,11 @@ const AOP_DREAMS = (function() {
             let orbitals = []; // stable particles
             let attempts = []; // trial particles
             let clauseTimer = 0;
+            // Telemetry: SAT/UNSAT ratio from burn ledger; AUTOTOMY → graveyard pulse
+            let telGraveyardPulse = 0;
+            setInterval(() => {
+                if (TEL.burn.autotomy > 0) telGraveyardPulse = 30;
+            }, POLL_MS);
 
             function checkSAT(assignment, clause) {
                 // Clause satisfied if at least one literal is true
@@ -348,9 +536,18 @@ const AOP_DREAMS = (function() {
                     ctx.fillText(`x${i}`, pos.x - 8, pos.y + 4);
                 }
 
-                // Spawn attempt particle periodically
+                // Graveyard pulse from AUTOTOMY rows
+                if (telGraveyardPulse > 0) {
+                    telGraveyardPulse--;
+                    ctx.fillStyle = `rgba(255,136,0,${telGraveyardPulse/30*0.3})`;
+                    ctx.fillRect(0, h*0.88, w, h*0.12);
+                }
+
+                // Spawn attempt particle periodically, SAT bias from burn ledger
                 if (clauseTimer % 40 === 0) {
-                    let assignment = positions.map(() => Math.random() < 0.5);
+                    let total = TEL.burn.sat + TEL.burn.unsat;
+                    let satBias = total > 0 ? TEL.burn.sat / total : 0.5;
+                    let assignment = positions.map(() => Math.random() < satBias);
                     let sat = clauses.every(c => checkSAT(assignment, c));
                     attempts.push({
                         x: w/2, y: h/2, sat,
@@ -399,14 +596,31 @@ const AOP_DREAMS = (function() {
             let nodes = [{x: w/2, y: h*0.85, angle: -Math.PI/2, depth: 0, fitness: 1, alive: true, age: 0}];
             let graveyard = []; // fallen branches
             let tick = 0;
+            // Telemetry: new error rows → force-prune a live branch
+            let telPrunePending = 0;
+            setInterval(() => { telPrunePending += TEL.errors.delta; }, POLL_MS);
 
             return function frame() {
                 ctx.fillStyle = 'rgba(3,3,3,0.14)'; ctx.fillRect(0, 0, w, h);
                 tick++;
+                // Telemetry-driven branch fall: each new error = one branch pruned
+                if (telPrunePending > 0 && nodes.length > 1) {
+                    telPrunePending--;
+                    let victims = nodes.filter(n => n.alive && n.depth > 0);
+                    if (victims.length) {
+                        let v = victims[Math.floor(Math.random() * victims.length)];
+                        v.fitness = 0; // will be pruned in normal prune pass below
+                    }
+                }
 
-                // Draw graveyard reservoir
-                ctx.fillStyle = 'rgba(255,136,0,0.08)';
+                // Draw graveyard reservoir (size scaled to real graveyard file count)
+                let gCount = TEL.graveyard.count || graveyard.length;
+                ctx.fillStyle = `rgba(255,136,0,${0.04 + Math.min(gCount/50,1)*0.12})`;
                 ctx.fillRect(0, h*0.92, w, h*0.08);
+                if (gCount > 0) {
+                    ctx.fillStyle = 'rgba(255,136,0,0.3)'; ctx.font = '9px monospace';
+                    ctx.fillText(`graveyard:${gCount}`, 6, h - 6);
+                }
                 for (let g of graveyard) {
                     g.y += g.vy; g.vy += 0.15;
                     g.alpha = Math.max(0, g.alpha - 0.008);
@@ -494,11 +708,28 @@ const AOP_DREAMS = (function() {
 
     const instances = [];
 
+    // Wave 2 engines that have live telemetry wiring
+    const WAVE2_ENGINES = new Set(['drinfeld','autotomy','mobius_flow','z3_gate','evolve_prune']);
+
+    // Map engine → which TEL bucket to use for badge status
+    const ENGINE_TEL_MAP = {
+        drinfeld:    () => ({ ok: TEL.routing.status === 'ok' ? true : TEL.routing.status === 'error' ? false : null, rowCount: TEL.routing.rowCount, ts: new Date().toLocaleTimeString() }),
+        autotomy:    () => ({ ok: TEL.errors.status   === 'ok' ? true : TEL.errors.status   === 'error' ? false : null, rowCount: TEL.errors.rowCount,   ts: new Date().toLocaleTimeString() }),
+        mobius_flow: () => ({ ok: TEL.mail.status     === 'ok' ? true : TEL.mail.status     === 'error' ? false : null, rowCount: TEL.mail.rowCount,     ts: new Date().toLocaleTimeString() }),
+        z3_gate:     () => ({ ok: TEL.burn.status     === 'ok' ? true : TEL.burn.status     === 'error' ? false : null, rowCount: TEL.burn.sat + TEL.burn.unsat, ts: new Date().toLocaleTimeString() }),
+        evolve_prune:() => ({ ok: TEL.errors.status   === 'ok' ? true : TEL.errors.status   === 'error' ? false : null, rowCount: TEL.errors.rowCount,   ts: new Date().toLocaleTimeString() }),
+    };
+
     function mount(element) {
         const type = element.getAttribute('data-aop-dream');
         if (!ENGINES[type]) {
             console.error(`[AOP] Engine 0xAA failed: topology '${type}' not found.`);
             return;
+        }
+
+        // Inject live-indicator badge for Wave 2 engines
+        if (WAVE2_ENGINES.has(type) && ENGINE_TEL_MAP[type]) {
+            injectBadge(ENGINE_TEL_MAP[type]);
         }
 
         // Inject Canvas as full-page fixed background
@@ -545,11 +776,12 @@ const AOP_DREAMS = (function() {
 
     // Auto-init on load
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', () => { startPollers(); init(); });
     } else {
+        startPollers();
         init();
     }
 
-    return { mount, init, registry: Object.keys(ENGINES) };
+    return { mount, init, registry: Object.keys(ENGINES), telemetry: TEL };
 
 })();
