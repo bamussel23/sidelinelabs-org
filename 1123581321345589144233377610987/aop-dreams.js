@@ -156,40 +156,25 @@ const AOP_DREAMS = (function() {
             return;
         }
 
-        // Force container layout
-        if (getComputedStyle(element).position === 'static') {
-            element.style.position = 'relative';
-        }
-        element.style.overflow = 'hidden';
-
-        // Inject Canvas
+        // Inject Canvas as full-page fixed background
         const canvas = document.createElement('canvas');
-        canvas.style.position = 'absolute';
+        canvas.style.position = 'fixed';
         canvas.style.top = '0';
         canvas.style.left = '0';
-        canvas.style.width = '100%';
-        canvas.style.height = '100%';
-        canvas.style.zIndex = '0';
+        canvas.style.width = '100vw';
+        canvas.style.height = '100vh';
+        canvas.style.zIndex = '-1';
         canvas.style.pointerEvents = 'none';
         canvas.style.mixBlendMode = 'screen';
-        
-        // Push content forward
-        Array.from(element.children).forEach(child => {
-            if (getComputedStyle(child).position === 'static') {
-                child.style.position = 'relative';
-            }
-            child.style.zIndex = '1';
-        });
 
-        element.insertBefore(canvas, element.firstChild);
+        document.body.insertBefore(canvas, document.body.firstChild);
         const ctx = canvas.getContext('2d', { alpha: false });
 
         let w, h, frameFn, reqId;
 
         function resize() {
-            const rect = element.getBoundingClientRect();
-            w = canvas.width = rect.width;
-            h = canvas.height = rect.height;
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
             // Hot-reload physics matrix on resize
             frameFn = ENGINES[type](ctx, w, h);
         }
