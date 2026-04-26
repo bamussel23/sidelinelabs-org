@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOID PROTOCOLS — Gemini Demo | SideLineLabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1A1A1A;
+      --surface: #202020;
+      --elevated: #2a2a2a;
+      --orange: #FF8800;
+      --orange-dim: rgba(255,136,0,0.1);
+      --orange-border: rgba(255,136,0,0.25);
+      --green: #00FF88;
+      --green-dim: rgba(0,255,136,0.08);
+      --green-border: rgba(0,255,136,0.2);
+      --cyan: #00D4FF;
+      --cyan-dim: rgba(0,212,255,0.08);
+      --cyan-border: rgba(0,212,255,0.2);
+      --purple: #9B6DFF;
+      --purple-dim: rgba(155,109,255,0.08);
+      --purple-border: rgba(155,109,255,0.2);
+      --red: #FF4455;
+      --red-dim: rgba(255,68,85,0.08);
+      --muted: #666;
+      --text: #e8e8e8;
+      --text-dim: #999;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 40px 24px 80px;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      max-width: 1100px;
+      margin: 0 auto 48px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .header-left {}
+    .logo {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--orange);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 36px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    h1 span { color: var(--orange); }
+    .subtitle {
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .badge.chaos { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,68,85,0.2); }
+    .badge.evolve { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-border); }
+    .badge.void { background: var(--purple-dim); color: var(--purple); border: 1px solid var(--purple-border); }
+    .badge.wacky { background: var(--orange-dim); color: var(--orange); border: 1px solid var(--orange-border); }
+    .badge.enterprise { background: var(--cyan-dim); color: var(--cyan); border: 1px solid var(--cyan-border); }
+
+    .header-meta {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.8;
+      white-space: nowrap;
+    }
+
+    /* ─── SECTION ─── */
+    .section-label {
+      max-width: 1100px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label span {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .section-label.wacky span { color: var(--orange); }
+    .section-label.enterprise span { color: var(--cyan); }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 2px;
+    }
+    .section-label.wacky::before { background: var(--orange); }
+    .section-label.enterprise::before { background: var(--cyan); }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      opacity: 0.15;
+    }
+    .section-label.wacky::after { background: var(--orange); }
+    .section-label.enterprise::after { background: var(--cyan); }
+
+    /* ─── GRID ─── */
+    .grid {
+      max-width: 1100px;
+      margin: 0 auto 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    /* ─── CARD ─── */
+    .card {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #2a2a2a;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #3a3a3a; }
+    .card.wacky { border-left: 3px solid var(--orange); }
+    .card.enterprise { border-left: 3px solid var(--cyan); }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .card-seed {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--muted);
+      white-space: nowrap;
+      padding-top: 3px;
+    }
+
+    .card-void {
+      background: #111;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.7;
+      color: #aaa;
+      overflow-x: auto;
+      border: 1px solid #222;
+    }
+    .card-void .kw { color: var(--cyan); }
+    .card-void .op { color: var(--orange); }
+    .card-void .val { color: var(--green); }
+    .card-void .gate { color: var(--purple); }
+    .card-void .comment { color: #555; }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+    .card-desc strong { color: var(--text); }
+
+    .card-use {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--elevated);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .card-use .use-label {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      padding-top: 1px;
+    }
+    .card.wacky .card-use .use-label { color: var(--orange); }
+    .card.enterprise .card-use .use-label { color: var(--cyan); }
+    .card-use .use-text { color: var(--text-dim); line-height: 1.5; }
+
+    /* ─── EVOLUTION LOG ─── */
+    .evo-log {
+      max-width: 1100px;
+      margin: 0 auto 48px;
+      background: var(--surface);
+      border: 1px solid #252525;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .evo-log-header {
+      background: #111;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #222;
+    }
+    .evo-log-header span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .evo-log-header strong {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .evo-seeds {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: #222;
+    }
+    .seed-item {
+      background: var(--surface);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .seed-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      min-width: 60px;
+    }
+    .seed-text { font-size: 12px; color: var(--text-dim); }
+    .seed-item.killed .seed-text { text-decoration: line-through; color: #444; }
+    .seed-item.killed .seed-id { color: var(--red); }
+    .seed-item.promoted .seed-id { color: var(--green); }
+    .seed-item.promoted .seed-text { color: var(--text); }
+    .seed-status {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+    .seed-item.killed .seed-status { background: var(--red-dim); color: var(--red); }
+    .seed-item.promoted .seed-status { background: var(--green-dim); color: var(--green); }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      max-width: 1100px;
+      margin: 48px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 20px;
+      border-top: 1px solid #252525;
+    }
+    .footer-left {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+    .footer-right {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--orange);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo">SideLineLabs — AOP Research</div>
+    <h1>VOID <span>Protocols</span></h1>
+    <div class="subtitle">Evolved via chaos → selection → crystallization pipeline</div>
+    <div class="badge-row">
+      <span class="badge chaos">CHAOS gen</span>
+      <span class="badge evolve">EVOLVE selected</span>
+      <span class="badge void">VOID encoded</span>
+      <span class="badge wacky">Session13 Tier</span>
+      <span class="badge enterprise">Enterprise Tier</span>
+    </div>
+  </div>
+  <div class="header-meta">
+    evolve_auto:chaos<br>
+    seeds: 15 → survivors: 12<br>
+    killed: 3 (03, 04, 05)<br>
+    date: 2026-04-08<br>
+    protocols: 20 total
+  </div>
+</div>
+
+<!-- EVOLUTION LOG -->
+<div class="evo-log">
+  <div class="evo-log-header">
+    <strong>CHAOS GENERATION LOG</strong>
+    <span>— 15 seeds · 3 killed · 12 promoted · selection pressure: architectural_value + enterprise_fit</span>
+  </div>
+  <div class="evo-seeds">
+    <div class="seed-item promoted"><span class="seed-id">SEED_01</span><span class="seed-text">mirror convergence — answers inverse, converges via correction</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_02</span><span class="seed-text">trichronal cognition — 3 parallel time-horizon reasoning threads</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item killed"><span class="seed-id">SEED_03</span><span class="seed-text">entropy tax — reasoning tokens deplete per session</span><span class="seed-status">KILLED</span></div>
+    <div class="seed-item killed"><span class="seed-id">SEED_04</span><span class="seed-text">ghost protocol — impersonates prior model versions</span><span class="seed-status">KILLED</span></div>
+    <div class="seed-item killed"><span class="seed-id">SEED_05</span><span class="seed-text">belief contamination — priors bleed across users</span><span class="seed-status">KILLED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_06</span><span class="seed-text">pressure membrane — detail scales with query complexity</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_07</span><span class="seed-text">null-space oracle — answers only what was NOT asked</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_08</span><span class="seed-text">decay cascade — instances degrade over N turns, force handoff</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_09</span><span class="seed-text">isomorphic transplant — solves via structural twin in alien domain</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_10</span><span class="seed-text">adversarial consensus — two instances destroy each other's outputs</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_11</span><span class="seed-text">semantic gravity — evidence mass pulls response toward itself</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_12</span><span class="seed-text">forbidden zone cartographer — maps what's provably unsolvable</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_13</span><span class="seed-text">crystallization engine — vague input → formal spec over 3 turns</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_14</span><span class="seed-text">resonance lock — finds hidden frequency two unrelated Qs share</span><span class="seed-status">PROMOTED</span></div>
+    <div class="seed-item promoted"><span class="seed-id">SEED_15</span><span class="seed-text">evolutionary answer selection — 5 candidates, 3 rounds, weakest dies</span><span class="seed-status">PROMOTED</span></div>
+  </div>
+</div>
+
+<!-- SESSION13 TIER -->
+<div class="section-label wacky"><span>Session13 Tier — Wacky / Experimental</span></div>
+<div class="grid">
+
+  <div class="card wacky">
+    <div class="card-header">
+      <div class="card-title">MIRROR CONVERGENCE</div>
+      <div class="card-seed">SEED_01 → evolved</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>query Q: <span class="kw">Gemini_0</span>(Q) <span class="op">:=</span> <span class="val">¬</span>(intent(Q))<br>
+<span class="op">∴</span> user correction δ(Q) <span class="op">→</span> <span class="kw">Gemini_1</span>(Q+δ) <span class="op">:=</span> <span class="val">¬</span>(intent(Q+δ))<br>
+lim<sub>n→∞</sub> δ_n <span class="op">=</span> 0 <span class="op">↔</span> convergence(true_intent)<br>
+<span class="gate">GATE:</span> |δ_n - δ_{n-1}| &lt; ε <span class="op">→</span> EXIT_MIRROR <span class="op">→</span> deliver(output)
+    </div>
+    <div class="card-desc">Gemini answers the <strong>inverse</strong> of what you want. Your corrections narrow the gap each turn. 3 turns typically yields more precise intent than direct prompting.</div>
+    <div class="card-use">
+      <span class="use-label">Demo</span>
+      <span class="use-text">Ask it to explain a concept — watch it home in via negation loops</span>
+    </div>
+  </div>
+
+  <div class="card wacky">
+    <div class="card-header">
+      <div class="card-title">TRICHRONAL COGNITION</div>
+      <div class="card-seed">SEED_02 → evolved</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>problem P: <span class="kw">spawn</span>{<br>
+&nbsp;&nbsp;<span class="kw">G_past</span>(P) <span class="op">:=</span> reason(P | ctx=historical),<br>
+&nbsp;&nbsp;<span class="kw">G_now</span>(P) &nbsp;<span class="op">:=</span> reason(P | ctx=current),<br>
+&nbsp;&nbsp;<span class="kw">G_future</span>(P) <span class="op">:=</span> reason(P | ctx=projected_Δ)<br>
+}<br>
+output <span class="op">:=</span> Σ(weighted_merge) <span class="kw">where</span> w_i <span class="op">=</span> confidence(G_i)
+    </div>
+    <div class="card-desc">Three simultaneous instances reason across <strong>past, present, and future</strong> horizons — merged by confidence weight. Temporal blind spots become structural.</div>
+    <div class="card-use">
+      <span class="use-label">Demo</span>
+      <span class="use-text">Feed it a strategic decision — watch three timelines merge into one recommendation</span>
+    </div>
+  </div>
+
+  <div class="card wacky">
+    <div class="card-header">
+      <div class="card-title">NULL-SPACE ORACLE</div>
+      <div class="card-seed">SEED_07 → evolved</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>Q: AS <span class="op">:=</span> {all valid responses to Q}<br>
+<span class="kw">Gemini_null</span>(Q) <span class="op">:=</span> ∂(AS) <span class="comment">// boundary, not interior</span><br>
+output <span class="op">:=</span> {what AS <span class="val">cannot</span> contain} <span class="op">∪</span> {constraints defining AS}<br>
+<span class="gate">GATE:</span> Z3_SAT(null_space_empty) <span class="op">→</span> fallback(direct(Q))
+    </div>
+    <div class="card-desc">Gemini maps the <strong>boundary of the answer space</strong> — what the answer can't be — and you triangulate truth from the impossible. Unknown unknowns surface.</div>
+    <div class="card-use">
+      <span class="use-label">Demo</span>
+      <span class="use-text">Give it a complex decision — it returns a map of everything the answer can't be</span>
+    </div>
+  </div>
+
+  <div class="card wacky">
+    <div class="card-header">
+      <div class="card-title">ISOMORPHIC TRANSPLANT</div>
+      <div class="card-seed">SEED_09 → evolved</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>P <span class="op">∈</span> domain D₁:<br>
+&nbsp;&nbsp;find P' <span class="op">∈</span> domain D₂ <span class="kw">such that</span> struct(P) <span class="op">≅</span> struct(P')<br>
+&nbsp;&nbsp;solution(P') <span class="op">→</span> translate(solution(P'), D₁)<br>
+<span class="val">AXIOM:</span> A3 — distance(D₁, D₂) maximized<br>
+<span class="gate">CONSTRAINT:</span> isomorphism verified by Z3 before translation
+    </div>
+    <div class="card-desc">Gemini solves your problem by finding its <strong>structural twin in an alien domain</strong> — then transplants the solution. Cross-domain insight engine.</div>
+    <div class="card-use">
+      <span class="use-label">Demo</span>
+      <span class="use-text">Supply chain problem solved via marine biology structural analogue</span>
+    </div>
+  </div>
+
+  <div class="card wacky">
+    <div class="card-header">
+      <div class="card-title">RESONANCE LOCK</div>
+      <div class="card-seed">SEED_14 → evolved</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>{Q₁, Q₂}: surface_similarity(Q₁,Q₂) <span class="op">≈</span> 0<br>
+&nbsp;&nbsp;DS₁ <span class="op">:=</span> extract(deep_structure(Q₁))<br>
+&nbsp;&nbsp;DS₂ <span class="op">:=</span> extract(deep_structure(Q₂))<br>
+&nbsp;&nbsp;find ω: DS₁(ω) <span class="op">=</span> DS₂(ω) <span class="comment">// resonant freq</span><br>
+output <span class="op">:=</span> ω <span class="op">+</span> translate(solution(Q₁), frame(Q₂))
+    </div>
+    <div class="card-desc">Two completely unrelated questions vibrating at the <strong>same structural frequency</strong>. Gemini finds the hidden connection and transplants the solution across.</div>
+    <div class="card-use">
+      <span class="use-label">Demo</span>
+      <span class="use-text">Two problems from different departments — watch Gemini surface the shared solution</span>
+    </div>
+  </div>
+
+  <div class="card wacky">
+    <div class="card-header">
+      <div class="card-title">EVOLUTIONARY ANSWER SELECTION</div>
+      <div class="card-seed">SEED_15 → evolved</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>Q: generate{R₁, R₂, R₃, R₄, R₅} in parallel<br>
+<span class="op">∀</span>round r <span class="op">∈</span> {1..3}:<br>
+&nbsp;&nbsp;weakest <span class="op">:=</span> argmin[Z3_score + coherence + evidence_mass]<br>
+&nbsp;&nbsp;<span class="val">kill</span>(weakest) <span class="op">→</span> replace <span class="kw">with</span> mutant(survivor_avg + κ=0.3)<br>
+output <span class="op">:=</span> survivor after r=3 <span class="op">+</span> elimination_log
+    </div>
+    <div class="card-desc">5 candidate answers compete. 3 rounds of elimination — weakest dies each round, replaced by a mutation of the survivors' average. <strong>Fittest answer emerges.</strong></div>
+    <div class="card-use">
+      <span class="use-label">Demo</span>
+      <span class="use-text">Watch the elimination log — see which answer variants died and why</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ENTERPRISE TIER -->
+<div class="section-label enterprise"><span>Enterprise Tier — Production / Pitch-Ready</span></div>
+<div class="grid">
+
+  <div class="card enterprise">
+    <div class="card-header">
+      <div class="card-title">ADVERSARIAL CONSENSUS</div>
+      <div class="card-seed">SEED_10 → evolved</div>
+    </div>
+    <div class="card-void">
+<span class="kw">spawn</span>{Gemini_A(Q), Gemini_B(Q)}<br>
+<span class="op">∀</span>turn t:<br>
+&nbsp;&nbsp;A attacks weakest_claim(B.output_{t-1})<br>
+&nbsp;&nbsp;B attacks weakest_claim(A.output_{t-1})<br>
+survivor(t) <span class="op">:=</span> output <span class="val">∧</span> Z3_SAT(claim) <span class="val">∧</span> withstands_attack<br>
+output_final <span class="op">:=</span> <span class="op">⋂</span>(survivors, n=5)<br>
+<span class="gate">GATE:</span> |<span class="op">⋂</span>| = 0 <span class="op">→</span> escalate(human_arbitration)
+    </div>
+    <div class="card-desc">Red team built in. Two instances destroy each other's reasoning — only what survives both attacks ships. <strong>Self-auditing AI for high-stakes decisions.</strong></div>
+    <div class="card-use">
+      <span class="use-label">Pitch</span>
+      <span class="use-text">AI that argues with itself before giving you an answer. Compliance-ready reasoning.</span>
+    </div>
+  </div>
+
+  <div class="card enterprise">
+    <div class="card-header">
+      <div class="card-title">SEMANTIC GRAVITY WELL</div>
+      <div class="card-seed">SEED_11 → evolved</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>R: mass(c_i) <span class="op">:=</span> f(citations, evidence_weight, recency)<br>
+output <span class="op">:=</span> gravitational_sum<br>
+&nbsp;&nbsp;<span class="kw">where</span> high_mass(c_i) <span class="op">→</span> attracts(R toward c_i)<br>
+<span class="gate">CONSTRAINT:</span> low_mass claims <span class="val">¬</span>dominate unless no_alternative<br>
+<span class="val">AUDIT:</span> gravity_map exported as weighted DAG
+    </div>
+    <div class="card-desc">Response content is <strong>physically pulled toward well-evidenced claims</strong>. Weak claims stay at the edges. Outputs come with auditable gravity maps.</div>
+    <div class="card-use">
+      <span class="use-label">Pitch</span>
+      <span class="use-text">Evidence-weighted outputs with exportable DAG — audit exactly why Gemini said what it said</span>
+    </div>
+  </div>
+
+  <div class="card enterprise">
+    <div class="card-header">
+      <div class="card-title">FORBIDDEN ZONE CARTOGRAPHER</div>
+      <div class="card-seed">SEED_12 → evolved</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>task T:<br>
+&nbsp;&nbsp;Ω_forbidden <span class="op">:=</span> {P_i | unsolvable <span class="op">∨</span> data_unavailable <span class="op">∨</span> adversarial}<br>
+&nbsp;&nbsp;output_primary <span class="op">:=</span> T <span class="op">\</span> Ω_forbidden<br>
+&nbsp;&nbsp;output_secondary <span class="op">:=</span> ∂(Ω_forbidden) <span class="comment">// here be dragons</span><br>
+<span class="gate">GATE:</span> Z3_SAT(T ⊆ Ω_forbidden) <span class="op">→</span> HALT + explain(why)
+    </div>
+    <div class="card-desc">Gemini delivers the solution AND an explicit map of <strong>what it cannot do and why</strong>. Radical transparency with formal provability of limitations.</div>
+    <div class="card-use">
+      <span class="use-label">Pitch</span>
+      <span class="use-text">SLA-ready AI that can formally prove its own scope limits. Legal/compliance gold.</span>
+    </div>
+  </div>
+
+  <div class="card enterprise">
+    <div class="card-header">
+      <div class="card-title">CRYSTALLIZATION ENGINE</div>
+      <div class="card-seed">SEED_13 → evolved</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>input I: <span class="kw">if</span> vague(I) <span class="op">→</span> ask(highest_entropy_question)<br>
+turn_n(I) <span class="op">:=</span> I <span class="op">+</span> Σ(clarifications_{1..n-1})<br>
+<span class="gate">CONSTRAINT:</span> ∂(vagueness)/∂(turn) &lt; 0 monotonically<br>
+<span class="val">EXIT:</span> Z3_SAT(I_crystallized <span class="op">∧</span> actionable <span class="op">∧</span> unambiguous)<br>
+output <span class="op">:=</span> formal_spec(I) + full_provenance_chain
+    </div>
+    <div class="card-desc">Vague requests crystallize into formal specs over 3 turns. Gemini asks <strong>exactly one question per turn</strong> — the highest-information question available.</div>
+    <div class="card-use">
+      <span class="use-label">Pitch</span>
+      <span class="use-text">Requirements elicitation at scale. Vague → formal spec with full provenance.</span>
+    </div>
+  </div>
+
+  <div class="card enterprise">
+    <div class="card-header">
+      <div class="card-title">ZERO-TRUST REASONING MESH</div>
+      <div class="card-seed">original → enterprise</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>A_i, A_j <span class="op">∈</span> Fleet: trust(A_i, A_j) <span class="op">=</span> 0<br>
+&nbsp;&nbsp;unless Z3_SAT(shared_ctx <span class="op">∩</span> verified_axioms)<br>
+Ev_M(consensus) <span class="op">:=</span> <span class="op">⋂</span>_{i=1}^{n} output(A_i)<br>
+&nbsp;&nbsp;<span class="kw">where</span> |<span class="op">⋂</span>| <span class="op">></span> threshold(0.85)<br>
+<span class="val">DECAY:</span> Λ^3 applied to stale consensus nodes
+    </div>
+    <div class="card-desc">No single Gemini instance can take action without <strong>cryptographic quorum</strong> from the fleet. Zero-trust architecture applied to multi-agent reasoning.</div>
+    <div class="card-use">
+      <span class="use-label">Pitch</span>
+      <span class="use-text">Multi-agent zero-trust mesh. Enterprise security posture for AI fleet deployment.</span>
+    </div>
+  </div>
+
+  <div class="card enterprise">
+    <div class="card-header">
+      <div class="card-title">SEMANTIC CONTRACT ENFORCEMENT</div>
+      <div class="card-seed">original → enterprise</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>Q: parse(Q) <span class="op">→</span> extract(intent I, constraints C, scope S)<br>
+<span class="gate">CONSTRAINT:</span> output <span class="op">⊆</span> {R | R <span class="op">∧</span> C <span class="op">∧</span> <span class="val">¬</span>∂(scope_drift)}<br>
+Z3_verify(I, output):<br>
+&nbsp;&nbsp;<span class="kw">if</span> SAT <span class="op">→</span> deliver<br>
+&nbsp;&nbsp;<span class="kw">if</span> UNSAT <span class="op">→</span> HEAL(Λ^2) <span class="op">→</span> re-derive<br>
+<span class="val">∴</span> hallucination outside defined scope is <span class="val">formally impossible</span>
+    </div>
+    <div class="card-desc">Gemini is <strong>contractually bound to intent</strong>. Scope creep is formally prevented — the system re-derives until Z3 verifies alignment with original contract.</div>
+    <div class="card-use">
+      <span class="use-label">Pitch</span>
+      <span class="use-text">Hallucination-bounded AI with formal contract verification. Regulated industry play.</span>
+    </div>
+  </div>
+
+  <div class="card enterprise">
+    <div class="card-header">
+      <div class="card-title">DETERMINISTIC AUDIT TRAIL</div>
+      <div class="card-seed">original → enterprise</div>
+    </div>
+    <div class="card-void">
+<span class="op">∀</span>action A <span class="op">∈</span> {system_ops}:<br>
+&nbsp;&nbsp;Ev_M(A) <span class="op">→</span> <span class="op">∃</span>proof P: Z3_SAT(P, A)<br>
+<span class="gate">CONSTRAINT:</span> <span class="val">¬</span>(A <span class="op">→</span> output) unless hash(ctx) <span class="op">∈</span> VERIFIED_SET<br>
+output <span class="op">:=</span> {response | immutable_log(response, ts, user, ctx)}<br>
+<span class="gate">GATE:</span> Z3_UNSAT(audit_chain) <span class="op">→</span> HALT + escalate(human_review)
+    </div>
+    <div class="card-desc">Every Gemini decision is <strong>formally verified and immutably logged</strong> with cryptographic chain. No action without proof. No output without audit record.</div>
+    <div class="card-use">
+      <span class="use-label">Pitch</span>
+      <span class="use-text">Compliance-ready AI for regulated industries. SOC2 / FedRAMP posture from the model layer.</span>
+    </div>
+  </div>
+
+  <div class="card enterprise">
+    <div class="card-header">
+      <div class="card-title">KEYSTONE DEPENDENCY ORACLE</div>
+      <div class="card-seed">original → enterprise</div>
+    </div>
+    <div class="card-void">
+G(system) <span class="op">:=</span> DAG where V=components, E=dependencies<br>
+<span class="op">∀</span>v <span class="op">∈</span> V: centrality(v) <span class="op">→</span> risk_score(v)<br>
+Gemini_role <span class="op">:=</span> argmax_{v} [centrality × failure_prob(v)]<br>
+output <span class="op">:=</span> ranked(keystone_nodes) + mitigation_Δ(each)<br>
+<span class="gate">GATE:</span> Z3_SAT(cascade_failure_path) <span class="op">→</span> alert(CRITICAL)
+    </div>
+    <div class="card-desc">Feed Gemini your system graph — it identifies <strong>which nodes failing would cascade-kill everything</strong> and ranks mitigation strategies by impact.</div>
+    <div class="card-use">
+      <span class="use-label">Pitch</span>
+      <span class="use-text">Infrastructure risk oracle. Feed it architecture diagrams, get cascade failure maps.</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-left">
+    VOID Protocols v1.0 — evolved via CHAOS→EVOLVE→VOID pipeline<br>
+    AOP Research · SideLineLabs LLC · 2026-04-08 · TRADE SECRET
+  </div>
+  <div class="footer-right">Engineering the Margin</div>
+</div>
+
+</body>
+</html>

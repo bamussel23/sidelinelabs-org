@@ -1,0 +1,8 @@
+{
+  "prompt_id": "3-token-burn",
+  "label": "kernel",
+  "elapsed_seconds": 11.22,
+  "char_count": 3016,
+  "approx_tokens": 754,
+  "model": "gemini-2.5-flash"
+}

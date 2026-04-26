@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Compute Illusion — SideLineLabs</title>
+  <meta name="description" content="Why the future of AI requires architecture, not scale. A manifesto by Blake Musselman, SideLineLabs.">
+  <meta property="og:title" content="The Compute Illusion: Why the Future of AI Requires Architecture, Not Scale">
+  <meta property="og:description" content="The industry's solution to an AI crashing is to build a bigger engine. My solution was to build the transmission.">
+  <meta property="og:type" content="article">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --void: #0D0D0D;
+      --green: #00FF88;
+      --white: #FFFFFF;
+      --cyan: #00D4FF;
+      --orange: #FF8800;
+      --near: #1A1A1A;
+      --char: #2A2A2A;
+      --graph: #3D3D3D;
+      --mid: #6B6B6B;
+      --off: #F0F0F0;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    ::selection { background: var(--green); color: var(--void); }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--void);
+      color: var(--off);
+      font-family: 'Lora', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2.5rem;
+      background: rgba(13,13,13,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .nav-brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--orange);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-back {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--mid);
+      text-decoration: none;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-back:hover { color: var(--green); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 7rem 2.5rem 5rem;
+      overflow: hidden;
+      border-bottom: 1px solid var(--graph);
+    }
+
+    /* Grain texture */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Orange diagonal accent */
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--orange) 0%, transparent 70%);
+      z-index: 1;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--orange);
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      line-height: 0.92;
+      color: var(--white);
+      letter-spacing: 0.02em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title .accent { color: var(--orange); }
+
+    .hero-subtitle {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      font-weight: 600;
+      color: var(--mid);
+      max-width: 620px;
+      line-height: 1.5;
+      margin-bottom: 3rem;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--graph);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .hero-meta span { color: var(--mid); }
+    .hero-meta .sep {
+      margin: 0 1rem;
+      color: var(--graph);
+    }
+
+    /* ── ARTICLE LAYOUT ── */
+    .article-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 5rem 2.5rem 8rem;
+    }
+
+    /* ── PROSE ── */
+    .prose p {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.05rem;
+      line-height: 1.85;
+      color: #d4d4d4;
+      margin-bottom: 1.75rem;
+    }
+
+    .prose p strong {
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .prose p em {
+      color: var(--off);
+    }
+
+    .prose p:first-child { color: #e8e8e8; font-size: 1.1rem; }
+
+    /* Inline code */
+    .prose code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      color: var(--cyan);
+      background: var(--near);
+      padding: 0.1em 0.45em;
+      border-radius: 3px;
+      border: 1px solid var(--graph);
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin: 4.5rem 0 2rem;
+    }
+
+    .section-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--orange);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--graph);
+    }
+
+    .section-head h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* ── PULL QUOTES ── */
+    .pull {
+      margin: 3rem -1rem;
+      padding: 2rem 2.5rem;
+      border-left: 3px solid var(--green);
+      background: var(--near);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .pull p {
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      font-size: 1.25rem !important;
+      line-height: 1.6 !important;
+      color: var(--white) !important;
+      margin-bottom: 0 !important;
+    }
+
+    .pull-fire {
+      border-left-color: var(--orange);
+      background: #1a1100;
+    }
+
+    .pull-fire p { color: #fff3d6 !important; }
+
+    /* ── PHASE SHIFT CARDS ── */
+    .shift-section { margin: 1rem 0 3rem; }
+
+    .shift-card {
+      position: relative;
+      background: var(--near);
+      border: 1px solid var(--graph);
+      padding: 2.5rem 2.5rem 2.5rem 2rem;
+      margin-bottom: 3px;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .shift-card:first-child { border-top-left-radius: 4px; border-top-right-radius: 4px; }
+    .shift-card:last-child { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; margin-bottom: 0; }
+
+    .shift-card:nth-child(1) { border-left: 3px solid var(--orange); }
+    .shift-card:nth-child(2) { border-left: 3px solid var(--green); }
+    .shift-card:nth-child(3) { border-left: 3px solid var(--cyan); }
+
+    .shift-card:hover { border-color: var(--graph); }
+    .shift-card:nth-child(1):hover { border-left-color: var(--orange); }
+    .shift-card:nth-child(2):hover { border-left-color: var(--green); }
+    .shift-card:nth-child(3):hover { border-left-color: var(--cyan); }
+
+    .ghost-num {
+      position: absolute;
+      top: -0.5rem;
+      right: 1.5rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 7rem;
+      line-height: 1;
+      color: var(--white);
+      opacity: 0.04;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .shift-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    .shift-card:nth-child(1) .shift-tag { color: var(--orange); }
+    .shift-card:nth-child(2) .shift-tag { color: var(--green); }
+    .shift-card:nth-child(3) .shift-tag { color: var(--cyan); }
+
+    .shift-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 0.85rem;
+      line-height: 1.3;
+    }
+
+    .shift-card p {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.98rem;
+      line-height: 1.82;
+      color: #dcdcdc;
+      margin-bottom: 0;
+    }
+
+    .shift-card p strong {
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    /* ── CTA BLOCK ── */
+    .cta-block {
+      margin-top: 4.5rem;
+      padding: 3rem;
+      background: var(--near);
+      border: 1px solid var(--orange);
+      border-radius: 6px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-block::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--orange), transparent);
+    }
+
+    .cta-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--orange);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .cta-quote {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 2rem;
+      letter-spacing: 0.04em;
+    }
+
+    .cta-link {
+      display: inline-block;
+      background: var(--orange);
+      color: #000;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.8rem 2.5rem;
+      border-radius: 3px;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+
+    .cta-link:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    /* ── CLOSING ── */
+    .closing {
+      margin-top: 3.5rem;
+      padding-top: 3rem;
+      border-top: 1px solid var(--graph);
+    }
+
+    .closing p {
+      font-size: 1rem;
+      color: #c8c8c8;
+    }
+
+    .closing .final {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--white) !important;
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--graph);
+      padding: 2.5rem;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--mid);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    footer a { color: var(--mid); text-decoration: none; transition: color 0.2s; }
+    footer a:hover { color: var(--green); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav { padding: 1rem 1.2rem; }
+      .hero { padding: 5rem 1.5rem 3.5rem; min-height: 70vh; }
+      .article-wrap { padding: 3rem 1.5rem 5rem; }
+      .shift-card { padding: 2rem 1.5rem; }
+      .pull { margin: 2.5rem 0; }
+      .cta-block { padding: 2rem; }
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      /* White background, black text */
+      :root {
+        --void: #ffffff;
+        --near: #f5f5f5;
+        --char: #eeeeee;
+        --graph: #cccccc;
+        --mid: #555555;
+        --off: #111111;
+        --white: #000000;
+      }
+
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      html, body {
+        background: #fff;
+        color: #111;
+        font-size: 14px;
+      }
+
+      /* Hide nav and footer chrome */
+      nav, footer { display: none; }
+
+      /* Remove fixed positioning and sticky elements */
+      .hero {
+        position: relative;
+        min-height: unset;
+        padding: 2rem 1.5rem 2rem;
+        border-bottom: 2px solid #ccc;
+        background: #fff;
+      }
+
+      .hero::before, .hero::after { display: none; }
+
+      .hero-title { font-size: 5rem; color: #000; }
+      .hero-title .accent { color: var(--orange); }
+      .hero-subtitle { color: #444; }
+      .hero-meta { color: #666; }
+      .hero-tag { color: var(--orange); }
+
+      .article-wrap {
+        max-width: 100%;
+        padding: 1.5rem 1.5rem 3rem;
+      }
+
+      /* Prose colors */
+      .prose p { color: #222; }
+      .prose p:first-child { color: #111; }
+      .prose code {
+        background: #f0f0f0;
+        border-color: #ccc;
+        color: #005f8f;
+      }
+
+      /* Pull quotes — keep border accent, invert bg */
+      .pull {
+        background: #f8f8f8;
+        border-left: 4px solid #00AA55;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin: 2rem 0;
+      }
+      .pull p { color: #111 !important; font-style: italic; }
+
+      .pull-fire {
+        background: #fff8ee;
+        border-left-color: var(--orange);
+      }
+      .pull-fire p { color: #3a1f00 !important; }
+
+      /* Section headers */
+      .section-head { margin: 2.5rem 0 1rem; page-break-after: avoid; break-after: avoid; }
+      .section-head h2 { color: #000; }
+      .section-num { color: var(--orange); }
+      .section-line { background: #ccc; }
+
+      /* Shift cards — critical fix: remove overflow:hidden so content isn't clipped */
+      .shift-section { margin: 0.5rem 0 2rem; }
+
+      .shift-card {
+        overflow: visible;
+        background: #f8f8f8;
+        border: 1px solid #ccc;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin-bottom: 0.75rem;
+      }
+
+      .shift-card:nth-child(1) { border-left: 4px solid var(--orange); }
+      .shift-card:nth-child(2) { border-left: 4px solid #00AA55; }
+      .shift-card:nth-child(3) { border-left: 4px solid #0099BB; }
+
+      .shift-card h3 { color: #000; }
+      .shift-card p { color: #222; }
+      .shift-card:nth-child(1) .shift-tag { color: var(--orange); }
+      .shift-card:nth-child(2) .shift-tag { color: #007733; }
+      .shift-card:nth-child(3) .shift-tag { color: #0077AA; }
+
+      /* Ghost numbers: remove in print (they don't add value on paper) */
+      .ghost-num { display: none; }
+
+      /* CTA block */
+      .cta-block {
+        background: #fff8ee;
+        border: 2px solid var(--orange);
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .cta-quote { color: #000; font-size: 2rem; }
+      .cta-label { color: var(--orange); }
+      .cta-link {
+        background: var(--orange);
+        color: #000;
+        text-decoration: none;
+      }
+
+      /* Closing */
+      .closing { border-top: 1px solid #ccc; }
+      .closing p { color: #333; }
+      .closing .final { color: #000 !important; }
+
+      /* Ensure scroll-reveal elements are visible in print */
+      .reveal { opacity: 1 !important; transform: none !important; }
+
+      /* Page break helpers */
+      .section-head { page-break-before: auto; }
+      .prose { page-break-inside: avoid; break-inside: avoid; }
+      .closing { page-break-inside: avoid; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-brand" href="/">SideLineLabs</a>
+    <div class="nav-links">
+      <a class="nav-back" href="/">← Home</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-tag">Manifesto &mdash; March 18, 2026</div>
+      <h1 class="hero-title">
+        THE<br>
+        COMPUTE<br>
+        <span class="accent">ILLUSION</span>
+      </h1>
+      <p class="hero-subtitle">Why the Future of AI Requires Architecture, Not Scale</p>
+      <div class="hero-meta">
+        <span>Blake Musselman</span>
+        <span class="sep">/</span>
+        <span>SideLineLabs LLC</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ARTICLE -->
+  <div class="article-wrap">
+    <article>
+
+      <!-- OPENING -->
+      <div class="prose reveal">
+        <p><strong>To the AI Industry, Capital Allocators, and the Engineering Community:</strong></p>
+        <p>The artificial intelligence industry is currently trapped in a catastrophic, capital-intensive illusion: the belief that intelligence scales infinitely with compute. We are told that to cure AI hallucinations, to build reliable reasoning, and to achieve safety, we must build trillion-parameter "God Models" housed in $100 billion, nuclear-powered data centers.</p>
+      </div>
+
+      <div class="pull pull-fire reveal">
+        <p>This approach is mathematically doomed, environmentally ruinous, and entirely unnecessary.</p>
+      </div>
+
+      <div class="prose reveal">
+        <p>My name is Blake Musselman. I do not have a PhD from Stanford, and I do not have a pedigree from Google or OpenAI. I am a blue-collar engineer who learned systems logic at the bare metal, growing up on MS-DOS. Where academia looked at Large Language Models and tried to find a unified theory of consciousness, I looked at them like a mechanic.</p>
+        <p>What I saw was a thousand-horsepower engine bolted directly to the steering wheel, with no transmission, no brakes, and no chassis.</p>
+      </div>
+
+      <div class="pull reveal">
+        <p>The industry's solution to an AI crashing is to build a bigger engine. My solution was to build the transmission.</p>
+      </div>
+
+      <div class="prose reveal">
+        <p>I have engineered the <strong>Adaptive Output Protocol (AOP)</strong> — the first formally verified operating system for latent space.</p>
+      </div>
+
+      <!-- SECTION: BREAKTHROUGH -->
+      <div class="section-head reveal">
+        <span class="section-num">§ 01</span>
+        <div class="section-line"></div>
+        <h2>Limits Are Laws, Not Bugs</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="prose reveal">
+        <p>Through rigorous, multi-model empirical testing and Z3 formal mathematical verification, AOP has proven what the API oligopoly refuses to admit: <strong>You cannot train an AI to perfectly verify itself.</strong> It is a topological impossibility — formalized in AOP as the <em>Impossibility Ring</em>, backed by Lawvere's Fixed-Point Theorem.</p>
+        <p>Instead of trying to force models to be omniscient, AOP introduces <strong>Axiom A0 (Honest Routing)</strong>. AOP acts as a structural constraint layer that mathematically identifies a model's competence boundary and forces it to explicitly yield rather than hallucinate.</p>
+        <p>Furthermore, through AOP's <code>VOID</code> encoding syntax, I have empirically proven the <strong>Mechanical Translation Hypothesis</strong>. When subjected to strict topological constraints, a free, locally hosted 4-Billion parameter model executes logic with the exact same fidelity as a trillion-parameter frontier model.</p>
+      </div>
+
+      <!-- SECTION: PHASE SHIFT -->
+      <div class="section-head reveal">
+        <span class="section-num">§ 02</span>
+        <div class="section-line"></div>
+        <h2>The Real-World Phase Shift</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="prose reveal">
+        <p>The implications of this architecture trigger a massive phase shift in how we deploy AI:</p>
+      </div>
+
+      <div class="shift-section">
+        <div class="shift-card reveal reveal-delay-1">
+          <span class="ghost-num">01</span>
+          <div class="shift-tag">Impact 01 &mdash; Energy</div>
+          <h3>The End of the Compute Crisis</h3>
+          <p>We do not need to boil the oceans to parse logic. AOP allows localized, highly efficient micro-models to handle <strong>90% of cognitive routing securely</strong>, only invoking massive frontier models when mathematically necessary. We can drop the global AI energy footprint by an order of magnitude.</p>
+        </div>
+
+        <div class="shift-card reveal reveal-delay-2">
+          <span class="ghost-num">02</span>
+          <div class="shift-tag">Impact 02 &mdash; Safety</div>
+          <h3>Deterministic Safety</h3>
+          <p>By separating the generation substrate from the verification constraints — <strong>Two-Phase Correctness</strong> — AOP provides the first genuinely safe architecture for deploying AI in critical infrastructure: legal, medical, defense. Without fear of catastrophic hallucination.</p>
+        </div>
+
+        <div class="shift-card reveal reveal-delay-3">
+          <span class="ghost-num">03</span>
+          <div class="shift-tag">Impact 03 &mdash; Access</div>
+          <h3>The Commoditization of the God Model</h3>
+          <p>Intelligence is no longer gated behind the API oligopoly's compute moat. <strong>AOP proves that extreme intelligence is a product of structural discipline, not just scale.</strong> The moat disappears when you build a better transmission.</p>
+        </div>
+      </div>
+
+      <!-- SECTION: CALL TO ACTION -->
+      <div class="section-head reveal">
+        <span class="section-num">§ 03</span>
+        <div class="section-line"></div>
+        <h2>Call to Action</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="prose reveal">
+        <p>You are currently pouring billions of dollars into scaling a fundamentally flawed architecture. You are trying to break the physical laws of computation. I have built the framework that survives them.</p>
+        <p>Do not dismiss this because it comes from outside the academic ivory tower. The math does not care about my resume. The protocol has been stress-tested across multiple architectures, subjected to formal Z3 proofs, and the empirical data is logged, repeatable, and undeniably true.</p>
+      </div>
+
+      <div class="cta-block reveal">
+        <div class="cta-label">// Challenge</div>
+        <div class="cta-quote">Audit My Math.<br>Run The Gauntlet.</div>
+        <a class="cta-link" href="https://sidelinelabs.org">sidelinelabs.org &rarr;</a>
+      </div>
+
+      <div class="closing reveal">
+        <p>Bring your hardest topological traps, your most severe hallucination vectors, and test them against the Adaptive Output Protocol. Once you see a 4B parameter model perfectly route around a mathematically impossible prompt without a single hallucination, you will realize the era of brute-force AI is over.</p>
+        <p class="final">The engine is built. It is time to fund the chassis.<br>Let's build the infrastructure of the next decade.</p>
+      </div>
+
+    </article>
+  </div>
+
+  <footer>
+    <span>&copy; 2026 SideLineLabs LLC &mdash; </span>
+    <a href="/">sidelinelabs.org</a>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Hero loads immediately
+    document.querySelectorAll('.hero .hero-tag, .hero .hero-title, .hero .hero-subtitle, .hero .hero-meta').forEach((el, i) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = `opacity 0.7s ease ${i * 0.12}s, transform 0.7s ease ${i * 0.12}s`;
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+        }, 50);
+      });
+    });
+  </script>
+
+</body>
+</html>

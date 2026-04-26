@@ -1,0 +1,8 @@
+{
+  "prompt_id": "4-resonance",
+  "label": "kernel",
+  "elapsed_seconds": 8.51,
+  "char_count": 1789,
+  "approx_tokens": 447,
+  "model": "gemini-2.5-flash"
+}

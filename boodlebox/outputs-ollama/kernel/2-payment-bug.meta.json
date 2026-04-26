@@ -1,0 +1,9 @@
+{
+  "prompt_id": "2-payment-bug",
+  "label": "kernel",
+  "model": "sll-e4b:latest",
+  "elapsed_seconds": 57.26,
+  "char_count": 3923,
+  "approx_tokens": 980,
+  "chars_per_sec": 68.5
+}

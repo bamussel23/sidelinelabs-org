@@ -1,0 +1,9 @@
+{
+  "prompt_id": "1-homework",
+  "label": "kernel",
+  "model": "sll-e4b:latest",
+  "elapsed_seconds": 262.98,
+  "char_count": 2955,
+  "approx_tokens": 738,
+  "chars_per_sec": 11.2
+}

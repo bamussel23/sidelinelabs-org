@@ -1,0 +1,64 @@
+⚙ AOP: EXPLORE — evaluating architectural options based on current and future business requirements.
+
+This is a critical architectural decision. There is no single "better" database; there is only the *right* database for the specific job. Migrating a SaaS platform is a massive undertaking with high risk.
+
+The decision hinges entirely on your application's **data structure** and **consistency requirements**.
+
+---
+
+### 📊 Comparison Matrix
+
+| Feature | PostgreSQL (Relational) | MongoDB (Document) |
+| :--- | :--- | :--- |
+| **Data Model** | Rigid (Tables, Foreign Keys) | Flexible (JSON-like Documents) |
+| **Consistency** | ACID (Atomic, Consistent, Isolated, Durable) | Eventual Consistency |
+| **Scaling** | Vertical (Bigger Server) $\rightarrow$ Complex Sharding | Horizontal (More Servers) $\rightarrow$ Native Sharding |
+| **Schema Changes** | Slow (Requires `ALTER TABLE`) | Fast (Just add fields) |
+| **Querying** | Powerful (JOINs, Aggregations, CTEs) | Fast (Data Locality, Embedded Docs) |
+| **Best For** | Financials, User Auth, Inventory, Transactions | Logs, User Preferences, Content, IoT |
+
+---
+
+### ⚖️ When to Choose Which
+
+#### 🟢 Stick with PostgreSQL if:
+1.  **Financial Integrity is Non-Negotiable:** Payments, subscriptions, inventory counts, user balances. You *must* have ACID compliance.
+2.  **Data Relationships are Complex:** You frequently join many tables (e.g., `User` $\rightarrow$ `Subscription` $\rightarrow$ `Plan` $\rightarrow$ `Invoice` $\rightarrow$ `Payment` $\rightarrow$ `ServiceLog`).
+3.  **Data Structure is Stable:** Your core entities (Users, Products) won't change their fundamental relationships every week.
+
+#### 🟠 Consider MongoDB if:
+1.  **Schema Changes Constantly:** You are in a rapid feature iteration cycle and need to add fields to objects without downtime.
+2.  **Data is Hierarchical/Nested:** A single user document contains a list of preferences, recent activities, and settings.
+3.  **Write Volume is Extremely High:** Logging, telemetry, real-time events where reads are less critical than ingestion speed.
+
+---
+
+### 💡 The Recommended Path: Polyglot Persistence
+
+For most modern, complex SaaS companies, the answer is **neither**. The industry standard is **Polyglot Persistence**—using the best tool for each specific data problem.
+
+**Example Architecture:**
+
+| Data Type | Database | Reason |
+| :--- | :--- | :--- |
+| **Users, Payments, Orders** | **PostgreSQL** | Requires ACID compliance for business logic. |
+| **Activity Logs, Feature Flags** | **MongoDB** | High write volume, schema changes often, reads are eventual. |
+| **Content/CMS** | **MongoDB** | Flexible structure for varied content types. |
+
+### 🛑 Migration Risk Assessment
+
+Migrating a production SaaS database is not a simple `RENAME` command. The risks are severe:
+
+1.  **Data Loss:** Incorrect mapping of relational integrity (Foreign Keys) to document structure (References/Embedding).
+2.  **Application Downtime:** Downtime during the data dump, transformation, and cutover.
+3.  **Query Rewrites:** Every single database query in your application must be rewritten to match the new data model.
+4.  **Operational Debt:** If you move to MongoDB without proper indexing and sharding strategy, performance will degrade catastrophically under load.
+
+### 🛠️ Next Steps (If Migration is Mandated)
+
+If the current Postgres setup is demonstrably failing your scaling goals, do not migrate monolithically. Follow this process:
+
+1.  **Audit:** Profile your current Postgres queries. Identify the top 5 slowest queries and the 5 most complex JOINs.
+2.  **Isolate:** Identify the specific *service* or *feature* that is bottlenecked by Postgres.
+3.  **Prototype:** Build a small, isolated microservice that uses MongoDB for *only* that specific data type.
+4.  **Measure:** Prove that MongoDB solves the specific bottleneck before touching the core system.

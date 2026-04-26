@@ -1,0 +1,9 @@
+{
+  "prompt_id": "5-wax-poetic",
+  "label": "kernel",
+  "model": "sll-e4b:latest",
+  "elapsed_seconds": 28.55,
+  "char_count": 1972,
+  "approx_tokens": 493,
+  "chars_per_sec": 69.1
+}

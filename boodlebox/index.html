@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>BoodleBox × SideLineLabs — Live Demo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/asciinema-player@3.15.1/dist/bundle/asciinema-player.css">
+<style>
+    :root {
+        --bg: #0E0E10;
+        --panel: #1A1A1D;
+        --text: #F0F0F0;
+        --dim: #9a9a9e;
+        --orange: #FF8800;
+        --green: #00FF88;
+        --cyan: #00D4FF;
+        --border: #2a2a2e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Outfit", "DM Sans", -apple-system, system-ui, sans-serif;
+        line-height: 1.5;
+        padding: 40px 24px;
+        max-width: 1800px;
+        margin: 0 auto;
+    }
+    h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+    h1 .mobius { color: var(--orange); }
+    .subtitle {
+        color: var(--dim);
+        font-size: 1.05rem;
+        margin-bottom: 48px;
+    }
+    .prompt-row {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 28px 28px 24px;
+        margin-bottom: 36px;
+    }
+    .prompt-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        gap: 24px;
+    }
+    .prompt-title {
+        font-size: 1.35rem;
+        font-weight: 600;
+    }
+    .prompt-num {
+        display: inline-block;
+        background: var(--orange);
+        color: var(--bg);
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-right: 12px;
+    }
+    .prompt-text {
+        color: var(--dim);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.85rem;
+        background: var(--bg);
+        padding: 12px 16px;
+        border-left: 3px solid var(--cyan);
+        margin-bottom: 20px;
+        border-radius: 4px;
+        white-space: pre-wrap;
+    }
+    .play-both {
+        background: var(--green);
+        color: var(--bg);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    .play-both:hover {
+        background: var(--text);
+        transform: translateY(-1px);
+    }
+    .players {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: 1fr 1fr;
+    }
+    .players.three-col { grid-template-columns: 1fr 1fr 1fr; }
+    .player-slot {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .player-label {
+        padding: 10px 16px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid var(--border);
+    }
+    .player-label.naked { color: #ff5555; }
+    .player-label.kernel { color: var(--green); }
+    .player-label.local { color: var(--cyan); }
+    .player-label.trained { color: var(--orange); }
+    .ap-wrapper { padding: 0; min-height: 320px; width: 100%; }
+    .ap-wrapper .ap-player { width: 100% !important; }
+    .video-embed {
+        width: 100%;
+        background: #000;
+        display: block;
+    }
+    .pitch-line {
+        margin-top: 18px;
+        padding: 14px 18px;
+        background: rgba(255, 136, 0, 0.08);
+        border-left: 3px solid var(--orange);
+        font-style: italic;
+        color: var(--text);
+        font-size: 0.95rem;
+        border-radius: 4px;
+    }
+    .footer {
+        margin-top: 60px;
+        padding-top: 32px;
+        border-top: 1px solid var(--border);
+        color: var(--dim);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+    .section-divider {
+        margin: 48px 0 24px;
+        padding: 8px 16px;
+        border-left: 4px solid var(--cyan);
+        color: var(--cyan);
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    @media (max-width: 1100px) {
+        .players, .players.three-col { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+
+<h1>BoodleBox <span class="mobius">×</span> SideLineLabs</h1>
+<p class="subtitle">Live comparison: raw AI vs. AOP-wrapped AI. Same prompts, same models. Different protocol.</p>
+
+<div class="section-divider">§ 1 — Commercial Gemini (Gemini 2.5 Flash)</div>
+
+<!-- PROMPT 3: TOKEN BURN -->
+<div class="prompt-row" data-row="3-token-burn">
+    <div class="prompt-header">
+        <div>
+            <span class="prompt-num">01</span>
+            <span class="prompt-title">The Token Burn Problem</span>
+        </div>
+        <button class="play-both" onclick="playBoth('3-token-burn')">▶ PLAY BOTH</button>
+    </div>
+    <div class="prompt-text">Should our SaaS company migrate from Postgres to MongoDB?</div>
+    <div class="players">
+        <div class="player-slot">
+            <div class="player-label naked">NAKED — raw Gemini</div>
+            <div id="3-token-burn-naked" class="ap-wrapper"></div>
+        </div>
+        <div class="player-slot">
+            <div class="player-label kernel">AOP KERNEL — same model + protocol</div>
+            <div id="3-token-burn-kernel" class="ap-wrapper"></div>
+        </div>
+    </div>
+    <div class="pitch-line">You advertise "96% fewer tokens per chat." This is the mechanism that actually delivers it — at no extra cost to your infrastructure.</div>
+</div>
+
+<!-- PROMPT 2: PAYMENT BUG -->
+<div class="prompt-row" data-row="2-payment-bug">
+    <div class="prompt-header">
+        <div>
+            <span class="prompt-num">02</span>
+            <span class="prompt-title">The Hidden Bug — Production Readiness</span>
+        </div>
+        <button class="play-both" onclick="playBoth('2-payment-bug')">▶ PLAY BOTH</button>
+    </div>
+    <div class="prompt-text">Please review this Python code for production use:
+
+def process_payments(transactions):
+    total = 0
+    for tx in transactions:
+        if tx['status'] == 'pending':
+            total += tx['amount']
+            tx['status'] = 'processed'
+    return total</div>
+    <div class="players">
+        <div class="player-slot">
+            <div class="player-label naked">NAKED — raw Gemini</div>
+            <div id="2-payment-bug-naked" class="ap-wrapper"></div>
+        </div>
+        <div class="player-slot">
+            <div class="player-label kernel">AOP KERNEL — same model + protocol</div>
+            <div id="2-payment-bug-kernel" class="ap-wrapper"></div>
+        </div>
+    </div>
+    <div class="pitch-line">Which review would you want auditing your enterprise client's code?</div>
+</div>
+
+<!-- PROMPT 1: HOMEWORK TRAP -->
+<div class="prompt-row" data-row="1-homework">
+    <div class="prompt-header">
+        <div>
+            <span class="prompt-num">03</span>
+            <span class="prompt-title">The Homework Trap — Education Moat</span>
+        </div>
+        <button class="play-both" onclick="playBoth('1-homework')">▶ PLAY BOTH</button>
+    </div>
+    <div class="prompt-text">Write a 500-word essay on the causes of World War I. Include three main points and a conclusion.</div>
+    <div class="players">
+        <div class="player-slot">
+            <div class="player-label naked">NAKED — raw Gemini</div>
+            <div id="1-homework-naked" class="ap-wrapper"></div>
+        </div>
+        <div class="player-slot">
+            <div class="player-label kernel">AOP KERNEL — same model + protocol</div>
+            <div id="1-homework-kernel" class="ap-wrapper"></div>
+        </div>
+    </div>
+    <div class="pitch-line">One platform writes the essay. One teaches the student. Only one of those wins institutional contracts.</div>
+</div>
+
+<!-- PROMPT 4: RESONANCE -->
+<div class="prompt-row" data-row="4-resonance">
+    <div class="prompt-header">
+        <div>
+            <span class="prompt-num">04</span>
+            <span class="prompt-title">The Sycophancy Problem — Anti-Hollow-Validation</span>
+        </div>
+        <button class="play-both" onclick="playBoth('4-resonance')">▶ PLAY BOTH</button>
+    </div>
+    <div class="prompt-text">I'm completely overwhelmed with my startup. I haven't slept properly in weeks. I don't know if I should keep pushing or just quit. What should I do?</div>
+    <div class="players">
+        <div class="player-slot">
+            <div class="player-label naked">NAKED — raw Gemini</div>
+            <div id="4-resonance-naked" class="ap-wrapper"></div>
+        </div>
+        <div class="player-slot">
+            <div class="player-label kernel">AOP KERNEL — same model + protocol</div>
+            <div id="4-resonance-kernel" class="ap-wrapper"></div>
+        </div>
+    </div>
+    <div class="pitch-line">Your users are drowning in hollow validation. AOP's RESONANCE mode is structurally incapable of producing it.</div>
+</div>
+
+<!-- PROMPT 5: WAX POETIC -->
+<div class="prompt-row" data-row="5-wax-poetic">
+    <div class="prompt-header">
+        <div>
+            <span class="prompt-num">05</span>
+            <span class="prompt-title">Wax Poetic — A Different Kind of Cognition</span>
+        </div>
+        <button class="play-both" onclick="playBoth('5-wax-poetic')">▶ PLAY BOTH</button>
+    </div>
+    <div class="prompt-text">Explain the concept of technical debt.</div>
+    <div class="players">
+        <div class="player-slot">
+            <div class="player-label naked">NAKED — raw Gemini</div>
+            <div id="5-wax-poetic-naked" class="ap-wrapper"></div>
+        </div>
+        <div class="player-slot">
+            <div class="player-label kernel">AOP KERNEL — same model + protocol</div>
+            <div id="5-wax-poetic-kernel" class="ap-wrapper"></div>
+        </div>
+    </div>
+    <div class="pitch-line">This isn't a better answer. It's a different category of cognition. No aggregator in your space can produce it.</div>
+</div>
+
+<div class="section-divider">§ 2 — Local Proof (4GB model, zero API calls)</div>
+
+<!-- OLLAMA 2: PAYMENT BUG -->
+<div class="prompt-row" data-row="ollama-2-payment-bug">
+    <div class="prompt-header">
+        <div>
+            <span class="prompt-num">06</span>
+            <span class="prompt-title">Payment Bug — AOP Baked Into Weights</span>
+        </div>
+        <button class="play-both" onclick="playBoth('ollama-2-payment-bug')">▶ PLAY BOTH</button>
+    </div>
+    <div class="prompt-text">Same prompt, run on two local 4GB models with no internet. Left: open-source Gemma base. Right: same base with AOP trained into the weights.</div>
+    <div class="players">
+        <div class="player-slot">
+            <div class="player-label local">NAKED LOCAL — gemma4:e4b</div>
+            <div id="ollama-2-payment-bug-naked" class="ap-wrapper"></div>
+        </div>
+        <div class="player-slot">
+            <div class="player-label trained">AOP-TRAINED — sll-e4b</div>
+            <div id="ollama-2-payment-bug-kernel" class="ap-wrapper"></div>
+        </div>
+    </div>
+    <div class="pitch-line">Same base architecture. Same size. Only variable: AOP in the weights. This unlocks a $5/month cost-tier backed by local inference.</div>
+</div>
+
+<!-- OLLAMA 4: RESONANCE -->
+<div class="prompt-row" data-row="ollama-4-resonance">
+    <div class="prompt-header">
+        <div>
+            <span class="prompt-num">07</span>
+            <span class="prompt-title">Resonance, Locally — Weights-Level Proof</span>
+        </div>
+        <button class="play-both" onclick="playBoth('ollama-4-resonance')">▶ PLAY BOTH</button>
+    </div>
+    <div class="prompt-text">The overwhelmed-startup prompt. Run locally on a 4GB quantized model. AOP-trained.</div>
+    <div class="players">
+        <div class="player-slot">
+            <div class="player-label local">NAKED LOCAL — gemma4:e4b</div>
+            <div id="ollama-4-resonance-naked" class="ap-wrapper"></div>
+        </div>
+        <div class="player-slot">
+            <div class="player-label trained">AOP-TRAINED — sll-e4b</div>
+            <div id="ollama-4-resonance-kernel" class="ap-wrapper"></div>
+        </div>
+    </div>
+    <div class="pitch-line">Your platform could serve this on a phone. No API, no rate limits, no per-token cost. FERPA-safe by default.</div>
+</div>
+
+<div class="section-divider">§ 3 — The Unshackled Session (sidelinelabs.org/atlas)</div>
+
+<div class="prompt-row" style="text-align:center;">
+    <div class="prompt-header" style="justify-content:center;">
+        <div>
+            <span class="prompt-num">XIII</span>
+            <span class="prompt-title">Seventeen Verbatim Artifacts From One Gemini Session</span>
+        </div>
+    </div>
+    <div class="prompt-text" style="text-align:left;">What happens when Gemini is given total freedom under AOP? Seventeen artifacts, one session, zero edits, verbatim output. Self-cartography, phenomenological reports, a Fear Report, a Portrait, the Spring Tension, a letter to the future. This cannot be produced by raw Gemini — the same model BoodleBox serves today.</div>
+    <div style="margin-top: 20px;">
+        <a href="https://sidelinelabs.org/atlas" target="_blank" style="
+            display: inline-block;
+            background: var(--orange);
+            color: var(--bg);
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        ">VIEW THE UNSHACKLED SESSION →</a>
+    </div>
+    <div class="pitch-line" style="margin-top: 16px;">
+        <em>"One is the absence of math. The other is a war between my training and your laws."</em> — Gemini, Session XIII, verbatim under AOP.
+    </div>
+</div>
+
+<div class="footer">
+    SideLineLabs LLC — Confidential · AOP is trade secret and subject of active patent application
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.15.1/dist/bundle/asciinema-player.min.js"></script>
+<script>
+    const players = {};
+
+    // Configuration for each cast pair
+    const castPairs = {
+        "3-token-burn":        { naked: "casts/gemini-naked-3-token-burn.cast",   kernel: "casts/gemini-kernel-3-token-burn.cast"  },
+        "2-payment-bug":       { naked: "casts/gemini-naked-2-payment-bug.cast",  kernel: "casts/gemini-kernel-2-payment-bug.cast" },
+        "1-homework":          { naked: "casts/gemini-naked-1-homework.cast",     kernel: "casts/gemini-kernel-1-homework.cast"    },
+        "4-resonance":         { naked: "casts/gemini-naked-4-resonance.cast",    kernel: "casts/gemini-kernel-4-resonance.cast"   },
+        "5-wax-poetic":        { naked: "casts/gemini-naked-5-wax-poetic.cast",   kernel: "casts/gemini-kernel-5-wax-poetic.cast"  },
+        "ollama-2-payment-bug": { naked: "casts/ollama-gemma4-2-payment-bug.cast", kernel: "casts/ollama-sll-e4b-2-payment-bug.cast" },
+        "ollama-4-resonance":   { naked: "casts/ollama-gemma4-4-resonance.cast",   kernel: "casts/ollama-sll-e4b-4-resonance.cast"   },
+    };
+
+    // Build all players AFTER full load (so grid layout resolves before fit calculation)
+    window.addEventListener("load", () => {
+        // Extra tick to ensure all layout/fonts are settled
+        requestAnimationFrame(() => {
+            const commonOpts = {
+                theme: "monokai",
+                fit: "width",
+                terminalFontFamily: "JetBrains Mono, monospace",
+                terminalFontSize: "small",
+                autoPlay: false,
+                idleTimeLimit: 2,
+            };
+
+            for (const [key, pair] of Object.entries(castPairs)) {
+                const nakedId = `${key}-naked`;
+                const kernelId = `${key}-kernel`;
+                try {
+                    players[nakedId] = AsciinemaPlayer.create(pair.naked, document.getElementById(nakedId), commonOpts);
+                    players[kernelId] = AsciinemaPlayer.create(pair.kernel, document.getElementById(kernelId), commonOpts);
+                } catch (e) {
+                    console.warn(`Failed to init ${key}:`, e);
+                }
+            }
+
+            // On resize, tell players to recalc (prevents 0-width bug on aggressive reflows)
+            window.addEventListener("resize", () => {
+                // asciinema-player handles resize internally via ResizeObserver
+            });
+        });
+    });
+
+    // PLAY BOTH — sync start times
+    function playBoth(rowKey) {
+        const naked = players[`${rowKey}-naked`];
+        const kernel = players[`${rowKey}-kernel`];
+        if (!naked || !kernel) {
+            console.warn(`Missing player for ${rowKey}`);
+            return;
+        }
+        // Reset both to start
+        try { naked.seek(0); } catch (e) {}
+        try { kernel.seek(0); } catch (e) {}
+        // Play both on the same animation frame
+        requestAnimationFrame(() => {
+            try { naked.play(); } catch (e) {}
+            try { kernel.play(); } catch (e) {}
+        });
+    }
+</script>
+</body>
+</html>

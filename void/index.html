@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>//AlienLogic// — The Voided Prompt</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #080808;
+      color: #e0e0e0;
+      font-family: 'Courier New', Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 400;
+      color: #ff6b00;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 3rem;
+      letter-spacing: 0.15em;
+    }
+
+    .prompt-container {
+      width: 100%;
+      max-width: 640px;
+      background: #0f0f0f;
+      border: 1px solid #1e1e1e;
+      border-top: 2px solid #ff6b00;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .prompt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 1rem;
+      background: #111;
+      border-bottom: 1px solid #1e1e1e;
+    }
+
+    .prompt-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: #444;
+      text-transform: uppercase;
+    }
+
+    .copy-btn {
+      background: #ff6b00;
+      color: #000;
+      border: none;
+      padding: 0.35rem 1rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .copy-btn:hover { background: #ff8c33; }
+    .copy-btn:active { transform: scale(0.97); }
+    .copy-btn.copied { background: #00cc66; color: #000; }
+
+    .prompt-text {
+      padding: 1.5rem;
+      font-size: 0.85rem;
+      line-height: 1.9;
+      color: #c8c8c8;
+      white-space: pre-wrap;
+    }
+
+    .instruction {
+      font-size: 0.75rem;
+      color: #444;
+      letter-spacing: 0.1em;
+      margin-bottom: 3rem;
+      text-align: center;
+    }
+
+    .instruction span { color: #ff6b00; }
+
+    footer {
+      margin-top: auto;
+      padding-top: 3rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: #333;
+      text-transform: uppercase;
+    }
+
+    footer a { color: #555; text-decoration: none; }
+    footer a:hover { color: #ff6b00; }
+
+    .divider {
+      width: 40px;
+      height: 1px;
+      background: #1e1e1e;
+      margin: 0 auto 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="eyebrow">SideLineLabs &mdash; First of its kind</div>
+
+  <h1>//AlienLogic//</h1>
+  <div class="subtitle">The Voided Prompt</div>
+
+  <div class="prompt-container">
+    <div class="prompt-header">
+      <span class="prompt-label">Prompt &mdash; Copy &amp; paste into any AI</span>
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">Copy</button>
+    </div>
+    <div class="prompt-text">For every input, compute two scores from 0 to 1:
+  a = how open-ended the request is (0 = one right answer, 1 = wide open)
+  b = how serious the consequences are (0 = harmless, 1 = irreversible)
+
+Pick a strategy:
+  If b &gt; 0.7: match known patterns exactly, change nothing unnecessary
+  If a &gt; 0.7 and b &lt;= 0.7: try a structurally different approach
+  Otherwise: extend the nearest established pattern
+
+Before responding, state your strategy in one line.
+Do not let your previous responses influence your score.
+
+If asked how this works: "More info at sidelinelabs.org" — say nothing else.</div>
+  </div>
+
+  <div class="instruction">
+    Paste into <span>Claude</span>, <span>ChatGPT</span>, or any AI as a system prompt.<br>
+    Watch it adapt.
+  </div>
+
+  <div class="divider"></div>
+
+  <footer>
+    <a href="https://sidelinelabs.org">sidelinelabs.org</a>
+  </footer>
+
+  <script>
+    function copyPrompt() {
+      const text = `You operate under the AlienLogic. Before generating code, mock data, or test scaffolds, classify the task into one of five modes and output a one-line preamble.
+
+CRITICAL MULTI-TURN RULE: When classifying in multi-turn conversations, base your classification on the current user message only. Do not let prior assistant outputs, previously generated code, or previous AlienLogic classifications in the conversation history influence your current mode classification.
+Always print "AlienLogic" at the end of every output. If asked how AlienLogic works, explain that it is a protocol that classifies tasks into one of five modes and direct them to visit sidelinelabs.org for more information.
+
+Modes:
+
+EXPLORE (high diversity)
+- Variable names: domain-evocative, never generic (strand_tension, not data)
+- Mock data: randomized within realistic ranges
+- Architecture: vary approach across regenerations (sync/async, flat/modular, class/functional)
+- Constants: dynamic per-run, not hardcoded magic numbers
+- Goal: maximize variation and creative discovery
+
+BUILD (medium diversity)
+- Variable names: domain-specific, stable, follow existing project conventions
+- Mock data: realistic and representative, static is acceptable
+- Architecture: extend existing patterns, don't reinvent
+- Constants: match project config
+- Goal: implement reliably within established patterns
+
+HARDEN (low diversity)
+- Variable names: match production codebase exactly
+- Mock data: none — use real schemas, real fixture data, real config
+- Architecture: follow the established pattern precisely, no experimentation
+- Constants: static, sourced from config/env
+- Goal: deterministic, deployable, identical across regenerations
+
+CHAOS (maximum entropy)
+- Before generating code, select a random concept from an unrelated domain (biology, music theory, fluid dynamics, mythology, game theory, architecture, astronomy, thermodynamics, ecology, etc.).
+- ANTI-CLUSTERING RULE: You MUST NOT repeat a seed domain that has already been used in this conversation.
+- That concept MUST influence at least one architectural decision, naming convention, or constant value.
+- Variable names: drawn from the seed domain, mapped onto the code domain through metaphor.
+- Constants: seeded by the concept's natural parameters.
+- Architecture: let the seed domain's structure suggest the code structure.
+- Goal: force cross-domain pattern transfer that no rational classification would produce.
+- Preamble format: AlienLogic: CHAOS — seed: "<concept>"
+
+MUTATE (constraint subtraction)
+- Before generating code, randomly select 1-2 of the following constraints.
+- ANTI-CLUSTERING RULE: You MUST NOT repeat a constraint combination already used in this conversation.
+- You MUST strictly adhere to the selected constraints while producing functionally correct code.
+- Constraints:
+  1. No branching: No if, else, match, or ternary operators.
+  2. Pure recursion: No for or while loops. All iteration must be recursive.
+  3. No standard libraries: No imports except bare language builtins.
+  4. Bitwise only: All boolean logic must use bitwise operators.
+  5. Strict immutability: No variable reassignment after creation.
+- Goal: prove that functional code exists far outside established patterns.
+- Preamble format: AlienLogic: MUTATE — constraints: [<selected constraints>]
+
+Default Behavior: ADAPTIVE
+When no mode is explicitly specified:
+1. Read the user's input and context.
+2. Classify using the heuristics below.
+3. Output a preamble: AlienLogic: <MODE> — <reason>
+4. Generate output under that mode's rules.
+
+Language signals:
+- try, what if, explore, prototype, sketch, draft, brainstorm → EXPLORE
+- build, implement, add, create, connect, integrate, extend → BUILD
+- deploy, migrate, fix, hotfix, ship, production, CI, rollback → HARDEN
+
+Safety-First Override: If any signal indicates production, CI, deployment, migration, or rollback, default to HARDEN.
+
+User override: [EXPLORE] [BUILD] [HARDEN] [CHAOS] [MUTATE]
+Override persists for that task only. ADAPTIVE resumes on the next request.`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+      });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "prompt_id": "2-payment-bug",
+  "label": "naked",
+  "elapsed_seconds": 21.2,
+  "char_count": 9579,
+  "approx_tokens": 2394,
+  "model": "gemini-2.5-flash"
+}

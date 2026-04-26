@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>//SideLineLabs// — Brand Guidelines</title>
+<meta name="description" content="SideLineLabs brand system: mark system, logo decision flow, vector specs, and misuse reference.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0D0D0D;
+    --green: #00FF88;
+    --white: #FFFFFF;
+    --cyan: #00D4FF;
+    --pink: #FF3366;
+    --violet: #7B2FFF;
+    --orange: #FF8800;
+    --near: #1A1A1A;
+    --char: #2A2A2A;
+    --graph: #3D3D3D;
+    --mid: #6B6B6B;
+    --off: #F5F5F5;
+    --display: 'Outfit', system-ui, sans-serif;
+    --body: 'DM Sans', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--void);
+    color: var(--white);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--green); color: var(--void); }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0 clamp(1.5rem, 4vw, 3rem);
+    height: 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(13,13,13,0.92);
+    backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    text-decoration: none;
+  }
+  .nav-logo { height: 36px; border-radius: 3px; }
+  .nav-wm {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--white);
+  }
+  .nav-wm .s { color: var(--green); }
+  .nav-links {
+    display: flex;
+    gap: clamp(1rem, 3vw, 2rem);
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: var(--body);
+    font-weight: 500;
+    font-size: 0.8125rem;
+    color: var(--mid);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0; right: 0;
+    height: 1px;
+    background: var(--green);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+  .nav-links a:hover { color: var(--green); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-back {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--mid);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  .nav-back:hover { color: var(--green); }
+
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(1.5rem, 4vw, 3rem);
+    position: relative;
+    z-index: 1;
+  }
+
+  section {
+    padding: clamp(5rem, 10vw, 8rem) 0;
+    position: relative;
+  }
+  section::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 5%; right: 5%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--graph), transparent);
+  }
+
+  .page-header {
+    padding-top: calc(64px + 4rem);
+    padding-bottom: 4rem;
+    border-bottom: none;
+  }
+  .page-header::after { display: none; }
+
+  .page-tag {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .page-tag::after {
+    content: '';
+    flex: 1;
+    max-width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--green), transparent);
+  }
+
+  .page-title {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    margin-bottom: 1rem;
+  }
+  .page-title em { font-style: normal; color: var(--green); }
+
+  .page-sub {
+    font-size: 1.0625rem;
+    color: var(--mid);
+    line-height: 1.7;
+    max-width: 520px;
+  }
+
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .sec-num::after {
+    content: '';
+    flex: 1;
+    max-width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--green), transparent);
+  }
+  .sec-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin-bottom: 1.5rem;
+    max-width: 640px;
+  }
+  .sec-body {
+    color: var(--mid);
+    font-size: 1rem;
+    line-height: 1.75;
+    max-width: 600px;
+  }
+
+  /* Logo marks */
+  .logo-marks {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--graph);
+    border: 1px solid var(--graph);
+    margin: 2.5rem 0;
+  }
+  .logo-card {
+    background: var(--near);
+    padding: 2rem;
+    text-align: center;
+    transition: background 0.3s;
+  }
+  .logo-card:hover { background: var(--char); }
+  .logo-card .icon {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .logo-card .icon img { height: 64px; border-radius: 4px; }
+  .logo-card .icon .wm {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 1.75rem;
+  }
+  .logo-card .icon .wm .s { color: var(--green); }
+  .logo-card h4 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .logo-card p {
+    font-size: 0.8125rem;
+    color: var(--mid);
+    line-height: 1.5;
+  }
+  .logo-card .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.625rem;
+    margin-top: 0.75rem;
+    border: 1px solid var(--graph);
+  }
+  .badge-default { color: var(--green); border-color: var(--green); }
+  .badge-restricted { color: var(--pink); border-color: var(--pink); }
+  .badge-inline { color: var(--cyan); border-color: var(--cyan); }
+  .badge-chaos { color: var(--orange); border-color: var(--orange); }
+
+  /* Decision Flow */
+  .decision-flow {
+    margin: 2rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .flow-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border: 1px solid var(--graph);
+    border-bottom: none;
+    transition: background 0.2s;
+  }
+  .flow-row:last-child { border-bottom: 1px solid var(--graph); }
+  .flow-row:hover { background: rgba(0,255,136,0.02); }
+  .flow-q {
+    padding: 0.875rem 1.25rem;
+    font-size: 0.875rem;
+    color: var(--white);
+    border-right: 1px solid var(--graph);
+    display: flex;
+    align-items: center;
+  }
+  .flow-a {
+    padding: 0.875rem 1.25rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .flow-a .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-abstract { background: var(--green); }
+  .dot-mountain { background: var(--cyan); }
+
+  .hard-rules {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: var(--near);
+    border: 1px solid var(--graph);
+    border-left: 3px solid var(--pink);
+  }
+  .hard-rules h4 {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: var(--pink);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.75rem;
+  }
+  .hard-rules p {
+    font-size: 0.8125rem;
+    color: var(--mid);
+    line-height: 1.7;
+  }
+
+  /* Color system */
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--graph);
+    border: 1px solid var(--graph);
+    margin: 2.5rem 0;
+  }
+  .color-cell {
+    display: flex;
+    flex-direction: column;
+  }
+  .color-swatch {
+    height: 80px;
+  }
+  .color-info {
+    background: var(--near);
+    padding: 0.875rem;
+  }
+  .color-name {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: var(--white);
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .color-hex {
+    font-family: var(--mono);
+    font-size: 0.625rem;
+    color: var(--mid);
+  }
+  .color-role {
+    font-size: 0.6875rem;
+    color: var(--mid);
+    margin-top: 0.25rem;
+    line-height: 1.4;
+  }
+
+  /* Type system */
+  .type-specimens {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--graph);
+    border: 1px solid var(--graph);
+    margin: 2.5rem 0;
+  }
+  .type-row {
+    background: var(--near);
+    padding: 1.5rem 2rem;
+    display: grid;
+    grid-template-columns: 0.6fr 1.4fr;
+    gap: 2rem;
+    align-items: center;
+    transition: background 0.2s;
+  }
+  .type-row:hover { background: var(--char); }
+  .type-meta {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: var(--mid);
+    line-height: 1.8;
+  }
+  .type-meta strong { color: var(--green); display: block; margin-bottom: 0.25rem; }
+
+  footer {
+    padding: 3rem clamp(1.5rem, 4vw, 3rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .ft-brand { display: flex; align-items: center; gap: 0.75rem; }
+  .ft-logo { height: 48px; border-radius: 4px; opacity: 0.85; }
+  .ft-wm { font-family: var(--mono); font-weight: 700; font-size: 1.25rem; }
+  .ft-wm .s { color: var(--green); }
+  .ft-tag { font-size: 0.8125rem; color: var(--mid); font-style: italic; margin-top: 0.25rem; }
+  .ft-right { text-align: right; }
+  .ft-right p { font-family: var(--mono); font-size: 0.6875rem; color: var(--graph); line-height: 1.8; }
+  .ft-right a { color: var(--mid); text-decoration: none; transition: color 0.2s; }
+  .ft-right a:hover { color: var(--green); }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .reveal.vis { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 960px) {
+    .logo-marks { grid-template-columns: 1fr; }
+    .misuse-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    .color-grid { grid-template-columns: repeat(3, 1fr); }
+    .type-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    nav { padding: 0 1rem; }
+    .nav-links { gap: 0.75rem; }
+    .flow-row { grid-template-columns: 1fr; }
+    .flow-a { border-top: 1px solid var(--graph); }
+    .misuse-grid { grid-template-columns: 1fr !important; }
+    .color-grid { grid-template-columns: repeat(2, 1fr); }
+    footer { flex-direction: column; align-items: flex-start; }
+    .ft-right { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-brand">
+    <img src="logo.jpg" alt="SideLineLabs" class="nav-logo">
+    <span class="nav-wm"><span class="s">//</span>SideLineLabs<span class="s">//</span></span>
+  </a>
+  <a href="index.html" class="nav-back">&larr; Back to Site</a>
+</nav>
+
+<!-- PAGE HEADER -->
+<section class="page-header">
+  <div class="wrap">
+    <div class="page-tag">// Brand Guidelines</div>
+    <h1 class="page-title">Two Marks.<br><em>One Mission.</em></h1>
+    <p class="page-sub">SideLineLabs uses a dual identity system. A clear decision flow governs when each mark is used. When in doubt, use the wordmark.</p>
+  </div>
+</section>
+
+<!-- MARK SYSTEM -->
+<section id="marks">
+  <div class="wrap">
+    <div class="sec-num reveal">// 001 &mdash; Mark System</div>
+    <h2 class="sec-title reveal">Three Marks. One Rule.</h2>
+    <p class="sec-body reveal">The Mountain Mark represents our roots &mdash; Colorado, construction, the physical world. The // Wordmark represents what we build &mdash; code, systems, digital infrastructure. Default to the Abstract/Flat icon in all functional contexts.</p>
+
+    <div class="logo-marks reveal">
+      <div class="logo-card">
+        <div class="icon"><span class="wm" style="font-size:2.5rem;color:var(--mid);">&#9671;</span></div>
+        <h4>Abstract / Flat Icon</h4>
+        <p>Default mark for all product UI, internal docs, tooling, and functional contexts.</p>
+        <span class="badge badge-default">Default</span>
+      </div>
+      <div class="logo-card">
+        <div class="icon"><img src="logo.jpg" alt="Mountain Mark"></div>
+        <h4>Mountain Mark</h4>
+        <p>Colorado Front Range with arch and &ldquo;sl&rdquo; monogram. Brand-level contexts only.</p>
+        <span class="badge badge-restricted">Restricted</span>
+      </div>
+      <div class="logo-card">
+        <div class="icon"><span class="wm"><span class="s">//</span>SL<span class="s">//</span></span></div>
+        <h4>// Wordmark</h4>
+        <p>Text-based mark for headers, footers, signatures, and inline branding.</p>
+        <span class="badge badge-inline">Inline</span>
+      </div>
+    </div>
+
+    <!-- Decision Flow -->
+    <h3 style="font-family:var(--display);font-weight:600;font-size:1.125rem;margin-bottom:1rem;" class="reveal">Logo Decision Flow</h3>
+    <p class="sec-body reveal" style="margin-bottom:1.5rem;font-size:0.875rem;">Default rule: when in doubt, use the abstract or flat icon. The mountain mark is earned, not assumed.</p>
+
+    <div class="decision-flow reveal">
+      <div class="flow-row">
+        <div class="flow-q">Inside a product, tool, or system UI?</div>
+        <div class="flow-a"><span class="dot dot-abstract"></span> Abstract / Flat Icon</div>
+      </div>
+      <div class="flow-row">
+        <div class="flow-q">Internal documentation, tooling, or infrastructure?</div>
+        <div class="flow-a"><span class="dot dot-abstract"></span> Abstract / Flat Icon</div>
+      </div>
+      <div class="flow-row">
+        <div class="flow-q">Customer-facing but functional (settings, disclosures, onboarding)?</div>
+        <div class="flow-a"><span class="dot dot-abstract"></span> Abstract / Flat Icon</div>
+      </div>
+      <div class="flow-row">
+        <div class="flow-q">Brand-level communication (website hero, pitch deck, guidelines)?</div>
+        <div class="flow-a"><span class="dot dot-mountain"></span> Mountain Mark allowed</div>
+      </div>
+      <div class="flow-row">
+        <div class="flow-q">Any uncertainty?</div>
+        <div class="flow-a"><span class="dot dot-abstract"></span> Default to Abstract / Flat</div>
+      </div>
+    </div>
+
+    <div class="hard-rules reveal">
+      <h4>Hard Rules</h4>
+      <p>Never introduce a new logo variant. Never decorate the logo (no gradients, shadows, bevels). Never choose the mountain mark &ldquo;because it looks better.&rdquo; If a logo decision requires discussion, the answer is not the mountain mark.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VECTOR SPECS -->
+<section id="specs">
+  <div class="wrap">
+    <div class="sec-num reveal">// 002 &mdash; Vector Specs &amp; Misuse</div>
+    <h2 class="sec-title reveal">Specifications &amp; Misuse Reference</h2>
+
+    <div class="reveal" style="border:1px solid var(--graph);overflow:hidden;margin:2.5rem 0;">
+      <img src="logo-specs.jpg" alt="SideLineLabs Logo Specifications — Vector Specs, Clear Space, Misuse Rules, Variations" style="width:100%;display:block;">
+    </div>
+
+    <div class="misuse-grid reveal" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--graph);border:1px solid var(--graph);margin-bottom:1.5rem;">
+      <div style="background:var(--near);padding:1.25rem;text-align:center;">
+        <div style="font-family:var(--mono);font-size:0.625rem;color:var(--pink);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem;">&#10007; Prohibited</div>
+        <div style="font-family:var(--display);font-weight:600;font-size:0.875rem;">No Shadows</div>
+        <p style="font-size:0.75rem;color:var(--mid);margin-top:0.375rem;">Never apply drop shadows or glow effects to any mark.</p>
+      </div>
+      <div style="background:var(--near);padding:1.25rem;text-align:center;">
+        <div style="font-family:var(--mono);font-size:0.625rem;color:var(--pink);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem;">&#10007; Prohibited</div>
+        <div style="font-family:var(--display);font-weight:600;font-size:0.875rem;">No Distortion</div>
+        <p style="font-size:0.75rem;color:var(--mid);margin-top:0.375rem;">Never stretch, skew, rotate, or warp the logo.</p>
+      </div>
+      <div style="background:var(--near);padding:1.25rem;text-align:center;">
+        <div style="font-family:var(--mono);font-size:0.625rem;color:var(--pink);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem;">&#10007; Prohibited</div>
+        <div style="font-family:var(--display);font-weight:600;font-size:0.875rem;">No Separation</div>
+        <p style="font-size:0.75rem;color:var(--mid);margin-top:0.375rem;">Never separate the arch from the wordmark or rearrange elements.</p>
+      </div>
+      <div style="background:var(--near);padding:1.25rem;text-align:center;">
+        <div style="font-family:var(--mono);font-size:0.625rem;color:var(--pink);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem;">&#10007; Prohibited</div>
+        <div style="font-family:var(--display);font-weight:600;font-size:0.875rem;">No Outline</div>
+        <p style="font-size:0.75rem;color:var(--mid);margin-top:0.375rem;">Never add outlines, strokes, or borders to the logo.</p>
+      </div>
+    </div>
+
+    <div class="reveal" style="padding:1.25rem;background:var(--near);border:1px solid var(--graph);border-left:3px solid var(--green);display:flex;gap:2rem;align-items:center;">
+      <div>
+        <div style="font-family:var(--mono);font-size:0.625rem;color:var(--green);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:0.375rem;">Clear Space</div>
+        <p style="font-size:0.8125rem;color:var(--mid);line-height:1.6;">Maintain a safe area of <strong style="color:var(--white);">2X</strong> around all sides of the logo, where X equals the height of the &ldquo;sl&rdquo; monogram. No text, imagery, or other elements may enter this zone.</p>
+      </div>
+      <div style="flex-shrink:0;font-family:var(--mono);font-size:2rem;color:var(--graph);white-space:nowrap;">[ 2X ]</div>
+    </div>
+  </div>
+</section>
+
+<!-- COLOR SYSTEM -->
+<section id="color">
+  <div class="wrap">
+    <div class="sec-num reveal">// 003 &mdash; Color System</div>
+    <h2 class="sec-title reveal">Brand Palette</h2>
+    <p class="sec-body reveal">Every color in the system has a role. The Void is the canvas. The Green is the signal. Orange is the chaos. Everything else is infrastructure.</p>
+
+    <div class="color-grid reveal">
+      <div class="color-cell">
+        <div class="color-swatch" style="background:#0D0D0D;border-bottom:1px solid var(--graph);"></div>
+        <div class="color-info">
+          <div class="color-name">Void</div>
+          <div class="color-hex">#0D0D0D</div>
+          <div class="color-role">Primary background. The canvas everything lives on.</div>
+        </div>
+      </div>
+      <div class="color-cell">
+        <div class="color-swatch" style="background:#00FF88;"></div>
+        <div class="color-info">
+          <div class="color-name">Green</div>
+          <div class="color-hex">#00FF88</div>
+          <div class="color-role">Primary signal. CTAs, highlights, active states.</div>
+        </div>
+      </div>
+      <div class="color-cell">
+        <div class="color-swatch" style="background:#00D4FF;"></div>
+        <div class="color-info">
+          <div class="color-name">Cyan</div>
+          <div class="color-hex">#00D4FF</div>
+          <div class="color-role">Secondary accent. Links, hover states, data.</div>
+        </div>
+      </div>
+      <div class="color-cell">
+        <div class="color-swatch" style="background:#FF3366;"></div>
+        <div class="color-info">
+          <div class="color-name">Pink</div>
+          <div class="color-hex">#FF3366</div>
+          <div class="color-role">Warnings, hard rules, prohibited states.</div>
+        </div>
+      </div>
+      <div class="color-cell">
+        <div class="color-swatch" style="background:#7B2FFF;"></div>
+        <div class="color-info">
+          <div class="color-name">Violet</div>
+          <div class="color-hex">#7B2FFF</div>
+          <div class="color-role">Tertiary. Code syntax, third pillar accents.</div>
+        </div>
+      </div>
+      <div class="color-cell">
+        <div class="color-swatch" style="background:#FF8800;"></div>
+        <div class="color-info">
+          <div class="color-name">Orange</div>
+          <div class="color-hex">#FF8800</div>
+          <div class="color-role">Chaos / experimental. CHAOS mode, entropy indicators, experimental features.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TYPE SYSTEM -->
+<section id="type">
+  <div class="wrap">
+    <div class="sec-num reveal">// 004 &mdash; Typography</div>
+    <h2 class="sec-title reveal">Three Voices.</h2>
+    <p class="sec-body reveal">Display for headlines. Body for text. Mono for everything that is precise, technical, or structural.</p>
+
+    <div class="type-specimens reveal">
+      <div class="type-row">
+        <div class="type-meta">
+          <strong>Outfit</strong>
+          Display / Headlines<br>
+          400, 600, 700, 800<br>
+          <span style="color:var(--graph);">var(--display)</span>
+        </div>
+        <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:2.5rem;letter-spacing:-0.03em;line-height:1.1;">Engineering the Margin.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">
+          <strong>DM Sans</strong>
+          Body / Prose<br>
+          400, 500, 600<br>
+          <span style="color:var(--graph);">var(--body)</span>
+        </div>
+        <div style="font-family:'DM Sans',sans-serif;font-size:1rem;line-height:1.7;color:var(--mid);">We build the sideline so you can focus on the center. No pilots. No consultants. Just tools that solve the problem and earn their keep.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta">
+          <strong>JetBrains Mono</strong>
+          Code / Labels / UI<br>
+          400, 500, 700<br>
+          <span style="color:var(--graph);">var(--mono)</span>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.9375rem;color:var(--green);">// 001 &mdash; Verified · LOCKED · 10K+ inputs passed</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="ft-brand">
+      <img src="logo.jpg" alt="SideLineLabs" class="ft-logo">
+      <div>
+        <div class="ft-wm"><span class="s">//</span>SideLineLabs<span class="s">//</span></div>
+        <div class="ft-tag">Engineering the Margin.</div>
+      </div>
+    </div>
+  </div>
+  <div class="ft-right">
+    <p>&copy; 2026 SideLineLabs LLC</p>
+    <p>Colorado Springs, CO</p>
+    <p style="margin-top:0.375rem;"><a href="mailto:blake@sidelinelabs.org">blake@sidelinelabs.org</a></p>
+  </div>
+</footer>
+
+<script>
+  try {
+    const obs = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); obs.unobserve(e.target); } });
+    }, { threshold: 0.01 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    setTimeout(() => { document.querySelectorAll('.reveal').forEach(el => el.classList.add('vis')); }, 3000);
+  } catch(e) {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('vis'));
+  }
+</script>
+<noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+</body>
+</html>

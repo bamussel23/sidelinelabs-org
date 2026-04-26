@@ -1,0 +1,9 @@
+{
+  "prompt_id": "3-token-burn",
+  "label": "kernel",
+  "model": "sll-e4b:latest",
+  "elapsed_seconds": 61.03,
+  "char_count": 3878,
+  "approx_tokens": 969,
+  "chars_per_sec": 63.5
+}

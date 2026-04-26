@@ -1,0 +1,25 @@
+⚙ AOP: EXPLORE — defining a core software engineering concept.
+
+**Technical Debt** is the implied cost of choosing an easy, limited solution now instead of using a better approach that would take longer. It is a metaphor borrowed from finance: taking a shortcut (borrowing money) to get something done faster, knowing you will have to pay it back later with interest.
+
+### 🧱 Core Concepts
+
+1.  **The Tradeoff:** Speed now vs. cost later. The debt is incurred when expediency overrides engineering best practices.
+2.  **The Interest:** The "interest" is the ongoing cost of the debt. This manifests as:
+    *   Slower feature development (having to work around brittle code).
+    *   Increased bug count (complex, poorly tested systems).
+    *   Higher cognitive load on developers (having to understand hacks instead of clean architecture).
+3.  **Types of Debt:**
+    *   **Deliberate Debt:** A conscious decision to take a shortcut to meet a deadline (e.g., skipping tests for a quick fix). This is manageable if tracked.
+    *   **Inadvertent Debt:** Debt caused by poor initial design, lack of domain knowledge, or changing requirements. This is often harder to track.
+
+### 📈 Management (Paying Down Debt)
+
+Technical debt is not inherently bad; it is a *fact* of software development. The danger is ignoring it. Effective management involves:
+
+*   **Identification:** Knowing where the debt lies (e.g., complex modules, lack of tests, outdated dependencies).
+*   **Tracking:** Treating it like financial debt—logging it, prioritizing repayment.
+*   **Refactoring:** The process of restructuring existing code without changing its external behavior. This is the act of paying down the debt.
+*   **Budgeting:** Allocating specific time in sprints (e.g., 15-20%) purely to debt reduction.
+
+**In short:** Ignoring technical debt is like ignoring a leaky roof—the small drip becomes catastrophic damage. Acknowledging it and fixing it strategically is proactive maintenance.

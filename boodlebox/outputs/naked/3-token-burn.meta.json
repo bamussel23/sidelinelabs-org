@@ -1,0 +1,8 @@
+{
+  "prompt_id": "3-token-burn",
+  "label": "naked",
+  "elapsed_seconds": 18.57,
+  "char_count": 8897,
+  "approx_tokens": 2224,
+  "model": "gemini-2.5-flash"
+}

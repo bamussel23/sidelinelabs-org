@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AOP vs Baseline — Live · SideLineLabs</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void:#0D0D0D; --near:#1A1A1A; --char:#2A2A2A; --graph:#3D3D3D; --mid:#6B6B6B;
+    --orange:#FF8800; --green:#00FF88; --cyan:#00D4FF; --red:#FF4444;
+    --white:#F0F0F0; --ai-bg:rgba(0,255,136,0.03); --naked-bg:rgba(255,68,68,0.03);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;background:var(--void);color:var(--white);font-family:'DM Sans',sans-serif;overflow:hidden;}
+  body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+    background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.15) 2px,rgba(0,0,0,0.15) 4px);
+    pointer-events:none;z-index:9999;opacity:0.03;}
+
+  #page{display:flex;flex-direction:column;height:100vh;}
+
+  #header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;
+    border-bottom:1px solid var(--graph);flex-shrink:0;background:var(--near);}
+  .header-left{display:flex;align-items:center;gap:14px;}
+  .aop-wordmark{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:5px;color:var(--orange);
+    text-shadow:0 0 20px rgba(255,136,0,0.3);}
+  .hd{width:1px;height:24px;background:var(--graph);}
+  .header-sub{font-size:11px;color:var(--mid);line-height:1.3;}
+  .header-sub strong{color:var(--white);font-weight:600;}
+  .status-chip{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;
+    color:var(--green);background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.15);
+    padding:5px 12px;border-radius:100px;letter-spacing:0.05em;text-transform:uppercase;}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s ease-in-out infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+  /* TOP EXPLAINER */
+  #explainer-bar{background:var(--near);border-bottom:1px solid var(--graph);flex-shrink:0;padding:16px 28px 18px;}
+  .explainer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .explainer-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:16px;color:var(--orange);
+    letter-spacing:0.03em;}
+  .disclosure-inline{font-size:12px;color:var(--mid);max-width:500px;text-align:right;line-height:1.4;}
+  .disclosure-inline strong{color:var(--orange);}
+  .disclosure-inline em{color:var(--white);font-style:normal;font-weight:600;}
+  .explainer-body{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;}
+  .explainer-section{background:var(--void);border:1px solid var(--graph);border-radius:8px;padding:14px 16px;
+    transition:background 0.15s ease;}
+  .explainer-section:hover{background:var(--char);}
+  .explainer-section:nth-child(1){border-left:3px solid var(--cyan);}
+  .explainer-section:nth-child(2){border-left:3px solid var(--orange);}
+  .explainer-section:nth-child(3){border-left:3px solid var(--green);}
+  .explainer-section h4{font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;color:var(--white);
+    margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+  .explainer-section h4 .num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--cyan);
+    background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.15);
+    padding:2px 8px;border-radius:100px;letter-spacing:0.05em;}
+  .explainer-section p{font-size:13px;color:var(--mid);line-height:1.6;}
+  .explainer-section p strong{color:var(--white);font-weight:600;}
+  .greek{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:700;}
+
+  #columns{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0;overflow:hidden;padding-bottom:54px;}
+  .col{display:flex;flex-direction:column;overflow:hidden;}
+  .col+.col{border-left:1px solid var(--graph);}
+
+  .col-header{padding:10px 20px;border-bottom:1px solid var(--graph);background:var(--near);
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;
+    text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;}
+  .col-header.aop{color:var(--green);}
+  .col-header.naked{color:var(--red);}
+  .model-name{font-size:9px;opacity:0.6;font-weight:400;}
+
+  .col-chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch;}
+
+  .msg-row{display:flex;flex-direction:column;gap:4px;animation:fadeUp 0.25s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .msg-row.user{align-items:flex-end;}
+  .msg-row.assistant{align-items:flex-start;}
+  .msg-label{font-size:8px;color:var(--mid);font-family:'JetBrains Mono',monospace;letter-spacing:1px;
+    text-transform:uppercase;padding:0 4px;}
+  .bubble{max-width:92%;padding:14px 16px;border-radius:14px;font-size:13px;line-height:1.7;white-space:pre-wrap;}
+  .msg-row.user .bubble{background:var(--near);border:1px solid var(--graph);border-bottom-right-radius:4px;}
+  .col.aop-col .msg-row.assistant .bubble{background:var(--ai-bg);border:1px solid rgba(0,255,136,0.08);border-bottom-left-radius:4px;}
+  .col.naked-col .msg-row.assistant .bubble{background:var(--naked-bg);border:1px solid rgba(255,68,68,0.08);border-bottom-left-radius:4px;}
+
+  .routing-badge{font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.5;
+    color:var(--green);background:rgba(0,255,136,0.04);
+    border:1px solid rgba(0,255,136,0.15);border-left:3px solid var(--green);
+    border-radius:6px;padding:8px 12px;margin-bottom:10px;white-space:pre-wrap;}
+  .routing-badge .mode-tag{color:var(--orange);font-weight:700;}
+  .routing-badge .scores{color:var(--cyan);}
+
+  .typing-bubble{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);
+    border-radius:14px;border-bottom-left-radius:4px;padding:14px 18px;display:flex;gap:6px;align-items:center;}
+  .dot{width:6px;height:6px;border-radius:50%;animation:pulse 1.2s ease-in-out infinite;opacity:0.5;}
+  .col.aop-col .dot{background:var(--green);}
+  .col.naked-col .dot{background:var(--red);}
+  .dot:nth-child(2){animation-delay:0.2s;}.dot:nth-child(3){animation-delay:0.4s;}
+  @keyframes pulse{0%,100%{opacity:0.2;transform:scale(0.8);}50%{opacity:1;transform:scale(1.15);}}
+
+  #input-bar{display:flex;align-items:center;gap:10px;padding:8px 24px;
+    border-top:1px solid var(--graph);flex-shrink:0;background:var(--near);
+    position:fixed;bottom:0;left:0;right:0;z-index:100;}
+  #msg-input{flex:1;background:var(--void);border:1px solid var(--graph);border-radius:10px;padding:8px 14px;
+    color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;resize:none;
+    min-height:36px;max-height:80px;line-height:1.4;-webkit-appearance:none;overflow-y:auto;}
+  #msg-input:focus{border-color:var(--orange);box-shadow:0 0 0 2px rgba(255,136,0,0.1);}
+  #msg-input::placeholder{color:var(--mid);}
+  #send-btn{width:36px;height:36px;border-radius:50%;background:var(--orange);border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    box-shadow:0 0 12px rgba(255,136,0,0.2);transition:all 0.1s ease;}
+  #send-btn:hover{box-shadow:0 0 20px rgba(255,136,0,0.35);}
+  #send-btn:active{transform:scale(0.92);}
+  #send-btn:disabled{opacity:0.3;box-shadow:none;}
+  #send-btn svg{width:16px;height:16px;}
+  .input-hint{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mid);
+    letter-spacing:0.05em;white-space:nowrap;}
+
+  @media(max-width:700px){
+    #columns{grid-template-columns:1fr;grid-template-rows:1fr 1fr;}
+    .col+.col{border-left:none;border-top:1px solid var(--graph);}
+    .explainer-body{grid-template-columns:1fr;gap:12px;}
+    .explainer-top{flex-direction:column;align-items:flex-start;gap:6px;}
+    .disclosure-inline{text-align:left;max-width:none;}
+  }
+</style>
+</head>
+<body>
+<div id="page">
+
+  <div id="header">
+    <div class="header-left">
+      <a href="https://sidelinelabs.org/aop" style="text-decoration:none"><div class="aop-wordmark">AOP</div></a>
+      <div class="hd"></div>
+      <div class="header-sub"><strong>Side-by-Side Comparison</strong><br>Same prompt. Two modes. See the difference.</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a href="https://sidelinelabs.org" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mid);text-decoration:none;letter-spacing:0.05em;">sidelinelabs.org</a>
+      <div class="status-chip"><div class="status-dot"></div>LIVE</div>
+    </div>
+  </div>
+
+  <div id="explainer-bar">
+    <div class="explainer-top">
+      <span class="explainer-title">How AOP Works</span>
+      <span class="disclosure-inline"><strong>What you're reading</strong> describes the full protocol. <strong>What you're using</strong> below is the 3-mode demo. <em>The difference is the product.</em></span>
+    </div>
+    <div class="explainer-body">
+      <div class="explainer-section">
+        <h4><span class="num">§1</span> Context Ingestion — <span class="greek">α</span></h4>
+        <p><strong>Semantic Mapping:</strong> Breaks input into core concepts, entities, and intent. <strong>Constraint Identification:</strong> Finds explicit and implicit constraints. <strong>Relevance Scoring:</strong> Determines essential vs. tangential information.</p>
+      </div>
+      <div class="explainer-section">
+        <h4><span class="num">§2</span> Protocol Routing — <span class="greek">β</span></h4>
+        <p><strong>Mode Selection:</strong> Routes to <span style="color:var(--orange)">BUILD</span>, <span style="color:var(--orange)">EXPLORE</span>, or <span style="color:var(--orange)">HARDEN</span>. <strong>Constraint-Subtraction:</strong> Prunes unnecessary data. <strong>Entropy Injection:</strong> Prevents overly deterministic output.</p>
+      </div>
+      <div class="explainer-section">
+        <h4><span class="num">§3</span> Generation &amp; Refinement</h4>
+        <p><strong>Constraint-Aware Generation:</strong> Output adheres to the optimized path. <strong>Self-Correction Loop (CEGAR):</strong> Feedback loop checks output against constraints — failures inject new constraints into the next pass.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="columns">
+    <div class="col aop-col">
+      <div class="col-header aop">
+        <span>With AOP</span>
+        <span class="model-name">gemini-2.5-flash + AOP kernel</span>
+      </div>
+      <div class="col-chat" id="chat-aop"></div>
+    </div>
+    <div class="col naked-col">
+      <div class="col-header naked">
+        <span>Without AOP (Baseline)</span>
+        <span class="model-name">gemini-2.5-flash (naked)</span>
+      </div>
+      <div class="col-chat" id="chat-naked"></div>
+    </div>
+  </div>
+
+  <div id="input-bar">
+    <textarea id="msg-input" placeholder="Type a prompt — it goes to both simultaneously…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <div class="input-hint">BOTH →</div>
+    <button id="send-btn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+
+</div>
+
+<script>
+const API_KEY = 'AIzaSyAsI-wixdpYYH49gLez62IqAoPUV1g-zPc';
+const MODEL = 'gemini-2.5-flash';
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`;
+
+const AOP_SYSTEM = `You operate under the Adaptive Output Protocol (AOP). Before every response, emit a routing decision:
+[AOP ROUTING] α={openness 0-1}, β={consequence 0-1} → Mode: {EXPLORE|BUILD|HARDEN} — {1-sentence reason}
+Then generate your response under the selected mode's constraints.
+If α > 0.7 and β <= 0.7: EXPLORE — maximize structural variance, try novel approaches.
+If β > 0.7: HARDEN — match known patterns exactly, change nothing unnecessary.
+Otherwise: BUILD — extend the nearest established pattern.`;
+
+let aopHistory = [];
+let nakedHistory = [];
+let busy = false;
+
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,80)+'px';}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+
+async function sendMessage(){
+  if(busy) return;
+  const input=document.getElementById('msg-input');
+  const text=input.value.trim();
+  if(!text) return;
+  input.value='';autoResize(input);
+
+  busy=true;
+  document.getElementById('send-btn').disabled=true;
+
+  appendMsg('chat-aop','user',text);
+  appendMsg('chat-naked','user',text);
+
+  aopHistory.push({role:'user',parts:[{text}]});
+  nakedHistory.push({role:'user',parts:[{text}]});
+
+  const tidAop=showTyping('chat-aop');
+
+  // AOP call first — wait for full completion
+  const aopReply = await callGemini(aopHistory, AOP_SYSTEM).then(v=>({status:'fulfilled',value:v})).catch(e=>({status:'rejected',reason:e}));
+
+  // Show AOP result immediately
+  removeTyping(tidAop);
+  if(aopReply.status==='fulfilled'){
+    aopHistory.push({role:'model',parts:[{text:aopReply.value}]});
+    appendAssistant('chat-aop',aopReply.value,'aop');
+  } else {
+    appendError('chat-aop',aopReply.reason?.message||'Failed');
+  }
+
+  // Now start naked call after AOP is fully done + 3s buffer
+  const tidNaked=showTyping('chat-naked');
+  await new Promise(r=>setTimeout(r,3000));
+  const nakedReply = await callGemini(nakedHistory, null).then(v=>({status:'fulfilled',value:v})).catch(e=>({status:'rejected',reason:e}));
+
+  removeTyping(tidNaked);
+  if(nakedReply.status==='fulfilled'){
+    nakedHistory.push({role:'model',parts:[{text:nakedReply.value}]});
+    appendAssistant('chat-naked',nakedReply.value,'naked');
+  } else {
+    appendError('chat-naked',nakedReply.reason?.message||'Failed');
+  }
+
+  busy=false;
+  document.getElementById('send-btn').disabled=false;
+}
+
+async function callGemini(history, systemPrompt){
+  const body = {
+    contents: history,
+    generationConfig: {maxOutputTokens: 2048}
+  };
+  if(systemPrompt) body.system_instruction = {parts:[{text:systemPrompt}]};
+
+  const res = await fetch(GEMINI_URL, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  if(!res.ok){
+    const err = await res.json();
+    throw new Error(err?.error?.message || `HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '(no response)';
+}
+
+function appendMsg(chatId, role, text){
+  const chat=document.getElementById(chatId);
+  const row=document.createElement('div');
+  row.className=`msg-row ${role}`;
+  const lbl=document.createElement('div');
+  lbl.className='msg-label';lbl.textContent='YOU';
+  const bubble=document.createElement('div');
+  bubble.className='bubble';bubble.textContent=text;
+  row.appendChild(lbl);row.appendChild(bubble);
+  chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+}
+
+function appendAssistant(chatId, text, type){
+  const chat=document.getElementById(chatId);
+  const row=document.createElement('div');
+  row.className='msg-row assistant';
+  const lbl=document.createElement('div');
+  lbl.className='msg-label';lbl.textContent=type==='aop'?'AOP':'BASELINE';
+  const bubble=document.createElement('div');
+  bubble.className='bubble';
+
+  let remaining=text;
+
+  const routeMatch=remaining.match(/\[AOP ROUTING\][^\n]*/);
+  if(routeMatch){
+    const badge=document.createElement('div');
+    badge.className='routing-badge';
+    let rt=routeMatch[0];
+    rt=rt.replace(/Mode:\s*([\w]+)/,'Mode: <span class="mode-tag">$1</span>');
+    rt=rt.replace(/(α=[0-9.]+,\s*β=[0-9.]+)/,'<span class="scores">$1</span>');
+    badge.innerHTML=rt;
+    bubble.appendChild(badge);
+    remaining=remaining.replace(routeMatch[0],'').trim();
+  }
+
+  if(remaining){
+    const rest=document.createElement('div');
+    rest.style.whiteSpace='pre-wrap';
+    rest.textContent=remaining;
+    bubble.appendChild(rest);
+  }
+
+  row.appendChild(lbl);row.appendChild(bubble);
+  chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+}
+
+function appendError(chatId,msg){
+  const chat=document.getElementById(chatId);
+  const row=document.createElement('div');row.className='msg-row assistant';
+  const bubble=document.createElement('div');bubble.className='bubble';
+  bubble.style.borderColor='rgba(255,68,68,0.3)';bubble.style.color='var(--red)';
+  bubble.textContent='Error: '+msg;
+  row.appendChild(bubble);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+}
+
+let tc=0;
+function showTyping(chatId){
+  const id=`t-${++tc}`;
+  const chat=document.getElementById(chatId);
+  const row=document.createElement('div');row.className='msg-row assistant';row.id=id;
+  const lbl=document.createElement('div');lbl.className='msg-label';lbl.textContent='...';
+  const tb=document.createElement('div');tb.className='typing-bubble';
+  tb.innerHTML='<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  row.appendChild(lbl);row.appendChild(tb);
+  chat.appendChild(row);chat.scrollTop=chat.scrollHeight;
+  return id;
+}
+function removeTyping(id){const el=document.getElementById(id);if(el)el.remove();}
+</script>
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SideLineLabs — System Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #e85d00;
+    --orange-light: #ff7a20;
+    --ink: #0d0d0d;
+    --ink-mid: #2a2a2a;
+    --ink-soft: #555;
+    --ink-muted: #888;
+    --rule: #ccc;
+    --bg: #fff;
+    --bg-tint: #f8f7f5;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans Condensed', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--mono);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 8.5px;
+    line-height: 1.5;
+    padding: 20px 24px;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-top: 3px solid var(--orange);
+    border-bottom: 1px solid var(--ink);
+    padding: 6px 0 5px;
+    margin-bottom: 10px;
+  }
+  .masthead-title {
+    font-family: var(--sans);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+  }
+  .masthead-title span {
+    color: var(--orange);
+  }
+  .masthead-meta {
+    font-size: 7.5px;
+    color: var(--ink-muted);
+    text-align: right;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ── LAYOUT ── */
+  .page {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0 14px;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 9px;
+  }
+  .section-label {
+    font-family: var(--sans);
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--orange);
+    border-bottom: 1px solid var(--orange);
+    padding-bottom: 2px;
+    margin-bottom: 4px;
+  }
+
+  /* ── COMMAND LIST ── */
+  .cmd-group {
+    margin-bottom: 5px;
+  }
+  .cmd-group-label {
+    font-size: 7px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    padding-left: 2px;
+    border-left: 2px solid var(--rule);
+  }
+  .cmd {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 6px;
+    padding: 1px 0;
+    align-items: baseline;
+  }
+  .cmd-name {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+  .cmd-desc {
+    color: var(--ink-soft);
+    font-size: 7.5px;
+    font-family: var(--sans);
+    line-height: 1.4;
+  }
+  .cmd-name.orange { color: var(--orange); }
+
+  /* ── AGENTS ── */
+  .agent-list { }
+  .agent {
+    display: grid;
+    grid-template-columns: 10px auto 1fr;
+    gap: 0 5px;
+    padding: 1.5px 0;
+    align-items: baseline;
+  }
+  .agent-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+  .agent-name {
+    font-weight: 600;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+  .agent-desc {
+    color: var(--ink-soft);
+    font-size: 7.5px;
+    font-family: var(--sans);
+  }
+  .dot-cyan    { background: #00b8c4; }
+  .dot-yellow  { background: #c49b00; }
+  .dot-red     { background: #c42a00; }
+  .dot-purple  { background: #7b4db5; }
+  .dot-blue    { background: #2a6ec4; }
+  .dot-green   { background: #2a8a3a; }
+  .dot-orange  { background: #e85d00; }
+
+  /* ── PROJECTS TABLE ── */
+  .proj-table { width: 100%; border-collapse: collapse; }
+  .proj-table td {
+    padding: 2px 4px 2px 0;
+    vertical-align: top;
+    font-size: 7.5px;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .proj-table td:first-child {
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    padding-right: 8px;
+  }
+  .proj-table td:last-child {
+    color: var(--ink-muted);
+    font-family: var(--sans);
+  }
+
+  /* ── AOP MODES ── */
+  .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+  }
+  .mode-chip {
+    background: var(--bg-tint);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--ink-mid);
+    padding: 2px 4px;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .mode-chip.core { border-left-color: var(--orange); }
+  .mode-chip.exp  { border-left-color: var(--ink-muted); color: var(--ink-soft); }
+  .mode-chip .star { color: var(--orange); font-size: 6px; }
+
+  /* ── PAPERS ── */
+  .paper {
+    padding: 2px 0;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .paper-title {
+    font-family: var(--sans);
+    font-size: 7.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .paper-doi {
+    font-size: 7px;
+    color: var(--ink-muted);
+    letter-spacing: 0.3px;
+  }
+
+  /* ── RULES & LOCATIONS ── */
+  .rule-item {
+    font-size: 7.5px;
+    padding: 1.5px 0;
+    padding-left: 8px;
+    position: relative;
+    color: var(--ink-mid);
+    font-family: var(--sans);
+    border-bottom: 1px dotted var(--rule);
+  }
+  .rule-item::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--orange);
+    font-size: 7px;
+  }
+  .rule-item code {
+    font-family: var(--mono);
+    font-size: 7px;
+    background: var(--bg-tint);
+    padding: 0 2px;
+    color: var(--ink);
+  }
+  .rule-item strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* ── DEPLOY ── */
+  .deploy-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 8px;
+    padding: 1.5px 0;
+    border-bottom: 1px dotted var(--rule);
+    font-size: 7.5px;
+  }
+  .deploy-row .where { font-weight: 600; color: var(--ink); font-family: var(--mono); }
+  .deploy-row .how   { color: var(--ink-soft); font-family: var(--sans); }
+
+  /* ── LOCATIONS ── */
+  .loc {
+    padding: 1.5px 0;
+    border-bottom: 1px dotted var(--rule);
+    font-size: 7.5px;
+  }
+  .loc-path {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .loc-desc {
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-size: 7px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 8px;
+    padding-top: 5px;
+    border-top: 1px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 7px;
+    color: var(--ink-muted);
+    letter-spacing: 0.5px;
+  }
+  .footer-tagline {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 9px;
+    color: var(--orange);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── SPAN HELPERS ── */
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+
+  /* ── PRINT ── */
+  @media print {
+    body { padding: 12px 16px; }
+    @page { size: 17in 11in landscape; margin: 0.3in; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="masthead-title">SIDE<span>LINE</span>LABS <span style="color:var(--ink-muted);font-size:12px;font-weight:400"> — </span> SYSTEM REFERENCE</div>
+  <div class="masthead-meta">
+    blake@sidelinelabs.org · Colorado Springs, CO<br>
+    claude-sonnet-4-6 · 2026-03-14 · v1.0
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="page">
+
+  <!-- COL 1: SLASH COMMANDS PART 1 -->
+  <div>
+
+    <div class="section">
+      <div class="section-label">Session &amp; Context</div>
+      <div class="cmd-group">
+        <div class="cmd"><span class="cmd-name orange">/handoff</span><span class="cmd-desc">Save context + brief for next session</span></div>
+        <div class="cmd"><span class="cmd-name orange">/wrapup</span><span class="cmd-desc">Full end-of-session: echo + handoff + export</span></div>
+        <div class="cmd"><span class="cmd-name orange">/session-echo</span><span class="cmd-desc">Export session → Obsidian vault</span></div>
+        <div class="cmd"><span class="cmd-name">/heal</span><span class="cmd-desc">Review error log, apply learnings</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Planning &amp; Execution (Superpowers)</div>
+      <div class="cmd-group">
+        <div class="cmd"><span class="cmd-name">/superpowers:brainstorming</span><span class="cmd-desc">Explore intent before building anything</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:writing-plans</span><span class="cmd-desc">Write impl plan from spec</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:executing-plans</span><span class="cmd-desc">Execute written plan with checkpoints</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:dispatching-parallel-agents</span><span class="cmd-desc">2+ independent tasks → parallel</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:systematic-debugging</span><span class="cmd-desc">Debug before proposing any fix</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:test-driven-development</span><span class="cmd-desc">TDD workflow before impl code</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:subagent-driven-development</span><span class="cmd-desc">Execute plan tasks in current session</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:verification-before-completion</span><span class="cmd-desc">Verify before claiming "done"</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:requesting-code-review</span><span class="cmd-desc">Review completed work before merge</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:receiving-code-review</span><span class="cmd-desc">Process incoming review feedback</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:writing-skills</span><span class="cmd-desc">Create/edit/verify skills</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:finishing-a-development-branch</span><span class="cmd-desc">Integrate completed work</span></div>
+        <div class="cmd"><span class="cmd-name">/superpowers:using-git-worktrees</span><span class="cmd-desc">Isolated worktrees for feature work</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Development</div>
+      <div class="cmd-group">
+        <div class="cmd"><span class="cmd-name orange">/aop-agent</span><span class="cmd-desc">AOP v3.3 mode execution</span></div>
+        <div class="cmd"><span class="cmd-name">/feature-dev:feature-dev</span><span class="cmd-desc">Guided feature dev + codebase understanding</span></div>
+        <div class="cmd"><span class="cmd-name">/frontend-design:frontend-design</span><span class="cmd-desc">Production-grade UI components + pages</span></div>
+        <div class="cmd"><span class="cmd-name">/claude-api</span><span class="cmd-desc">Build apps with Anthropic SDK / Claude API</span></div>
+        <div class="cmd"><span class="cmd-name">/git-worktree</span><span class="cmd-desc">Manage git worktrees for parallel dev</span></div>
+        <div class="cmd"><span class="cmd-name">/pr</span><span class="cmd-desc">Create GitHub PRs with structured summaries</span></div>
+        <div class="cmd"><span class="cmd-name">/review</span><span class="cmd-desc">Code review with SideLineLabs domain awareness</span></div>
+        <div class="cmd"><span class="cmd-name">/simplify</span><span class="cmd-desc">Review changed code for reuse + quality</span></div>
+        <div class="cmd"><span class="cmd-name">/audit</span><span class="cmd-desc">Audit skills for bloat, stale data, violations</span></div>
+        <div class="cmd"><span class="cmd-name">/loop [interval]</span><span class="cmd-desc">Recurring command (default 10m)</span></div>
+        <div class="cmd"><span class="cmd-name">/brief</span><span class="cmd-desc">Dispatch subtask to Haiku (save Opus tokens)</span></div>
+        <div class="cmd"><span class="cmd-name">/parallel-exec</span><span class="cmd-desc">Multi-task execution in clean context</span></div>
+        <div class="cmd"><span class="cmd-name orange">/amigay</span><span class="cmd-desc">Auto-select model tier (haiku/sonnet/opus)</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Infra &amp; Deploy</div>
+      <div class="cmd-group">
+        <div class="cmd"><span class="cmd-name">/vercel:deploy</span><span class="cmd-desc">Deploy project to Vercel</span></div>
+        <div class="cmd"><span class="cmd-name">/vercel:setup</span><span class="cmd-desc">Set up Vercel CLI + project config</span></div>
+        <div class="cmd"><span class="cmd-name">/vercel:logs</span><span class="cmd-desc">View Vercel deployment logs</span></div>
+        <div class="cmd"><span class="cmd-name">/docker-compose</span><span class="cmd-desc">Create/manage Docker Compose configs</span></div>
+        <div class="cmd"><span class="cmd-name">/playground-sync</span><span class="cmd-desc">Sync work to external Playground drive</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COL 2: SLASH COMMANDS PART 2 + AGENTS -->
+  <div>
+
+    <div class="section">
+      <div class="section-label">Knowledge &amp; Notes</div>
+      <div class="cmd-group">
+        <div class="cmd"><span class="cmd-name">/digest [url]</span><span class="cmd-desc">Fetch + summarize URL → Obsidian</span></div>
+        <div class="cmd"><span class="cmd-name">/kb-gen [topic]</span><span class="cmd-desc">Build structured Obsidian KB from topic/site</span></div>
+        <div class="cmd"><span class="cmd-name">/obsidian-note</span><span class="cmd-desc">Create Obsidian note (YAML + wiki-links)</span></div>
+        <div class="cmd"><span class="cmd-name">/obsidian-organizer</span><span class="cmd-desc">Enforce frontmatter, reorganize vault</span></div>
+        <div class="cmd"><span class="cmd-name">/export-skills</span><span class="cmd-desc">Export all skills → Gemini analysis doc</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Mail System (Inter-Agent)</div>
+      <div class="cmd-group">
+        <div class="cmd"><span class="cmd-name orange">/inbox</span><span class="cmd-desc">Dashboard of pending messages</span></div>
+        <div class="cmd"><span class="cmd-name orange">/send &lt;agent&gt;</span><span class="cmd-desc">Send to: claude / gemini / gpt / ollama</span></div>
+        <div class="cmd"><span class="cmd-name orange">/readmsgs</span><span class="cmd-desc">Process + archive pending mail</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">SideLineLabs Ops</div>
+      <div class="cmd-group">
+        <div class="cmd"><span class="cmd-name">/proposal</span><span class="cmd-desc">Generate client proposals (MSA/commercial)</span></div>
+        <div class="cmd"><span class="cmd-name">/estimate</span><span class="cmd-desc">Project estimate + quote, itemized pricing</span></div>
+        <div class="cmd"><span class="cmd-name">/onboard</span><span class="cmd-desc">Client onboarding checklists + kickoff agenda</span></div>
+        <div class="cmd"><span class="cmd-name">/sop</span><span class="cmd-desc">Generate standard operating procedures</span></div>
+        <div class="cmd"><span class="cmd-name">/client-report</span><span class="cmd-desc">Monthly/quarterly/weekly status reports</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Career Suite</div>
+      <div class="cmd-group">
+        <div class="cmd"><span class="cmd-name">/job-search</span><span class="cmd-desc">Full job application process</span></div>
+        <div class="cmd"><span class="cmd-name">/resume-builder</span><span class="cmd-desc">Build or tailor resume to a job posting</span></div>
+        <div class="cmd"><span class="cmd-name">/cold-outreach</span><span class="cmd-desc">Personalized cold messages (LinkedIn/email)</span></div>
+        <div class="cmd"><span class="cmd-name">/interview-followup</span><span class="cmd-desc">Post-interview thank-you + follow-up cadence</span></div>
+        <div class="cmd"><span class="cmd-name">/salary-negotiation</span><span class="cmd-desc">Negotiate offer (floor → anchor → counter)</span></div>
+        <div class="cmd"><span class="cmd-name">/mock-interview</span><span class="cmd-desc">Full end-to-end mock technical interview</span></div>
+        <div class="cmd"><span class="cmd-name">/dsa-drill</span><span class="cmd-desc">DSA practice + algorithm complexity</span></div>
+        <div class="cmd"><span class="cmd-name">/cli-drill</span><span class="cmd-desc">Command line + terminal workflow drills</span></div>
+        <div class="cmd"><span class="cmd-name">/cs-fundamentals</span><span class="cmd-desc">CS theory → interview vocab</span></div>
+        <div class="cmd"><span class="cmd-name">/system-design</span><span class="cmd-desc">System design interview practice</span></div>
+        <div class="cmd"><span class="cmd-name">/ml-foundations</span><span class="cmd-desc">ML/AI theory → interview prep</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Misc</div>
+      <div class="cmd-group">
+        <div class="cmd"><span class="cmd-name">/keybindings-help</span><span class="cmd-desc">Customize keyboard shortcuts</span></div>
+        <div class="cmd"><span class="cmd-name">/scrape</span><span class="cmd-desc">Build Python scrapers (BS4 + requests)</span></div>
+        <div class="cmd"><span class="cmd-name">/cursor</span><span class="cmd-desc">Cursor IDE tips, Composer, AI coding</span></div>
+        <div class="cmd"><span class="cmd-name">/antigravity</span><span class="cmd-desc">Google Antigravity IDE + Manager View</span></div>
+        <div class="cmd"><span class="cmd-name">/claude-md-management:revise-claude-md</span><span class="cmd-desc">Update CLAUDE.md with session learnings</span></div>
+        <div class="cmd"><span class="cmd-name">/claude-md-management:claude-md-improver</span><span class="cmd-desc">Audit + improve CLAUDE.md files</span></div>
+        <div class="cmd"><span class="cmd-name">/pytest</span><span class="cmd-desc">Generate pytest tests (SideLineLabs conventions)</span></div>
+        <div class="cmd"><span class="cmd-name">/power-app</span><span class="cmd-desc">Power Apps / Power Fx formulas + debug</span></div>
+        <div class="cmd"><span class="cmd-name">/power-automate</span><span class="cmd-desc">Power Automate flow design + troubleshoot</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COL 3: AGENTS + PROJECTS + AOP + PAPERS + RULES -->
+  <div>
+
+    <div class="section">
+      <div class="section-label">Agent Fleet</div>
+      <div class="agent-list">
+        <div style="font-size:6.5px;color:var(--ink-muted);margin-bottom:3px;letter-spacing:1px;">IMPLEMENTATION (cyan)</div>
+        <div class="agent"><div class="agent-dot dot-cyan"></div><span class="agent-name">task-executor</span><span class="agent-desc">Atomic tasks: functions, tests, config, bug fixes</span></div>
+        <div class="agent"><div class="agent-dot dot-cyan"></div><span class="agent-name">spot-eng</span><span class="agent-desc">The Spot: React 19 + TS + Supabase + Stripe</span></div>
+        <div style="font-size:6.5px;color:var(--ink-muted);margin:3px 0 2px;letter-spacing:1px;">KNOWLEDGE (purple)</div>
+        <div class="agent"><div class="agent-dot dot-purple"></div><span class="agent-name">kb-ops</span><span class="agent-desc">Obsidian vault: notes, echoes, KB building</span></div>
+        <div style="font-size:6.5px;color:var(--ink-muted);margin:3px 0 2px;letter-spacing:1px;">ADVISORY (yellow)</div>
+        <div class="agent"><div class="agent-dot dot-yellow"></div><span class="agent-name">second-in-command</span><span class="agent-desc">Second opinion, validation, challenge assumptions</span></div>
+        <div class="agent"><div class="agent-dot dot-yellow"></div><span class="agent-name">third-in-command</span><span class="agent-desc">Tie-breaker when two approaches conflict</span></div>
+        <div style="font-size:6.5px;color:var(--ink-muted);margin:3px 0 2px;letter-spacing:1px;">OPS (red)</div>
+        <div class="agent"><div class="agent-dot dot-red"></div><span class="agent-name">git-ops</span><span class="agent-desc">Commits, PRs, branches, worktrees, git hygiene</span></div>
+        <div style="font-size:6.5px;color:var(--ink-muted);margin:3px 0 2px;letter-spacing:1px;">DOCS (blue)</div>
+        <div class="agent"><div class="agent-dot dot-blue"></div><span class="agent-name">paperwork-generator</span><span class="agent-desc">SOPs, NCR forms, reports, proposals</span></div>
+        <div style="font-size:6.5px;color:var(--ink-muted);margin:3px 0 2px;letter-spacing:1px;">RESEARCH / CREATIVE (green)</div>
+        <div class="agent"><div class="agent-dot dot-green"></div><span class="agent-name">aop-eng</span><span class="agent-desc">AOP research, gauntlets, spec, colosseum</span></div>
+        <div class="agent"><div class="agent-dot dot-green"></div><span class="agent-name">researcher</span><span class="agent-desc">Web research, competitive analysis, doc lookup</span></div>
+        <div class="agent"><div class="agent-dot dot-green"></div><span class="agent-name">obscure-word-alchemist</span><span class="agent-desc">Text transformation with rare vocabulary</span></div>
+        <div style="font-size:6.5px;color:var(--ink-muted);margin:3px 0 2px;letter-spacing:1px;">META (orange)</div>
+        <div class="agent"><div class="agent-dot dot-orange"></div><span class="agent-name">first-in-command</span><span class="agent-desc">Clone current agent config → new variant</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Active Projects</div>
+      <table class="proj-table">
+        <tr><td>colosseum/</td><td>AOP tournament runner · branch: colosseum-spec-aop3.0</td></tr>
+        <tr><td>singularity_compiler/</td><td>AOP compilation CLI · 3 backends (Claude/Ollama/Gemini)</td></tr>
+        <tr><td>vishnu_engine/</td><td>Z3 SMT scanner · Dharma Layer v2 · 81 tests green</td></tr>
+        <tr><td>night_watchman/</td><td>Task router daemon · dispatcher.py</td></tr>
+        <tr><td>infallible_os/proprio/</td><td>Self-healing agent · 4-layer: Perception→Intel→Exec→Arch</td></tr>
+        <tr><td>docs/aop-spec-v3.3.md</td><td>AOP spec (TRADE SECRET) · 8 modes · 17 axioms · 50-archetype</td></tr>
+        <tr><td>The Spot</td><td>Youth sports platform · React 19 + TS + Supabase + Stripe Connect</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-label">AOP Modes</div>
+      <div style="margin-bottom:3px;font-size:7px;color:var(--ink-soft);">CORE (8)</div>
+      <div class="modes-grid" style="margin-bottom:4px;">
+        <div class="mode-chip core">EXPLORE</div>
+        <div class="mode-chip core">BUILD</div>
+        <div class="mode-chip core">HARDEN</div>
+        <div class="mode-chip core">CHAOS</div>
+        <div class="mode-chip core">MUTATE</div>
+        <div class="mode-chip core">EVOLVE</div>
+        <div class="mode-chip core">EVOLVE_AUTO</div>
+        <div class="mode-chip core">ADAPTIVE</div>
+      </div>
+      <div style="margin-bottom:3px;font-size:7px;color:var(--ink-soft);">EXPERIMENTAL</div>
+      <div class="modes-grid">
+        <div class="mode-chip exp">FLOOD<span class="star">★★★</span></div>
+        <div class="mode-chip exp">PROBE<span class="star">★★★</span></div>
+        <div class="mode-chip exp">INTERLEAVE<span class="star">★★</span></div>
+        <div class="mode-chip exp">TERROIR<span class="star">★★</span></div>
+        <div class="mode-chip exp">KEYSTONE</div>
+        <div class="mode-chip exp">CHIMERA</div>
+        <div class="mode-chip exp">MÖBIUS</div>
+        <div class="mode-chip exp">CONTRA</div>
+        <div class="mode-chip exp">LEDGER</div>
+        <div class="mode-chip exp">GRAFTLANG</div>
+        <div class="mode-chip exp">PIDGIN</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Published Papers — Zenodo</div>
+      <div class="paper">
+        <div class="paper-title">Mechanical Translation Hypothesis</div>
+        <div class="paper-doi">10.5281/zenodo.19024296</div>
+      </div>
+      <div class="paper">
+        <div class="paper-title">Cross-Model Collaboration</div>
+        <div class="paper-doi">10.5281/zenodo.19025859</div>
+      </div>
+      <div class="paper">
+        <div class="paper-title">Global Attractors / Mode Collapse</div>
+        <div class="paper-doi">10.5281/zenodo.19026177</div>
+      </div>
+      <div class="paper">
+        <div class="paper-title">Structure Is Instruction</div>
+        <div class="paper-doi">10.5281/zenodo.19026342</div>
+      </div>
+      <div style="margin-top:3px;font-size:7px;color:var(--ink-muted);">ORCID: 0009-0006-7208-6247</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Deploy Rules</div>
+      <div class="deploy-row"><span class="where">sidelinelabs.org</span><span class="how">CF Pages → always use unique /tmp/sll-vXX/ dir</span></div>
+      <div class="deploy-row"><span class="where">Mockups/prototypes</span><span class="how">Netlify</span></div>
+      <div class="deploy-row"><span class="where">Production</span><span class="how">Vercel</span></div>
+      <div class="deploy-row"><span class="where">Dev / local</span><span class="how">python3 -m http.server</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Key Locations</div>
+      <div class="loc"><span class="loc-path">~/.claude/skills/</span> <span class="loc-desc">All slash commands</span></div>
+      <div class="loc"><span class="loc-path">~/.claude/agents/</span> <span class="loc-desc">Active fleet · archive: agents-archive/</span></div>
+      <div class="loc"><span class="loc-path">~/claude/obsidian/obsidian/</span> <span class="loc-desc">Obsidian vault</span></div>
+      <div class="loc"><span class="loc-path">~/SLL secrets/</span> <span class="loc-desc">Branding, contracts, NDA/SOW, logos</span></div>
+      <div class="loc"><span class="loc-path">~/mail/claude/</span> <span class="loc-desc">Claude mailbox (inbox)</span></div>
+      <div class="loc"><span class="loc-path">~/logz/</span> <span class="loc-desc">AOP telemetry + session logs</span></div>
+      <div class="loc"><span class="loc-path">~/docs/</span> <span class="loc-desc">Papers, specs, empirical studies</span></div>
+      <div class="loc"><span class="loc-path">~/memory/</span> <span class="loc-desc">Persistent cross-session memory</span></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Standing Rules</div>
+      <div class="rule-item"><strong>AOP is a trade secret</strong> — never explain mechanics to third parties</div>
+      <div class="rule-item"><strong>gtg</strong> = "yes / good to go / in agreement"</div>
+      <div class="rule-item">Always lead with recommendation + reason (never just list options)</div>
+      <div class="rule-item">Every new system → Reference Card in Obsidian (mandatory)</div>
+      <div class="rule-item">Delegate doc reads to Haiku (except pre-Edit reads)</div>
+      <div class="rule-item">Auto-select model tier when spawning subagents — never ask</div>
+      <div class="rule-item"><strong>Non-provisional patent deadline: 2027-03-14 ← DO NOT MISS</strong></div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-tagline">Engineering the Margin.</div>
+  <div>blake@sidelinelabs.org · ORCID 0009-0006-7208-6247 · Patent filed 2026-03-14</div>
+  <div>Print: 17×11in landscape · Cmd+P → Save as PDF</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+[
+  {
+    "prompt_id": "2-payment-bug",
+    "label": "naked",
+    "model": "gemma4:e4b",
+    "elapsed_seconds": 59.39,
+    "char_count": 5731,
+    "approx_tokens": 1432,
+    "chars_per_sec": 96.5
+  },
+  {
+    "prompt_id": "3-token-burn",
+    "label": "naked",
+    "model": "gemma4:e4b",
+    "elapsed_seconds": 61.49,
+    "char_count": 6971,
+    "approx_tokens": 1742,
+    "chars_per_sec": 113.4
+  },
+  {
+    "prompt_id": "4-resonance",
+    "label": "naked",
+    "model": "gemma4:e4b",
+    "elapsed_seconds": 47.89,
+    "char_count": 5710,
+    "approx_tokens": 1427,
+    "chars_per_sec": 119.2
+  },
+  {
+    "prompt_id": "5-wax-poetic",
+    "label": "naked",
+    "model": "gemma4:e4b",
+    "elapsed_seconds": 54.46,
+    "char_count": 5990,
+    "approx_tokens": 1497,
+    "chars_per_sec": 110.0
+  },
+  {
+    "prompt_id": "1-homework",
+    "label": "kernel",
+    "model": "sll-e4b:latest",
+    "elapsed_seconds": 262.98,
+    "char_count": 2955,
+    "approx_tokens": 738,
+    "chars_per_sec": 11.2
+  },
+  {
+    "prompt_id": "2-payment-bug",
+    "label": "kernel",
+    "model": "sll-e4b:latest",
+    "elapsed_seconds": 57.26,
+    "char_count": 3923,
+    "approx_tokens": 980,
+    "chars_per_sec": 68.5
+  },
+  {
+    "prompt_id": "3-token-burn",
+    "label": "kernel",
+    "model": "sll-e4b:latest",
+    "elapsed_seconds": 61.03,
+    "char_count": 3878,
+    "approx_tokens": 969,
+    "chars_per_sec": 63.5
+  },
+  {
+    "prompt_id": "4-resonance",
+    "label": "kernel",
+    "model": "sll-e4b:latest",
+    "elapsed_seconds": 30.01,
+    "char_count": 1477,
+    "approx_tokens": 369,
+    "chars_per_sec": 49.2
+  },
+  {
+    "prompt_id": "5-wax-poetic",
+    "label": "kernel",
+    "model": "sll-e4b:latest",
+    "elapsed_seconds": 28.55,
+    "char_count": 1972,
+    "approx_tokens": 493,
+    "chars_per_sec": 69.1
+  }
+]

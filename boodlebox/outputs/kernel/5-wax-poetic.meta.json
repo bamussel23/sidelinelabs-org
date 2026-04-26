@@ -1,0 +1,8 @@
+{
+  "prompt_id": "5-wax-poetic",
+  "label": "kernel",
+  "elapsed_seconds": 5.82,
+  "char_count": 1881,
+  "approx_tokens": 470,
+  "model": "gemini-2.5-flash"
+}

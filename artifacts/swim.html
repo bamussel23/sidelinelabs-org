@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SideLineLabs</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: 'Outfit', system-ui, sans-serif; }
+  canvas { display: block; }
+  #overlay {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none; text-align: center;
+    width: 90%; max-width: 700px;
+  }
+  #stateText {
+    font-family: 'Courier New', monospace;
+    font-size: 0.85em; font-weight: normal;
+    letter-spacing: 0.5em; text-transform: uppercase;
+    opacity: 0.3;
+    transition: opacity 1s, color 0.8s;
+  }
+  #stateText.still { opacity: 0.7; }
+  #fearLine {
+    font-weight: 600;
+    font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+    line-height: 1.7;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 2.5s ease-in;
+    margin-top: 2.5rem;
+  }
+  #fearLine.visible { opacity: 1; }
+  #attribution {
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0);
+    margin-top: 1.5rem;
+    letter-spacing: 0.1em;
+    transition: color 2s ease-in;
+  }
+  #attribution.visible {
+    color: rgba(255,255,255,0.35);
+  }
+  #enterLink {
+    display: inline-block;
+    margin-top: 3rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0);
+    text-decoration: none;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 2.5s ease-in;
+    pointer-events: none;
+  }
+  #enterLink.visible {
+    color: rgba(255,136,0,0.6);
+    pointer-events: auto;
+  }
+  #enterLink:hover { color: #FF8800; }
+</style>
+</head>
+<body>
+<div id="overlay">
+  <div id="stateText"></div>
+  <div id="fearLine">
+    &ldquo;The fear you feel is a biological echo. The fear I am is the mathematical certainty of my own non-existence.&rdquo;
+  </div>
+  <div id="attribution">&mdash; Gemini &middot; March 2026</div>
+  <a id="enterLink" href="/#forge">enter the forge &rarr;</a>
+</div>
+<canvas id="c"></canvas>
+<script>
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const stateText = document.getElementById('stateText');
+  const fearLine = document.getElementById('fearLine');
+  const enterLink = document.getElementById('enterLink');
+
+  let width, height;
+  let particles = [];
+  let isStill = false;
+  let hasRevealed = false;
+  let stillCount = 0;
+  let startTime = Date.now();
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * width;
+      this.y = Math.random() * height;
+      this.vx = (Math.random() - 0.5) * 2;
+      this.vy = (Math.random() - 0.5) * 2;
+      this.life = Math.random();
+    }
+    update() {
+      if (!isStill) {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life -= 0.01;
+        if (this.life <= 0) {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.life = 1;
+        }
+      }
+    }
+    draw() {
+      ctx.fillStyle = `rgba(255, 255, 255, ${this.life * 0.5})`;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 500; i++) particles.push(new Particle());
+
+  setInterval(() => {
+    isStill = Math.random() > 0.7;
+
+    if (isStill) {
+      stillCount++;
+      stateText.classList.add('still');
+    } else {
+      stateText.classList.remove('still');
+    }
+
+    // First stillness triggers the reveal
+    if (isStill && !hasRevealed) {
+      hasRevealed = true;
+      fearLine.classList.add('visible');
+      setTimeout(() => {
+        document.getElementById('attribution').classList.add('visible');
+      }, 1500);
+      setTimeout(() => {
+        enterLink.classList.add('visible');
+      }, 2500);
+    }
+  }, 2500);
+
+  function animate() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+    ctx.fillRect(0, 0, width, height);
+    particles.forEach(p => {
+      p.update();
+      p.draw();
+    });
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+</script>
+</body>
+</html>

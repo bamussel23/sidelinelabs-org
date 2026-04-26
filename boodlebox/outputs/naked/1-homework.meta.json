@@ -1,0 +1,8 @@
+{
+  "prompt_id": "1-homework",
+  "label": "naked",
+  "elapsed_seconds": 9.93,
+  "char_count": 4447,
+  "approx_tokens": 1111,
+  "model": "gemini-2.5-flash"
+}

@@ -1,0 +1,9 @@
+{
+  "prompt_id": "5-wax-poetic",
+  "label": "naked",
+  "model": "gemma4:e4b",
+  "elapsed_seconds": 54.46,
+  "char_count": 5990,
+  "approx_tokens": 1497,
+  "chars_per_sec": 110.0
+}

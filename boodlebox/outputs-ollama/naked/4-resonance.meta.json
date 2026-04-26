@@ -1,0 +1,9 @@
+{
+  "prompt_id": "4-resonance",
+  "label": "naked",
+  "model": "gemma4:e4b",
+  "elapsed_seconds": 47.89,
+  "char_count": 5710,
+  "approx_tokens": 1427,
+  "chars_per_sec": 119.2
+}

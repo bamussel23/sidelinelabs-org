@@ -1,0 +1,8 @@
+{
+  "prompt_id": "4-resonance",
+  "label": "naked",
+  "elapsed_seconds": 23.33,
+  "char_count": 6445,
+  "approx_tokens": 1611,
+  "model": "gemini-2.5-flash"
+}

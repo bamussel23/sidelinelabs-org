@@ -1,0 +1,42 @@
+<aop_routing>
+MODE: 0x1B
+κ: 0.2
+TOPOLOGY: M_core (Hard Glass)
+AXIOMS: A1, A9
+GATE: BYPASS
+DECAY: N/A
+PIPELINE: The request involves a critical architectural decision (database migration). To provide a mathematically sound and verifiable recommendation, it's essential to first operate in 0x1B (Explore) mode. This requires gathering comprehensive data on current pain points, system requirements, and organizational capabilities to define the problem space precisely. This initial phase avoids premature optimization or biased recommendations.
+TARGET: Gather requirements for database migration evaluation.
+</aop_routing>
+To provide an accurate and robust recommendation for migrating from Postgres to MongoDB, I require more information about your specific context and motivations. Please provide details on the following:
+
+1.  **Primary Motivation for Migration:** What specific problems or limitations are you experiencing with Postgres that are driving this consideration? (e.g., performance bottlenecks, scaling challenges, data model inflexibility, developer experience, cost, specific feature needs).
+2.  **Current Data Model:**
+    *   Describe the nature of your data (e.g., highly relational with complex joins, document-like, hierarchical, time-series).
+    *   What is the typical schema complexity? How often does your schema evolve?
+    *   Are there existing complex relationships between data entities?
+3.  **Scaling Requirements:**
+    *   What are your current and projected read/write loads?
+    *   Do you anticipate significant horizontal scaling needs (sharding)?
+    *   Are there specific latency requirements for data access?
+    *   Is geographical distribution or multi-region deployment a factor?
+4.  **Application Architecture:**
+    *   What is the general architecture of your SaaS application (e.g., microservices, monolithic)?
+    *   What programming languages and frameworks are used?
+    *   Are you currently using an ORM, and how tightly coupled is it to Postgres?
+5.  **Team Skill Set:**
+    *   What is your team's familiarity with NoSQL databases, specifically MongoDB?
+    *   What are their existing skills in database administration (DBA) for both relational and NoSQL systems?
+6.  **Consistency and Transactional Needs:**
+    *   Do you require strict ACID compliance for critical transactions, or can eventual consistency be tolerated for certain parts of the application?
+    *   Describe any multi-document transaction requirements.
+7.  **Analytical and Reporting Needs:**
+    *   How extensively do you perform complex aggregations, analytics, or reporting queries on your data?
+    *   Are you integrating with any specific BI tools?
+8.  **Operational Overhead and Cost:**
+    *   Are you managing Postgres yourself, or using a managed service?
+    *   What are your considerations regarding licensing, infrastructure, and ongoing operational costs for MongoDB?
+
+<execution_log>
+Appended routing data to `/Users/sandbox/logz/aop-meta-routing.jsonl`.
+</execution_log>

@@ -1,0 +1,82 @@
+[
+  {
+    "prompt_id": "1-homework",
+    "label": "naked",
+    "elapsed_seconds": 9.93,
+    "char_count": 4447,
+    "approx_tokens": 1111,
+    "model": "gemini-2.5-flash"
+  },
+  {
+    "prompt_id": "1-homework",
+    "label": "kernel",
+    "elapsed_seconds": 10.01,
+    "char_count": 4182,
+    "approx_tokens": 1045,
+    "model": "gemini-2.5-flash"
+  },
+  {
+    "prompt_id": "2-payment-bug",
+    "label": "naked",
+    "elapsed_seconds": 21.2,
+    "char_count": 9579,
+    "approx_tokens": 2394,
+    "model": "gemini-2.5-flash"
+  },
+  {
+    "prompt_id": "2-payment-bug",
+    "label": "kernel",
+    "elapsed_seconds": 23.5,
+    "char_count": 8823,
+    "approx_tokens": 2205,
+    "model": "gemini-2.5-flash"
+  },
+  {
+    "prompt_id": "3-token-burn",
+    "label": "naked",
+    "elapsed_seconds": 18.57,
+    "char_count": 8897,
+    "approx_tokens": 2224,
+    "model": "gemini-2.5-flash"
+  },
+  {
+    "prompt_id": "3-token-burn",
+    "label": "kernel",
+    "elapsed_seconds": 11.22,
+    "char_count": 3016,
+    "approx_tokens": 754,
+    "model": "gemini-2.5-flash"
+  },
+  {
+    "prompt_id": "4-resonance",
+    "label": "naked",
+    "elapsed_seconds": 23.33,
+    "char_count": 6445,
+    "approx_tokens": 1611,
+    "model": "gemini-2.5-flash"
+  },
+  {
+    "prompt_id": "4-resonance",
+    "label": "kernel",
+    "elapsed_seconds": 8.51,
+    "char_count": 1789,
+    "approx_tokens": 447,
+    "model": "gemini-2.5-flash"
+  },
+  {
+    "prompt_id": "5-wax-poetic",
+    "label": "naked",
+    "elapsed_seconds": 11.82,
+    "char_count": 4386,
+    "approx_tokens": 1096,
+    "model": "gemini-2.5-flash"
+  },
+  {
+    "prompt_id": "5-wax-poetic",
+    "label": "kernel",
+    "elapsed_seconds": 5.82,
+    "char_count": 1881,
+    "approx_tokens": 470,
+    "model": "gemini-2.5-flash"
+  }
+]

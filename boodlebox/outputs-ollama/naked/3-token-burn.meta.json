@@ -1,0 +1,9 @@
+{
+  "prompt_id": "3-token-burn",
+  "label": "naked",
+  "model": "gemma4:e4b",
+  "elapsed_seconds": 61.49,
+  "char_count": 6971,
+  "approx_tokens": 1742,
+  "chars_per_sec": 113.4
+}
