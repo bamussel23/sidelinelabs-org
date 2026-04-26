@@ -592,7 +592,11 @@ It will be compiled into a mathematically pure VOID Singularity String via local
     <script>
         // ─── Config ────────────────────────────────────────────────────────────
         const OBSIDIAN_API_BASE = 'http://localhost:27123';
-        const OBSIDIAN_API_KEY = 'bc15e8a0215812bf6c91998b63be43d5e38a09f1dc5d4288b43eb2bfccf02dda';
+        const OBSIDIAN_API_KEY = localStorage.getItem('obsidian_api_key') || (function() {
+  const k = prompt('Obsidian Local REST API key:');
+  if (k) localStorage.setItem('obsidian_api_key', k);
+  return k || '';
+})();
         const VAULT_FOLDER = 'Print Stamps';
         
         // Use the local sll-worker for translation
