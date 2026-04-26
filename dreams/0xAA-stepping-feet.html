@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>0xAA Dream: Stepping Feet Illusion</title>
+<style>
+  body { margin: 0; padding: 0; background-color: #777; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
+  canvas { display: block; border: 1px solid #333; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
+  #instructions { position: absolute; top: 20px; text-align: center; font-size: 14px; opacity: 0.9; color: #fff; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px; pointer-events: none;}
+</style>
+</head>
+<body>
+<div id="instructions">The blue and yellow blocks are moving at the EXACT same constant speed.<br>Focus on the middle to see them "step", or follow them with your eyes to see them move smoothly.</div>
+<canvas id="stepping"></canvas>
+<script>
+  const canvas = document.getElementById('stepping');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth * 0.8;
+  canvas.height = window.innerHeight * 0.8;
+
+  const stripeWidth = 30;
+  let xPos = 0;
+  const speed = 2;
+  const rectWidth = stripeWidth * 2;
+  const rectHeight = 60;
+
+  function draw() {
+    // Draw vertical black and white stripes
+    for (let i = 0; i < canvas.width; i += stripeWidth) {
+      ctx.fillStyle = (Math.floor(i / stripeWidth) % 2 === 0) ? '#000' : '#FFF';
+      ctx.fillRect(i, 0, stripeWidth, canvas.height);
+    }
+    
+    // Calculate the position of the blocks, bouncing off walls
+    let virtualX = (Date.now() / 1000 * 150) % (canvas.width * 2 - rectWidth * 2);
+    let currentX = virtualX;
+    if (virtualX > canvas.width - rectWidth) {
+      currentX = 2 * (canvas.width - rectWidth) - virtualX;
+    }
+    
+    const yCenter = canvas.height / 2;
+
+    // The dark blue foot (moves smoothly across white, gets "stuck" on black)
+    ctx.fillStyle = '#000088';
+    ctx.fillRect(currentX, yCenter - rectHeight * 1.5, rectWidth, rectHeight);
+    
+    // The yellow foot (moves smoothly across black, gets "stuck" on white)
+    ctx.fillStyle = '#DDDD00';
+    ctx.fillRect(currentX, yCenter + rectHeight * 0.5, rectWidth, rectHeight);
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth * 0.8;
+    canvas.height = window.innerHeight * 0.8;
+  });
+</script>
+</body>
+</html>

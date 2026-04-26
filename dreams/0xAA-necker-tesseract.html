@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>0xAA Dream: Necker Tesseract</title>
+<style>
+  body { margin: 0; padding: 0; background-color: #050505; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
+  canvas { display: block; filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.4)); }
+  #instructions { position: absolute; top: 20px; text-align: center; font-size: 14px; opacity: 0.9; color: #00d4ff; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px; pointer-events: none;}
+</style>
+</head>
+<body>
+<div id="instructions">4D Hypercube Projection.<br>Your brain will continuously flip the "front" and "back" orientations as it rotates.</div>
+<canvas id="tesseract"></canvas>
+<script>
+  const canvas = document.getElementById('tesseract');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let angle = 0;
+
+  // The 16 vertices of a 4D hypercube
+  const vertices = [];
+  for (let i = 0; i < 16; i++) {
+    const x = (i & 1) ? 1 : -1;
+    const y = (i & 2) ? 1 : -1;
+    const z = (i & 4) ? 1 : -1;
+    const w = (i & 8) ? 1 : -1;
+    vertices.push([x, y, z, w]);
+  }
+
+  // The 32 edges of a 4D hypercube
+  const edges = [];
+  for (let i = 0; i < 16; i++) {
+    for (let j = 0; j < 4; j++) {
+      const neighbor = i ^ (1 << j);
+      if (i < neighbor) {
+        edges.push([i, neighbor]);
+      }
+    }
+  }
+
+  function matMul(a, b) {
+    let result = [0, 0, 0, 0];
+    for (let i = 0; i < 4; i++) {
+      for (let k = 0; k < 4; k++) {
+        result[i] += a[i][k] * b[k];
+      }
+    }
+    return result;
+  }
+
+  function draw() {
+    ctx.fillStyle = '#050505';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    // Rotation matrices in 4D (xw and yz planes)
+    const cosA = Math.cos(angle);
+    const sinA = Math.sin(angle);
+    
+    const rotXW = [
+      [cosA, 0, 0, -sinA],
+      [0, 1, 0, 0],
+      [0, 0, 1, 0],
+      [sinA, 0, 0, cosA]
+    ];
+    
+    const rotZW = [
+      [1, 0, 0, 0],
+      [0, 1, 0, 0],
+      [0, 0, cosA, -sinA],
+      [0, 0, sinA, cosA]
+    ];
+
+    const projected2D = [];
+
+    // Project 4D to 3D, then 3D to 2D
+    for (let v of vertices) {
+      let rotated = matMul(rotXW, v);
+      rotated = matMul(rotZW, rotated);
+
+      // 4D to 3D Stereographic projection
+      const distance = 2.5;
+      const w = 1 / (distance - rotated[3]);
+      
+      const proj3D = [
+        rotated[0] * w,
+        rotated[1] * w,
+        rotated[2] * w
+      ];
+
+      // 3D to 2D perspective projection
+      const zDistance = 2.5;
+      const z = 1 / (zDistance - proj3D[2]);
+      
+      const x2d = proj3D[0] * z * 400 + cx;
+      const y2d = proj3D[1] * z * 400 + cy;
+      
+      projected2D.push([x2d, y2d]);
+    }
+
+    // Draw Edges
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 1.5;
+    
+    ctx.beginPath();
+    for (let edge of edges) {
+      const p1 = projected2D[edge[0]];
+      const p2 = projected2D[edge[1]];
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+    }
+    ctx.stroke();
+    
+    // Draw Vertices
+    ctx.fillStyle = '#00ff88';
+    for (let p of projected2D) {
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    angle += 0.01;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>

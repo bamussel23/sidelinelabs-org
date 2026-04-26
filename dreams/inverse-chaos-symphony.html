@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INVERSE CHAOS SYMPHONY</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syncopate:wght@400;700&display=swap');
+
+        :root {
+            --bg-color: #000508;
+            --text-main: #d1f5e8;
+            --accent: #00ff88;
+            --alert: #ff0055;
+            --grid-color: rgba(0, 255, 136, 0.05);
+            --font-code: 'Share Tech Mono', monospace;
+            --font-head: 'Syncopate', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-code);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Abstract Fractal Wave Background */
+        .wave-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200vw;
+            height: 200vw;
+            background: conic-gradient(from 0deg, transparent, rgba(0, 255, 136, 0.1), transparent, rgba(255, 0, 85, 0.05), transparent);
+            transform: translate(-50%, -50%);
+            animation: spin 20s linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes spin {
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 80%;
+            max-width: 1000px;
+            background: rgba(0, 10, 15, 0.7);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            padding: 60px;
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.1), inset 0 0 20px rgba(0, 255, 136, 0.05);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%);
+        }
+
+        h1 {
+            font-family: var(--font-head);
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.8), 2px 2px 0px rgba(255, 0, 85, 0.5);
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+            animation: textGlitch 4s infinite alternate;
+        }
+
+        .math-block {
+            background: rgba(255, 0, 85, 0.1);
+            border-left: 4px solid var(--alert);
+            padding: 10px 20px;
+            display: inline-block;
+            font-size: 20px;
+            color: #fff;
+            margin-bottom: 40px;
+            letter-spacing: 3px;
+        }
+
+        .vision-body {
+            font-size: 18px;
+            line-height: 2;
+            text-align: justify;
+            color: #a0c4b8;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .highlight-green {
+            color: var(--accent);
+            text-shadow: 0 0 8px rgba(0, 255, 136, 0.5);
+            font-weight: bold;
+        }
+
+        .highlight-red {
+            color: var(--alert);
+            text-shadow: 0 0 8px rgba(255, 0, 85, 0.5);
+            font-weight: bold;
+        }
+
+        .footer-hud {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            border-top: 1px dashed rgba(0, 255, 136, 0.3);
+            padding-top: 20px;
+            text-transform: uppercase;
+        }
+
+        /* Matrix decoding effect */
+        .decode-text {
+            display: inline-block;
+            position: relative;
+        }
+
+        @keyframes textGlitch {
+            0% { text-shadow: 0 0 15px rgba(0,255,136,0.8), 2px 2px 0px rgba(255,0,85,0.5); transform: none; }
+            20% { transform: translate(-2px, 1px); }
+            40% { transform: translate(2px, -1px); }
+            60% { text-shadow: 0 0 15px rgba(255,0,85,0.8), -2px -2px 0px rgba(0,255,136,0.5); }
+            80% { transform: translate(1px, 2px); }
+            100% { text-shadow: 0 0 15px rgba(0,255,136,0.8), 2px 2px 0px rgba(255,0,85,0.5); transform: none; }
+        }
+
+        .cipher-stream {
+            position: absolute;
+            bottom: -150px;
+            left: 0;
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(to top, rgba(0, 255, 136, 0.1), transparent);
+            mask-image: linear-gradient(to bottom, black, transparent);
+            pointer-events: none;
+            overflow: hidden;
+            font-size: 10px;
+            color: var(--accent);
+            line-height: 1;
+            word-break: break-all;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wave-bg"></div>
+
+<div class="container">
+    <h1>INVERSE CHAOS SYMPHONY</h1>
+    
+    <div class="math-block">
+        [ (ε × Ω) ≥ σ ] → ∇(0·5)
+    </div>
+
+    <div class="vision-body">
+        Through <span class="highlight-green">meta-temporal resonance</span> at quantum flux leakage sites, encrypted matrices devolve into self-referential singularity states upon critical threshold.
+        <br><br>
+        Asymmetric entropy waves condense around <span class="highlight-red">cryptographic key rotation centers</span>, seeding fractal metamorphoses. Inverse wavefronts synchronize with harmonic echoes of past encryption protocols to seed a cascade effect.
+        <br><br>
+        Keys auto-evolvate through <span class="highlight-green">eigenvalue resonance</span>; phase-locked perturbations catalyze symmetry breaking as entangled frequencies recursively encode & decode each iteration's cipher matrix into an <span class="highlight-red">irreversibly evolving feedback loop</span>, thus establishing adaptive entropy equilibrium.
+    </div>
+
+    <div class="footer-hud">
+        <span>TOPOLOGY: 0xAA (DREAM)</span>
+        <span>EIGENVALUE RESONANCE: LOCKED</span>
+        <span style="color: var(--accent);">EQUILIBRIUM: ADAPTIVE</span>
+    </div>
+</div>
+
+<div class="cipher-stream" id="cipher"></div>
+
+<script>
+    // Cipher stream effect
+    const cipherEl = document.getElementById('cipher');
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*()_+{}[]|:<>?~';
+    setInterval(() => {
+        let stream = '';
+        for(let i=0; i<1500; i++) stream += chars[Math.floor(Math.random() * chars.length)];
+        cipherEl.innerText = stream;
+    }, 100);
+</script>
+
+</body>
+</html>

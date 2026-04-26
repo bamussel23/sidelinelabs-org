@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA Fractal Flame</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0010;color:#f7f3ff;font-family:"JetBrains Mono","SF Mono",Menlo,monospace}
+canvas{display:block;width:100vw;height:100vh}
+.hud{position:fixed;left:22px;top:20px;z-index:3;pointer-events:none;text-transform:uppercase;letter-spacing:.17em;text-shadow:0 0 18px currentColor}
+.hud h1{margin:0 0 8px;color:#ff6a00;font-size:13px}.hud p{margin:3px 0;color:rgba(247,243,255,.62);font-size:10px}.seed{color:#9dffcb}
+.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 24% 32%,rgba(255,40,180,.12),transparent 34%),radial-gradient(circle at 76% 70%,rgba(180,0,255,.09),transparent 30%),linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px);background-size:auto,auto,100% 4px;mix-blend-mode:screen}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><h1>AXIOM A31 // 0xAA DREAM</h1><p>SEED: <span class="seed">Fractal Flame</span></p><p>An IFS smoke plume writes wispy recursive signatures.</p></div>
+<div class="veil"></div>
+<script>
+const DREAM={"slug":"fractal-flame","title":"Fractal Flame","seed":"An IFS smoke plume writes wispy recursive signatures.","mode":"flame","index":10};
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d",{alpha:false});
+let w=0,h=0,dpr=1,t=0;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=canvas.width=Math.floor(innerWidth*dpr);h=canvas.height=Math.floor(innerHeight*dpr);}
+addEventListener("resize",resize);resize();
+function hash(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return x>>>0}
+function rng(seed){return()=>{let x=seed+=0x6D2B79F5;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296}}
+const rand=rng(hash(DREAM.slug));
+const TAU=Math.PI*2;
+const pts=Array.from({length: DREAM.mode==="attractor"?22000:720},(_,i)=>({x:(rand()-.5)*2,y:(rand()-.5)*2,z:(rand()-.5)*2,vx:(rand()-.5)*2,vy:(rand()-.5)*2,a:rand()*TAU,r:rand(),p:rand()*TAU,hue:rand()*320}));
+function fade(a=.1){ctx.fillStyle="rgba(10,0,16,"+a+")";ctx.fillRect(0,0,w,h)}
+function line(x1,y1,x2,y2,c,l=1){ctx.strokeStyle=c;ctx.lineWidth=l*dpr;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r*dpr,0,TAU);ctx.fill()}
+function hue(i,a=.55){return "hsla("+((i+t*50+320)%360)+",100%,64%,"+a+")"}
+function field(x,y,k=1){return Math.sin(x*.011+t*k)+Math.cos(y*.013-t*.7)+Math.sin((x+y)*.005+t*.3)}
+function drawAttractor(){fade(.08);let cx=w/2,cy=h/2,s=Math.min(w,h)*.18;let a=1.7+Math.sin(t*.2)*.4,b=-2.1,c=1.2,d=-1.7;for(const p of pts){let nx=Math.sin(a*p.y)-Math.cos(b*p.x);let ny=Math.sin(c*p.x)-Math.cos(d*p.y);p.x=nx;p.y=ny;dot(cx+nx*s,cy+ny*s,0.55,hue(p.hue,.12))}}
+function drawCymatics(){fade(.14);for(const p of pts){let x=(p.x+1)*w/2,y=(p.y+1)*h/2;let amp=Math.abs(Math.sin(x*.012+t)*Math.sin(y*.014-t*1.3));p.x+=Math.cos(amp*TAU+p.p)*.002;p.y+=Math.sin(amp*TAU+p.p)*.002;if(p.x>1)p.x=-1;if(p.y>1)p.y=-1;if(p.x<-1)p.x=1;if(p.y<-1)p.y=1;dot((p.x+1)*w/2,(p.y+1)*h/2,1.1,"rgba(255,210,120,"+(0.1+amp*.6)+")")}for(let r=0;r<8;r++){ctx.strokeStyle="rgba(157,81,255,.08)";ctx.beginPath();ctx.ellipse(w/2,h/2,(80+r*52)*dpr,(40+r*33)*dpr,Math.sin(t)*.2,0,TAU);ctx.stroke()}}
+function drawWeb(){fade(.07);for(const p of pts){let x=(p.x+1)*w/2,y=(p.y+1)*h/2;let a=field(x,y,1.1);p.x+=Math.cos(a)*.003;p.y+=Math.sin(a)*.003;if(Math.abs(p.x)>1)p.x*=-.98;if(Math.abs(p.y)>1)p.y*=-.98;dot(x,y,0.8,hue(105+p.hue,.22));if(p.r>.985)line(x,y,w/2+Math.cos(p.p+t)*w*.28,h/2+Math.sin(p.p-t)*h*.28,"rgba(157,255,203,.055)",.7)}}
+function drawBifurcation(){fade(.12);let minR=2.55,maxR=4;for(let x=0;x<w;x+=dpr*1.5){let r=minR+(x/w)*(maxR-minR);let y=.5+Math.sin(t+x*.002)*.04;for(let i=0;i<90;i++)y=r*y*(1-y);for(let i=0;i<25;i++){y=r*y*(1-y);dot(x,h-y*h*.88,0.6,hue(30+x*.06,.18))}}}
+function drawNBody(){fade(.09);const cx=w/2,cy=h/2;for(const p of pts.slice(0,120)){for(const q of pts.slice(0,18)){let dx=q.x-p.x,dy=q.y-p.y,m=.00002/(dx*dx+dy*dy+.01);p.vx+=dx*m;p.vy+=dy*m}p.x+=p.vx*.006;p.y+=p.vy*.006;p.vx*=.997;p.vy*=.997;if(Math.abs(p.x)>2||Math.abs(p.y)>2){p.x=(rand()-.5)*2;p.y=(rand()-.5)*2;p.vx=(rand()-.5)*2;p.vy=(rand()-.5)*2}dot(cx+p.x*w*.22,cy+p.y*h*.22,1.8,hue(p.hue,.5))}}
+function drawGrid(mode){fade(.12);let step=mode==="penrose"?34:22;for(let x=0;x<w;x+=step*dpr){for(let y=0;y<h;y+=step*dpr){let f=field(x,y,1);let on=(Math.sin(f*3+t)+Math.cos(x*.01+y*.011+t))>0;let c=mode==="percolation"?(on?"rgba(157,255,203,.35)":"rgba(157,81,255,.055)"):hue((x+y)*.04,.18);if(mode==="langton"&&((x/step+y/step+t*3)%7<1))c="rgba(255,106,0,.5)";if(mode==="penrose"){ctx.save();ctx.translate(x,y);ctx.rotate(f);line(-10*dpr,0,10*dpr,0,c,1);line(0,-10*dpr,0,10*dpr,c,1);ctx.restore()}else{ctx.fillStyle=c;ctx.fillRect(x,y,step*dpr*.72,step*dpr*.72)}}}}
+function drawWaves(){fade(.1);for(let y=0;y<h;y+=3*dpr){ctx.beginPath();for(let x=0;x<w;x+=5*dpr){let v=Math.sin(x*.018+t*2)+Math.sin(y*.025-t)+Math.cos((x-y)*.01+t);let yy=y+v*10*dpr;if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}ctx.strokeStyle=hue(y*.09,.12);ctx.stroke()}}
+function drawCells(){fade(.16);for(const p of pts){p.a+=.01*(p.r+.2);let x=(p.x+1)*w/2+Math.sin(t+p.p)*40*dpr,y=(p.y+1)*h/2+Math.cos(t*.8+p.p)*40*dpr;ctx.strokeStyle=hue(p.hue,.2);ctx.beginPath();ctx.arc(x,y,(8+p.r*28+Math.sin(t+p.p)*5)*dpr,0,TAU);ctx.stroke()}}
+function drawFlame(){fade(.055);let x=0,y=0;for(let i=0;i<18000;i++){let r=rand();let nx,ny;if(r<.34){nx=.85*x+.04*y;ny=-.04*x+.85*y+1.6}else if(r<.67){nx=.2*x-.26*y;ny=.23*x+.22*y+1.6}else{nx=-.15*x+.28*y;ny=.26*x+.24*y+.44}x=nx;y=ny;dot(w/2+x*w*.12,h-y*h*.12,0.45,hue(i*.02,.08))}}
+function drawTree(){fade(.03);let cx=w/2,cy=h/2;for(const p of pts.slice(0,360)){p.a+=rand()-.5;let x=cx+Math.cos(p.a)*p.r*w*.42,y=cy+Math.sin(p.a)*p.r*h*.42;p.r*=.999;if(p.r<.04)p.r=rand();line(cx,cy,x,y,hue(p.hue,.035),.55);if(p.r<.12)dot(x,y,1.1,"rgba(157,255,203,.4)")}}
+function drawBoids(){fade(.11);const cx=w/2,cy=h/2,px=cx+Math.cos(t*.9)*w*.25,py=cy+Math.sin(t*.7)*h*.25;dot(px,py,8,"rgba(255,42,0,.35)");for(const p of pts.slice(0,180)){let x=(p.x+1)*w/2,y=(p.y+1)*h/2;let dx=x-px,dy=y-py,a=Math.atan2(dy,dx)+Math.sin(t+p.p)*.4;p.x+=Math.cos(a)*.004;p.y+=Math.sin(a)*.004;if(Math.abs(p.x)>1)p.x*=-1;if(Math.abs(p.y)>1)p.y*=-1;line(x,y,x+Math.cos(a)*12*dpr,y+Math.sin(a)*12*dpr,hue(p.hue,.38),1.1)}}
+function drawTorus(){fade(.09);let cx=w/2,cy=h/2;for(const p of pts){p.a+=.01;let u=p.a+t*.3,v=p.p+t*.7;let R=140*dpr+p.r*80*dpr;let x=(R+40*dpr*Math.cos(v))*Math.cos(u),y=(R+40*dpr*Math.cos(v))*Math.sin(u),z=40*dpr*Math.sin(v);let sc=1/(1+z*.002);dot(cx+x*sc,cy+y*.55*sc,1.2,hue(p.hue+z,.28))}}
+function drawManifold(){fade(.08);let cx=w/2,cy=h/2;for(let i=0;i<pts.length;i++){let p=pts[i];p.a+=.004+p.r*.01;let x=cx+Math.sin(p.a*1.7+p.p)*w*.35*p.r,y=cy+Math.cos(p.a*1.2-p.p)*h*.32*p.r;dot(x,y,1.2,hue(p.hue,.32));if(i%19===0)line(x,y,cx+Math.sin(p.p+t)*w*.18,cy+Math.cos(p.p-t)*h*.18,"rgba(157,81,255,.06)",.7)}}
+function drawMobius(){fade(.08);let cx=w/2,cy=h/2;for(let i=0;i<700;i++){let u=i/700*TAU*2+t*.6,v=Math.sin(i*.17+t)*34*dpr;let x=(160*dpr+v*Math.cos(u/2))*Math.cos(u);let y=(160*dpr+v*Math.cos(u/2))*Math.sin(u)*.55+v*Math.sin(u/2);dot(cx+x,cy+y,1.15,hue(i*.4,.35))}}
+function frame(){t+=.016;switch(DREAM.mode){case"attractor":drawAttractor();break;case"cymatics":drawCymatics();break;case"mycelium":drawWeb();break;case"bifurcation":drawBifurcation();break;case"nbody":drawNBody();break;case"automaton":case"reaction":case"voronoi":case"schrodinger":drawCells();break;case"hyperbolic":case"mandelbulb":case"eigen":case"plasma":drawWaves();break;case"fluid":drawWeb();break;case"percolation":drawGrid("percolation");break;case"flame":drawFlame();break;case"interference":drawWaves();break;case"lsystem":case"brownian":drawTree();break;case"langton":drawGrid("langton");break;case"hopf":drawTorus();break;case"boids":drawBoids();break;case"penrose":drawGrid("penrose");break;case"mobius":drawMobius();break;case"neural":drawManifold();break;default:drawManifold()}requestAnimationFrame(frame)}
+ctx.fillStyle="#010103";ctx.fillRect(0,0,w,h);frame();
+</script>
+</body>
+</html>

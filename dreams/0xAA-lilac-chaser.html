@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>0xAA Dream: Lilac Chaser</title>
+<style>
+  body { margin: 0; padding: 0; background-color: #777; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif;}
+  canvas { display: block; }
+  #instructions { position: absolute; top: 20px; text-align: center; font-size: 14px; opacity: 0.8; color: #fff; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="instructions">STARE AT THE CENTER CROSS.<br>A green dot will appear to chase the blank space, and eventually the pink dots will disappear.</div>
+<canvas id="lilac"></canvas>
+<script>
+  const canvas = document.getElementById('lilac');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const numDots = 12;
+  const radius = Math.min(canvas.width, canvas.height) * 0.3;
+  const dotRadius = radius * 0.15;
+  
+  let frame = 0;
+  
+  function draw() {
+    // The specific gray background needed for the complementary color illusion
+    ctx.fillStyle = '#777777';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    
+    // Draw the central cross
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, cy);
+    ctx.lineTo(cx + 10, cy);
+    ctx.moveTo(cx, cy - 10);
+    ctx.lineTo(cx, cy + 10);
+    ctx.stroke();
+    
+    // Calculate which dot is missing based on time
+    const missingIndex = Math.floor(frame / 8) % numDots;
+    
+    // Create radial gradient for blurred dots
+    for (let i = 0; i < numDots; i++) {
+      if (i === missingIndex) continue;
+      
+      const angle = (i / numDots) * Math.PI * 2;
+      const x = cx + Math.cos(angle) * radius;
+      const y = cy + Math.sin(angle) * radius;
+      
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, dotRadius);
+      grad.addColorStop(0, 'rgba(255, 100, 200, 1)');
+      grad.addColorStop(0.5, 'rgba(255, 100, 200, 0.5)');
+      grad.addColorStop(1, 'rgba(255, 100, 200, 0)');
+      
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, dotRadius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    
+    frame++;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>

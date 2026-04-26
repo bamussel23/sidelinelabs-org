@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five-Part 0xAA Dream Sequence</title>
+<style>
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: #010103;
+    color: #f7f3ff;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  }
+  body {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) 1fr;
+  }
+  aside {
+    min-height: 100vh;
+    border-right: 1px solid rgba(247, 243, 255, 0.12);
+    background: rgba(12, 12, 18, 0.82);
+    padding: 22px;
+    box-sizing: border-box;
+  }
+  h1 {
+    margin: 0 0 8px;
+    color: #ff6a00;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  p {
+    margin: 0 0 18px;
+    color: rgba(247, 243, 255, 0.56);
+    font-size: 11px;
+    line-height: 1.55;
+  }
+  button, a {
+    width: 100%;
+    display: block;
+    box-sizing: border-box;
+    margin: 8px 0;
+    border: 1px solid rgba(157, 255, 203, 0.2);
+    border-radius: 6px;
+    background: rgba(247, 243, 255, 0.04);
+    color: #f7f3ff;
+    padding: 11px 12px;
+    font: inherit;
+    font-size: 11px;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  button:hover, a:hover {
+    border-color: rgba(255, 106, 0, 0.72);
+    background: rgba(255, 106, 0, 0.12);
+  }
+  main {
+    position: relative;
+    min-height: 100vh;
+  }
+  iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #010103;
+  }
+  .note {
+    margin-top: 18px;
+    color: rgba(247, 243, 255, 0.38);
+    font-size: 10px;
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>0xAA Dream Sequence</h1>
+  <p>Five generated artifacts. Use the buttons to preview one dream at a time, or open each file directly.</p>
+  <button data-file="observatory-that-forgot-the-sky-0xAA.html">I. The Observatory That Forgot the Sky</button>
+  <button data-file="submerged-archive-of-glass-roots-0xAA.html">II. Submerged Archive of Glass Roots</button>
+  <button data-file="cathedral-of-returning-footsteps-0xAA.html">III. The Cathedral of Returning Footsteps</button>
+  <button data-file="black-sun-weather-engine-0xAA.html">IV. Black Sun Weather Engine</button>
+  <button data-file="door-at-the-end-of-the-neural-tide-0xAA.html">V. The Door at the End of the Neural Tide</button>
+  <a href="dream-sequence-prompts-2026-04-26.md">Prompt note</a>
+  <p class="note">If Chrome collapses multiple open requests into one visible tab, this index keeps the full set reachable from one place.</p>
+</aside>
+<main>
+  <iframe id="dream" src="observatory-that-forgot-the-sky-0xAA.html" title="Dream preview"></iframe>
+</main>
+<script>
+  const frame = document.getElementById("dream");
+  document.querySelectorAll("button[data-file]").forEach((button) => {
+    button.addEventListener("click", () => {
+      frame.src = button.dataset.file;
+    });
+  });
+</script>
+</body>
+</html>

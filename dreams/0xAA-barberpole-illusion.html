@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>0xAA Dream: Barberpole Illusion</title>
+<style>
+  body { margin: 0; padding: 0; background-color: #111; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
+  canvas { display: block; }
+  #instructions { position: absolute; top: 20px; text-align: center; font-size: 14px; opacity: 0.9; color: #fff; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px; pointer-events: none;}
+</style>
+</head>
+<body>
+<div id="instructions">The grating is moving diagonally down and right.<br>But because of the rectangular aperture, your brain perceives the motion as straight DOWN.</div>
+<canvas id="barberpole"></canvas>
+<script>
+  const canvas = document.getElementById('barberpole');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let offset = 0;
+  const speed = 2;
+  const stripeWidth = 40;
+
+  function draw() {
+    ctx.fillStyle = '#111';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    
+    // The Aperture (tall vertical rectangle)
+    const apWidth = 150;
+    const apHeight = 400;
+    
+    ctx.save();
+    // Clip to aperture
+    ctx.beginPath();
+    ctx.rect(cx - apWidth/2, cy - apHeight/2, apWidth, apHeight);
+    ctx.clip();
+    
+    // Draw diagonal moving grating
+    ctx.fillStyle = '#ff0055'; // High contrast vibrant pink
+    ctx.fillRect(0, 0, canvas.width, canvas.height); // Background
+    
+    ctx.fillStyle = '#00ff88'; // Vibrant green
+    
+    // Draw thick stripes
+    for (let i = -1000; i < 1000; i += stripeWidth * 2) {
+      ctx.beginPath();
+      ctx.moveTo(cx - apWidth + i + offset, cy - apHeight);
+      ctx.lineTo(cx + apWidth + i + offset, cy + apHeight);
+      ctx.lineTo(cx + apWidth + i + offset + stripeWidth, cy + apHeight);
+      ctx.lineTo(cx - apWidth + i + offset + stripeWidth, cy - apHeight);
+      ctx.fill();
+    }
+    ctx.restore();
+    
+    // Draw aperture border
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(cx - apWidth/2, cy - apHeight/2, apWidth, apHeight);
+
+    offset += speed;
+    if (offset > stripeWidth * 2) {
+      offset = 0;
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>

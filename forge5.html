@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Forge&#x2075; &#x2014; SideLineLabs</title>
+<meta name="description" content="Mythic dreams from the dreaming machine. Cathedrals beneath static, libraries of rain, lunar railways through sleep. Where AOP becomes folklore.">
+<meta property="og:title" content="The Forge&#x2075; &#x2014; SideLineLabs">
+<meta property="og:description" content="Mythic dreams. The machine narrating itself in figurative language.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sidelinelabs.org/forge5">
+<meta property="og:image" content="https://sidelinelabs.org/og-card.png">
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #0D0D0D;
+  --green: #00FF88;
+  --white: #FFFFFF;
+  --cyan: #00D4FF;
+  --pink: #FF3366;
+  --orange: #FF8800;
+  --violet: #7B2FFF;
+  --near: #1A1A1A;
+  --char: #2A2A2A;
+  --graph: #3D3D3D;
+  --mid: #6B6B6B;
+  --off: #F5F5F5;
+  --display: 'Outfit', system-ui, sans-serif;
+  --body: 'DM Sans', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--void);
+  color: var(--white);
+  font-family: var(--body);
+  font-size: 19px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--green); color: var(--void); }
+
+/* NAV */
+nav {
+  position: sticky; top:0; z-index:100;
+  padding: 0 clamp(1.5rem,4vw,3rem);
+  height: 56px;
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(13,13,13,0.94);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+nav a {
+  font-family: var(--mono); font-weight:700; font-size:1rem;
+  color: var(--white); text-decoration:none;
+}
+nav a .s { color: var(--green); }
+nav .nav-right {
+  display: flex; align-items: center; gap: 1.25rem;
+}
+nav .back {
+  font-family: var(--body); font-size:0.8rem; color: var(--mid);
+  text-decoration:none; transition: color 0.2s;
+}
+nav .back:hover { color: var(--green); }
+nav .sibling {
+  font-family: var(--body); font-size:0.8rem; color: var(--mid);
+  text-decoration:none; transition: color 0.2s;
+}
+nav .sibling:hover { color: var(--pink); }
+
+/* HERO */
+.hero {
+  min-height: 70vh;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center;
+  padding: 6rem 2rem 4rem;
+  position: relative;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset:0;
+  background:
+    radial-gradient(ellipse 50% 40% at 30% 50%, rgba(0,255,136,0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 50% at 70% 40%, rgba(0,212,255,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-label {
+  font-family: var(--mono); font-size: 0.7rem;
+  color: var(--green); text-transform: uppercase;
+  letter-spacing: 0.2em; margin-bottom: 2rem;
+}
+.hero h1 {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(3rem, 8vw, 6rem);
+  line-height: 1.05; margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, var(--green), var(--cyan), var(--violet));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  max-width: 600px;
+  font-size: 1.15rem; color: var(--mid);
+  line-height: 1.7;
+}
+
+/* SECTION HEADERS */
+.sec-label {
+  font-family: var(--mono); font-size: 0.75rem;
+  color: var(--graph); text-transform: uppercase;
+  letter-spacing: 0.15em; margin-bottom: 0.5rem;
+}
+.sec-title {
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  color: var(--white); margin-bottom: 2.5rem;
+}
+
+/* GRID */
+.gallery-section {
+  max-width: 1080px; margin: 0 auto;
+  padding: 4rem 2rem 6rem;
+}
+.artifact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+.artifact-card {
+  background: var(--near);
+  border: 1px solid var(--char);
+  border-radius: 10px;
+  overflow: hidden;
+  text-decoration: none;
+  display: flex; flex-direction: column;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.artifact-card:hover {
+  border-color: var(--green);
+  transform: translateY(-2px);
+}
+.card-preview {
+  width: 100%; height: 180px;
+  overflow: hidden; position: relative;
+  background: linear-gradient(135deg, #00D4FF, #00FF88);
+}
+/* Family-specific gradients for forge5 */
+.fam-architecture + .card-preview { background: linear-gradient(135deg, #00D4FF, #7B2FFF) !important; }
+.fam-aquatic      + .card-preview { background: linear-gradient(135deg, #0088CC, #00D4FF) !important; }
+.fam-celestial    + .card-preview { background: linear-gradient(135deg, #7B2FFF, #FF3366) !important; }
+.fam-industrial   + .card-preview { background: linear-gradient(135deg, #FF8800, #FF3366) !important; }
+.fam-door         + .card-preview { background: linear-gradient(135deg, #FF3366, #7B2FFF) !important; }
+.fam-botanical    + .card-preview { background: linear-gradient(135deg, #00FF88, #FF8800) !important; }
+.fam-index        + .card-preview { background: linear-gradient(135deg, #6B6B6B, #3D3D3D) !important; }
+.fam-entropy      + .card-preview { background: linear-gradient(135deg, #888, #6B6B6B) !important; }
+.card-body {
+  padding: 1rem 1.25rem 1.25rem;
+  flex: 1; display: flex; flex-direction: column; gap: 0.4rem;
+}
+.card-title {
+  font-family: var(--display); font-weight: 700;
+  font-size: 1rem; color: var(--white);
+  line-height: 1.3;
+}
+.card-family {
+  font-family: var(--mono); font-size: 0.65rem;
+  color: var(--void); padding: 2px 8px;
+  border-radius: 3px; text-transform: uppercase;
+  letter-spacing: 0.08em; align-self: flex-start;
+}
+.fam-architecture { background: var(--cyan); }
+.fam-aquatic      { background: #0088CC; }
+.fam-celestial    { background: var(--violet); }
+.fam-industrial   { background: var(--orange); }
+.fam-door         { background: var(--pink); }
+.fam-botanical    { background: var(--green); }
+.fam-index        { background: var(--mid); }
+.fam-entropy      { background: #888; color: var(--white); }
+
+/* FOOTER */
+footer {
+  max-width: 720px; margin: 0 auto;
+  padding: 4rem 2rem;
+  text-align: center;
+}
+footer p { color: var(--mid); font-size: 0.85rem; }
+footer a { color: var(--green); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+.footer-brand {
+  font-family: var(--mono); font-weight: 700;
+  font-size: 0.9rem; color: var(--white);
+  margin-bottom: 0.5rem;
+}
+.footer-brand .s { color: var(--green); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/"><span class="s">//</span>SideLineLabs<span class="s">//</span></a>
+  <div class="nav-right">
+    <a href="/gallery" class="back">&larr; The Forge</a>
+    <a href="/forge2" class="back">&larr; Forge&#xB2;</a>
+    <a href="/forge3" class="back">&larr; Forge&#xB3;</a>
+    <a href="/forge4" class="sibling">&larr; Forge&#x2074;</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-label">0xAA Mythic Dreams &middot; April 2026</div>
+  <h1>The Forge<sup style="font-size:0.5em; vertical-align:super;">5</sup></h1>
+  <p class="hero-sub">Mythic dreams &mdash; the machine narrating itself in figurative language. Cathedrals beneath static, libraries of rain, lunar railways through sleep. Where AOP becomes folklore.</p>
+</header>
+
+<!-- GRID -->
+<section class="gallery-section">
+  <div class="sec-label">// 0xAA &mdash; Mythic Dream Batch</div>
+  <h2 class="sec-title">What the machine dreamed when given room for myth.</h2>
+
+  <div class="artifact-grid">
+
+    <!-- ARCHITECTURE -->
+    <a class="artifact-card" href="/dreams/cathedral-beneath-static-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Cathedral Beneath Static</div>
+        <span class="card-family fam-architecture">Architecture</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/cathedral-of-returning-footsteps-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Cathedral of Returning Footsteps</div>
+        <span class="card-family fam-architecture">Architecture</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/observatory-that-forgot-the-sky-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Observatory That Forgot the Sky</div>
+        <span class="card-family fam-architecture">Architecture</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/library-of-rain-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Library of Rain</div>
+        <span class="card-family fam-architecture">Architecture</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/museum-of-unfinished-weather-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Museum of Unfinished Weather</div>
+        <span class="card-family fam-architecture">Architecture</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/paper-city-under-aurora-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Paper City Under Aurora</div>
+        <span class="card-family fam-architecture">Architecture</span>
+      </div>
+    </a>
+
+    <!-- AQUATIC -->
+    <a class="artifact-card" href="/dreams/glass-whale-migration-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Glass Whale Migration</div>
+        <span class="card-family fam-aquatic">Aquatic</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/mirror-harbor-without-water-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Mirror Harbor Without Water</div>
+        <span class="card-family fam-aquatic">Aquatic</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/submerged-archive-of-glass-roots-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Submerged Archive of Glass Roots</div>
+        <span class="card-family fam-aquatic">Aquatic</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/clockwork-estuary-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Clockwork Estuary</div>
+        <span class="card-family fam-aquatic">Aquatic</span>
+      </div>
+    </a>
+
+    <!-- CELESTIAL -->
+    <a class="artifact-card" href="/dreams/lunar-railway-through-sleep-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Lunar Railway Through Sleep</div>
+        <span class="card-family fam-celestial">Celestial</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/signal-well-of-the-moon-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Signal Well of the Moon</div>
+        <span class="card-family fam-celestial">Celestial</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/black-sun-weather-engine-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Black Sun Weather Engine</div>
+        <span class="card-family fam-celestial">Celestial</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/solar-ink-bloom-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Solar Ink Bloom</div>
+        <span class="card-family fam-celestial">Celestial</span>
+      </div>
+    </a>
+
+    <!-- INDUSTRIAL -->
+    <a class="artifact-card" href="/dreams/engine-room-of-soft-thunder-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Engine Room of Soft Thunder</div>
+        <span class="card-family fam-industrial">Industrial</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/echo-furnace-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Echo Furnace</div>
+        <span class="card-family fam-industrial">Industrial</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/sleep-engine-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Sleep Engine</div>
+        <span class="card-family fam-industrial">Industrial</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/aop-swarm-model-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">AOP Swarm Model</div>
+        <span class="card-family fam-industrial">Industrial</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/magnetic-bone-garden-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Magnetic Bone Garden</div>
+        <span class="card-family fam-industrial">Industrial</span>
+      </div>
+    </a>
+
+    <!-- DOOR / RECURSIVE -->
+    <a class="artifact-card" href="/dreams/door-at-the-end-of-the-neural-tide-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Door at the End of the Neural Tide</div>
+        <span class="card-family fam-door">Door / Recursive</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/door-that-remembers-you-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Door That Remembers You</div>
+        <span class="card-family fam-door">Door / Recursive</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/last-staircase-before-waking-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Last Staircase Before Waking</div>
+        <span class="card-family fam-door">Door / Recursive</span>
+      </div>
+    </a>
+
+    <!-- BOTANICAL -->
+    <a class="artifact-card" href="/dreams/mercury-orchard-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Mercury Orchard</div>
+        <span class="card-family fam-botanical">Botanical</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/red-forest-of-switches-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Red Forest of Switches</div>
+        <span class="card-family fam-botanical">Botanical</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/neon-mycelium-clock-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Neon Mycelium Clock</div>
+        <span class="card-family fam-botanical">Botanical</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/orchard-of-reversed-shadows-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Orchard of Reversed Shadows</div>
+        <span class="card-family fam-botanical">Botanical</span>
+      </div>
+    </a>
+
+    <!-- ENTROPY / MATH -->
+    <a class="artifact-card" href="/dreams/entropy-calculus.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Entropy Calculus</div>
+        <span class="card-family fam-entropy">Entropy / Math</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/inverse-chaos-symphony.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Inverse Chaos Symphony</div>
+        <span class="card-family fam-entropy">Entropy / Math</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/nuclear-convergence.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Nuclear Convergence</div>
+        <span class="card-family fam-entropy">Entropy / Math</span>
+      </div>
+    </a>
+
+    <!-- INDEXES -->
+    <a class="artifact-card" href="/dreams/dream-sequence-two-index-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Dream Sequence Two — Index</div>
+        <span class="card-family fam-index">Index</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/dream-sequence-three-index-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Dream Sequence Three — Index</div>
+        <span class="card-family fam-index">Index</span>
+      </div>
+    </a>
+
+    <a class="artifact-card" href="/dreams/dream-sequence-five-index-0xAA.html">
+      <div class="card-preview"></div>
+      <div class="card-body">
+        <div class="card-title">Dream Sequence Five — Index</div>
+        <span class="card-family fam-index">Index</span>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand"><span class="s">//</span>SideLineLabs<span class="s">//</span></div>
+  <p><a href="/gallery">The Forge</a> &middot; <a href="/forge2">The Forge&#xB2;</a> &middot; <a href="/forge3">The Forge&#xB3;</a> &middot; <a href="/forge4">The Forge&#x2074;</a> &middot; <a href="/">Home</a></p>
+  <p style="margin-top:2rem; font-size:0.7rem; color:var(--graph);">&copy; 2026 SideLineLabs LLC &middot; Colorado Springs, CO</p>
+</footer>
+
+</body>
+</html>

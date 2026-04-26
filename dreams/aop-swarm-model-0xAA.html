@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0xAA / AOP SWARM ARCHITECTURE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;400;700&display=swap');
+        
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #020205; color: #E0E0E0;
+            overflow: hidden; font-family: 'JetBrains Mono', monospace;
+        }
+
+        canvas { position: absolute; top: 0; left: 0; z-index: 0; }
+
+        .overlay {
+            position: absolute; top: 40px; left: 40px; z-index: 1; pointer-events: none;
+        }
+
+        .axiom-text {
+            font-size: 10px; letter-spacing: 6px; color: #00FFCC;
+            text-transform: uppercase; margin-bottom: 8px; transition: color 0.5s;
+        }
+
+        .entropy-core {
+            font-size: 24px; font-weight: 100; letter-spacing: 8px; color: #fff;
+            text-shadow: 0 0 20px rgba(0, 255, 204, 0.8); margin: 0; transition: text-shadow 0.5s;
+        }
+
+        .hud {
+            font-size: 11px; color: rgba(255, 255, 255, 0.6); margin-top: 15px; letter-spacing: 2px;
+        }
+
+        .legend {
+            position: absolute; bottom: 40px; right: 40px; text-align: right; font-size: 10px;
+            color: rgba(255,255,255,0.4); line-height: 1.8;
+        }
+        
+        #state-indicator {
+            display: inline-block; padding: 2px 8px; border: 1px solid #00FFCC; margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="c"></canvas>
+
+    <div class="overlay">
+        <div class="axiom-text" id="phase-txt">A0 / PROTOCOL ARCHITECTURE</div>
+        <h1 class="entropy-core" id="title-txt">AOP Swarm Model</h1>
+        <div class="hud">
+            SYSTEM ENTROPY (κ): <span id="kappa-val">0.00</span><br>
+            <div id="state-indicator">0x30 BUILD</div>
+        </div>
+    </div>
+
+    <div class="legend">
+        CORE: Möbius Router<br>
+        INNER RING: Z3 Parity Gate<br>
+        NODES: Swarm Agents<br>
+        TRACES: Mail Bridge Routing<br>
+        PULSE: Phase Transition Loop
+    </div>
+
+    <script>
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+        const kappaEl = document.getElementById('kappa-val');
+        const stateEl = document.getElementById('state-indicator');
+        const titleEl = document.getElementById('title-txt');
+        const phaseEl = document.getElementById('phase-txt');
+
+        let w, h, cx, cy;
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            cx = w/2; cy = h/2;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // System State
+        let kappa = 0; 
+        let phase = 'build'; // 'build' -> 'transition' -> 'dream' -> 'transition'
+        let time = 0;
+
+        const agents = [
+            { name: "CLAUDE", color: "#FF5555", angle: 0, radius: 250, speed: 0.005 },
+            { name: "GEMINI", color: "#55AAFF", angle: Math.PI/2, radius: 250, speed: 0.006 },
+            { name: "OLLAMA", color: "#55FF55", angle: Math.PI, radius: 250, speed: 0.004 },
+            { name: "GPT", color: "#AA55FF", angle: Math.PI*1.5, radius: 250, speed: 0.0055 }
+        ];
+
+        let packets = [];
+
+        function animate() {
+            // State Machine for Entropy
+            if (phase === 'build') {
+                kappa -= 0.005;
+                if (kappa <= 0) { kappa = 0; if(Math.random() < 0.002) phase = 'up'; }
+                stateEl.textContent = "0x30 BUILD (Z3_SAT)";
+                stateEl.style.borderColor = "#00FFCC";
+                stateEl.style.color = "#00FFCC";
+                titleEl.style.textShadow = "0 0 20px rgba(0, 255, 204, 0.8)";
+                phaseEl.style.color = "#00FFCC";
+            } else if (phase === 'up') {
+                kappa += 0.005;
+                if (kappa >= 1) { kappa = 1; phase = 'dream'; }
+                stateEl.textContent = "PHASE TRANSITION";
+                stateEl.style.borderColor = "#FFAA00";
+                stateEl.style.color = "#FFAA00";
+            } else if (phase === 'dream') {
+                kappa += (Math.random()-0.5)*0.1;
+                if(kappa > 1) kappa = 1; if(kappa < 0.8) kappa = 0.8;
+                if (Math.random() < 0.002) phase = 'down';
+                stateEl.textContent = "0xAA DREAM (M_fringe)";
+                stateEl.style.borderColor = "#FF0055";
+                stateEl.style.color = "#FF0055";
+                titleEl.style.textShadow = "0 0 20px rgba(255, 0, 85, 0.8)";
+                phaseEl.style.color = "#FF0055";
+            } else if (phase === 'down') {
+                kappa -= 0.005;
+                if (kappa <= 0) { kappa = 0; phase = 'build'; }
+                stateEl.textContent = "CONVERGENCE RECOIL";
+                stateEl.style.borderColor = "#FFAA00";
+                stateEl.style.color = "#FFAA00";
+            }
+
+            kappaEl.textContent = kappa.toFixed(2);
+            time += 0.01;
+
+            // Background blur/fade
+            ctx.fillStyle = `rgba(2, 2, 5, ${0.1 + (1-kappa)*0.1})`; // More motion blur in dream
+            ctx.fillRect(0, 0, w, h);
+
+            // Draw Core (Möbius Router)
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(time);
+            ctx.beginPath();
+            const sides = 6;
+            const coreR = 40 + kappa * 40 * Math.sin(time*5); // Warps in dream state
+            for(let i=0; i<=sides; i++) {
+                let a = (i/sides) * Math.PI * 2;
+                let rx = Math.cos(a) * coreR;
+                let ry = Math.sin(a) * coreR;
+                if(i===0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+            }
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#FFFFFF';
+            ctx.stroke();
+            ctx.restore();
+
+            // Draw Parity Gate (Inner Ring)
+            ctx.beginPath();
+            let gateR = 120 + kappa * 30 * Math.cos(time*3);
+            ctx.arc(cx, cy, gateR, 0, Math.PI*2);
+            // Gate breaks visually in Dream mode
+            if (kappa < 0.5) {
+                ctx.strokeStyle = `rgba(0, 255, 204, ${1-kappa})`;
+                ctx.setLineDash([]);
+            } else {
+                ctx.strokeStyle = `rgba(255, 0, 85, ${kappa})`;
+                ctx.setLineDash([5, 15]); // Fractured
+            }
+            ctx.lineWidth = 1 + (1-kappa)*2;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Update and Draw Agents
+            for (let i=0; i<agents.length; i++) {
+                let a = agents[i];
+                // Chaos injected into orbit based on kappa
+                a.angle += a.speed + (Math.random()-0.5) * kappa * 0.05;
+                let currentR = a.radius + Math.sin(time*2 + i) * kappa * 100;
+                
+                a.x = cx + Math.cos(a.angle) * currentR;
+                a.y = cy + Math.sin(a.angle) * currentR;
+
+                // Draw Mail Bridge connections
+                for (let j=i+1; j<agents.length; j++) {
+                    let a2 = agents[j];
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    
+                    // Lines curve in dream state, straight in build state
+                    if (kappa > 0.1) {
+                        let cpX = cx + (Math.random()-0.5)*kappa*200;
+                        let cpY = cy + (Math.random()-0.5)*kappa*200;
+                        ctx.quadraticCurveTo(cpX, cpY, a2.x, a2.y);
+                    } else {
+                        ctx.lineTo(a2.x, a2.y);
+                    }
+                    ctx.strokeStyle = `rgba(255,255,255,0.05)`;
+                    ctx.stroke();
+                }
+
+                // Draw Agent Node
+                ctx.beginPath();
+                ctx.arc(a.x, a.y, 8 + kappa*4, 0, Math.PI*2);
+                ctx.fillStyle = a.color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = a.color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Node Label
+                ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                ctx.font = '10px monospace';
+                ctx.fillText(a.name, a.x + 15, a.y + 4);
+            }
+
+            // Spawn Mail Packets
+            if (Math.random() < 0.1 + kappa*0.2) {
+                let source = Math.floor(Math.random() * agents.length);
+                let target = Math.floor(Math.random() * agents.length);
+                if (source !== target) {
+                    packets.push({
+                        sx: agents[source].x, sy: agents[source].y,
+                        tx: agents[target].x, ty: agents[target].y,
+                        progress: 0,
+                        sourceId: source, targetId: target,
+                        speed: 0.02 + Math.random()*0.02
+                    });
+                }
+            }
+
+            // Update Packets
+            for (let i=packets.length-1; i>=0; i--) {
+                let p = packets[i];
+                p.progress += p.speed;
+                
+                // Track moving targets
+                p.tx = agents[p.targetId].x;
+                p.ty = agents[p.targetId].y;
+
+                if (p.progress >= 1) {
+                    // Flash target on impact
+                    ctx.beginPath(); ctx.arc(p.tx, p.ty, 15, 0, Math.PI*2);
+                    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill();
+                    packets.splice(i, 1);
+                    continue;
+                }
+
+                let px = p.sx + (p.tx - p.sx) * p.progress;
+                let py = p.sy + (p.ty - p.sy) * p.progress;
+
+                // Add chaotic noise to packet path in dream state
+                px += (Math.random()-0.5)*kappa*20;
+                py += (Math.random()-0.5)*kappa*20;
+
+                ctx.beginPath();
+                ctx.arc(px, py, 2, 0, Math.PI*2);
+                ctx.fillStyle = '#FFF';
+                ctx.fill();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

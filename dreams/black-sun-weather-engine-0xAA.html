@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IV. Black Sun Weather Engine 0xAA</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#010103;color:#f7f3ff;font-family:"JetBrains Mono","SF Mono",Menlo,monospace}
+canvas{display:block;width:100vw;height:100vh}
+.hud{position:fixed;left:22px;top:20px;z-index:3;max-width:min(760px,calc(100vw - 44px));pointer-events:none;text-transform:uppercase;letter-spacing:.16em;text-shadow:0 0 18px currentColor}
+.hud h1{margin:0 0 8px;color:#ff6a00;font-size:13px}.hud p{margin:4px 0;color:rgba(247,243,255,.64);font-size:10px;line-height:1.6}.hud .seed{color:#ff6a00}
+.prompt{position:fixed;left:22px;bottom:22px;z-index:3;width:min(780px,calc(100vw - 44px));max-height:28vh;overflow:hidden;color:rgba(247,243,255,.46);font-size:10px;line-height:1.6;letter-spacing:.04em;text-shadow:0 0 14px #010103;pointer-events:none}
+.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 22% 30%,rgba(157,81,255,.11),transparent 34%),radial-gradient(circle at 76% 68%,rgba(0,255,198,.08),transparent 32%),linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px);background-size:auto,auto,100% 4px;mix-blend-mode:screen}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><h1>AXIOM A31 // 0xAA DREAM SEQUENCE</h1><p>SEED: <span class="seed">IV. Black Sun Weather Engine</span></p><p>A mechanical eclipse manufactures impossible weather systems.</p></div>
+<div class="prompt">At the center of the dream sequence, a black sun hangs low over an industrial horizon, surrounded by rotating weather machinery. The sun does not emit light; it pulls light inward and releases storms as geometry. Orange vector winds spiral into its corona, green lightning travels sideways through cloud strata, and purple pressure fronts fold into rectangular rain. The scene should look like a meteorological instrument becoming mythic: radial turbines, eclipse halos, turbulent particle fields, glowing contour lines, and storm cells that appear to be calculated by an unseen engine.</div>
+<div class="veil"></div>
+<script>
+const DREAM={"slug":"black-sun-weather-engine","title":"IV. Black Sun Weather Engine","subtitle":"A mechanical eclipse manufactures impossible weather systems.","mode":"weather","accent":"#ff6a00","prompt":"At the center of the dream sequence, a black sun hangs low over an industrial horizon, surrounded by rotating weather machinery. The sun does not emit light; it pulls light inward and releases storms as geometry. Orange vector winds spiral into its corona, green lightning travels sideways through cloud strata, and purple pressure fronts fold into rectangular rain. The scene should look like a meteorological instrument becoming mythic: radial turbines, eclipse halos, turbulent particle fields, glowing contour lines, and storm cells that appear to be calculated by an unseen engine.","index":3};
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d",{alpha:false});
+let w=0,h=0,dpr=1,t=0;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=canvas.width=Math.floor(innerWidth*dpr);h=canvas.height=Math.floor(innerHeight*dpr)}
+addEventListener("resize",resize);resize();
+function hash(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return x>>>0}
+function rng(seed){return()=>{let x=seed+=0x6D2B79F5;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296}}
+const rand=rng(hash(DREAM.slug));const TAU=Math.PI*2;
+const particles=Array.from({length:900},(_,i)=>({x:rand()*w,y:rand()*h,vx:(rand()-.5)*2,vy:(rand()-.5)*2,a:rand()*TAU,r:rand(),p:rand()*TAU,hue:rand()*320,life:rand()}));
+function fade(a=.09){ctx.fillStyle="rgba(1,1,3,"+a+")";ctx.fillRect(0,0,w,h)}
+function line(x1,y1,x2,y2,c,l=1){ctx.strokeStyle=c;ctx.lineWidth=l*dpr;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r*dpr,0,TAU);ctx.fill()}
+function hsla(h,s=100,l=64,a=.5){return "hsla("+((h%360+360)%360)+","+s+"%,"+l+"%,"+a+")"}
+function glow(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,"rgba(1,1,3,0)");ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+function titlePulse(){ctx.strokeStyle="rgba(255,106,0,.12)";ctx.strokeRect(18*dpr,18*dpr,w-36*dpr,h-36*dpr)}
+function observatory(){fade(.075);const cx=w/2,cy=h/2;glow(cx,cy,Math.min(w,h)*.46,"rgba(138,231,255,.055)");for(let ring=0;ring<8;ring++){ctx.beginPath();ctx.ellipse(cx,cy,(80+ring*52+Math.sin(t+ring)*8)*dpr,(38+ring*31)*dpr,Math.sin(t*.2+ring)*.24,0,TAU);ctx.strokeStyle=ring%2?"rgba(138,231,255,.18)":"rgba(255,106,0,.13)";ctx.stroke()}particles.forEach((p,i)=>{p.a+=.002+p.r*.01;const x=cx+Math.cos(p.a+p.p)*Math.min(w,h)*(.12+p.r*.42);const y=cy+Math.sin(p.a*1.37-p.p)*Math.min(w,h)*(.08+p.r*.28);dot(x,y,1.1,hsla(185+p.hue*.2,100,70,.25+p.r*.45));if(i%37===0)line(cx,cy,x,y,"rgba(138,231,255,.06)",.8)})}
+function archive(){fade(.08);for(let y=-40*dpr;y<h+40*dpr;y+=26*dpr){ctx.beginPath();for(let x=0;x<w;x+=18*dpr){let yy=y+Math.sin(x*.01+t*1.3+y*.006)*18*dpr;if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}ctx.strokeStyle="rgba(138,231,255,.075)";ctx.stroke()}particles.forEach((p,i)=>{p.y+=(.3+p.r*1.8)*dpr;p.x+=Math.sin(t+p.p)*.7*dpr;if(p.y>h+60*dpr){p.y=-60*dpr;p.x=rand()*w}const root=40*dpr+p.r*120*dpr;line(p.x,p.y,p.x+Math.sin(p.p+t)*root,p.y-root*.35,hsla(132+p.hue*.1,100,70,.14),.8);if(i%9===0){ctx.strokeStyle="rgba(247,243,255,.12)";ctx.strokeRect(p.x-12*dpr,p.y-8*dpr,24*dpr,16*dpr)}})}
+function cathedral(){fade(.11);const cx=w/2,base=h*.88;for(let a=0;a<10;a++){ctx.beginPath();ctx.moveTo(cx-(90+a*55)*dpr,base);ctx.quadraticCurveTo(cx,base-(190+a*44+Math.sin(t+a)*18)*dpr,cx+(90+a*55)*dpr,base);ctx.strokeStyle= a%2 ? "rgba(157,81,255,.18)" : "rgba(255,106,0,.14)";ctx.lineWidth=(1.7-a*.05)*dpr;ctx.stroke()}particles.forEach((p,i)=>{p.y+=dpr*(.6+p.r*3);if(p.y>h)p.y=0;const pulse=Math.sin(t*3+p.p)*.5+.5;dot(p.x,p.y,1+p.r*2,hsla(270+p.hue*.18,100,68,.17+pulse*.32));if(i%26===0)line(p.x,p.y,cx,base-180*dpr,"rgba(157,81,255,.07)",.8)})}
+function weather(){fade(.06);const cx=w/2,cy=h/2;glow(cx,cy,Math.min(w,h)*.38,"rgba(255,106,0,.18)");glow(cx,cy,Math.min(w,h)*.2,"rgba(1,1,3,.95)");for(let i=0;i<96;i++){let a=i/96*TAU+t*.35;let r=Math.min(w,h)*(.12+Math.sin(t*1.7+i)*.018);line(cx+Math.cos(a)*r,cy+Math.sin(a)*r,cx+Math.cos(a+Math.sin(t+i)*.4)*Math.min(w,h)*.52,cy+Math.sin(a+Math.cos(t+i)*.4)*Math.min(w,h)*.52,hsla(24+i*4,100,58,.16),1)}particles.forEach(p=>{p.a+=.008+p.r*.02;let x=cx+Math.cos(p.a+t)*w*.36*p.r,y=cy+Math.sin(p.a*1.6-t)*h*.28*p.r;dot(x,y,1.4,hsla(20+p.hue*.15,100,62,.28))})}
+function door(){fade(.07);const cx=w/2,cy=h/2;for(let e=12;e>=0;e--){let off=e*15*dpr;ctx.strokeStyle=e%2?"rgba(157,255,203,.08)":"rgba(247,243,255,.08)";ctx.strokeRect(cx-90*dpr-off*.4,cy-190*dpr-off*.24,180*dpr+off*.8,380*dpr+off*.48)}particles.forEach((p,i)=>{p.a+=.003+p.r*.011;const wave=Math.sin(t*2+p.p)*.5+.5;const x=cx+Math.cos(p.a+p.p)*w*.42*p.r;const y=cy+Math.sin(p.a*1.9-p.p)*h*.34*p.r+Math.sin(t+p.r*8)*20*dpr;dot(x,y,1.2,hsla(100+p.hue*.5,100,72,.18+wave*.32));if(i%21===0)line(x,y,cx,cy,"rgba(157,255,203,.06)",.7)});ctx.strokeStyle="rgba(255,106,0,.62)";ctx.lineWidth=2*dpr;ctx.strokeRect(cx-78*dpr+Math.sin(t)*8*dpr,cy-170*dpr,156*dpr,340*dpr)}
+function frame(){t+=.016;switch(DREAM.mode){case"observatory":observatory();break;case"archive":archive();break;case"cathedral":cathedral();break;case"weather":weather();break;case"door":door();break}titlePulse();requestAnimationFrame(frame)}
+ctx.fillStyle="#010103";ctx.fillRect(0,0,w,h);frame();
+</script>
+</body>
+</html>

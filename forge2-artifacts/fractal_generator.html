@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ω_{FRACTAL} — WebGL Matrix Generator</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #000; font-family: 'JetBrains Mono', monospace; color: #00D4FF; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #ui { position: absolute; top: 20px; left: 20px; background: rgba(5,7,10,0.8); padding: 20px; border: 1px solid #00D4FF; border-radius: 8px; box-shadow: 0 0 15px rgba(0,212,255,0.2); backdrop-filter: blur(5px); }
+  h1 { margin: 0 0 15px 0; font-size: 1.2rem; color: #FFF; text-transform: uppercase; letter-spacing: 2px; }
+  .control-group { margin-bottom: 15px; }
+  label { display: block; font-size: 0.8rem; color: #FF8800; margin-bottom: 5px; }
+  input[type=range] { width: 100%; cursor: pointer; }
+  .value { float: right; color: #00FF88; }
+</style>
+</head>
+<body>
+
+<div id="ui">
+  <h1>[ Ω_{FRACTAL} ] Generator</h1>
+  <div class="control-group">
+    <label>Real (C) <span class="value" id="valReal">-0.8</span></label>
+    <input type="range" id="cReal" min="-2" max="2" step="0.001" value="-0.8">
+  </div>
+  <div class="control-group">
+    <label>Imaginary (C) <span class="value" id="valImag">0.156</span></label>
+    <input type="range" id="cImag" min="-2" max="2" step="0.001" value="0.156">
+  </div>
+  <div class="control-group">
+    <label>Zoom <span class="value" id="valZoom">3.0</span></label>
+    <input type="range" id="zoom" min="0.001" max="5" step="0.001" value="3.0">
+  </div>
+  <div class="control-group">
+    <label>Max Iterations <span class="value" id="valIter">300</span></label>
+    <input type="range" id="iterations" min="10" max="1000" step="1" value="300">
+  </div>
+  <label style="color: #00D4FF; font-size: 0.7rem; margin-top: 10px;">> Drag canvas to pan matrix</label>
+  <label style="color: #00D4FF; font-size: 0.7rem;">> Scroll to zoom</label>
+</div>
+
+<canvas id="glcanvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('glcanvas');
+  const gl = canvas.getContext('webgl');
+
+  // Compile Shaders
+  const vsSource = `
+    attribute vec4 aVertexPosition;
+    void main() { gl_Position = aVertexPosition; }
+  `;
+
+  // Fragment Shader: Pure Mathematical Julia Set Computation
+  const fsSource = `
+    precision highp float;
+    uniform vec2 u_resolution;
+    uniform vec2 u_c;
+    uniform float u_zoom;
+    uniform vec2 u_pan;
+    uniform float u_maxIter;
+
+    vec3 hsv2rgb(vec3 c) {
+        vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+        vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+        return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+    }
+
+    void main() {
+        // Normalize coordinates to keep aspect ratio
+        vec2 uv = (gl_FragCoord.xy - u_resolution.xy * 0.5) / u_resolution.y;
+        vec2 z = uv * u_zoom + u_pan;
+        
+        float n = 0.0;
+        for (int i = 0; i < 1000; i++) {
+            if (float(i) >= u_maxIter) break;
+            
+            // z = z^2 + c
+            float x = (z.x * z.x - z.y * z.y) + u_c.x;
+            float y = (z.y * z.x + z.x * z.y) + u_c.y;
+            z = vec2(x, y);
+            
+            if (dot(z, z) > 4.0) break;
+            n += 1.0;
+        }
+        
+        if (n >= u_maxIter) {
+            gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); // Hard Glass Core (Infinite loop)
+        } else {
+            // Soft Mist Continuous Coloring
+            float smooth_n = n + 1.0 - log(log(length(z))) / log(2.0);
+            float hue = smooth_n / 50.0;
+            vec3 col = hsv2rgb(vec3(mod(hue, 1.0), 0.9, 1.0));
+            gl_FragColor = vec4(col, 1.0);
+        }
+    }
+  `;
+
+  function createShader(gl, type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    return shader;
+  }
+
+  const shaderProgram = gl.createProgram();
+  gl.attachShader(shaderProgram, createShader(gl, gl.VERTEX_SHADER, vsSource));
+  gl.attachShader(shaderProgram, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
+  gl.linkProgram(shaderProgram);
+  gl.useProgram(shaderProgram);
+
+  // Setup Rectangle Geometry spanning the viewport
+  const positionBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+  const positionLocation = gl.getAttribLocation(shaderProgram, "aVertexPosition");
+  gl.enableVertexAttribArray(positionLocation);
+  gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+  // Bind Uniforms
+  const u_resolution = gl.getUniformLocation(shaderProgram, "u_resolution");
+  const u_c = gl.getUniformLocation(shaderProgram, "u_c");
+  const u_zoom = gl.getUniformLocation(shaderProgram, "u_zoom");
+  const u_pan = gl.getUniformLocation(shaderProgram, "u_pan");
+  const u_maxIter = gl.getUniformLocation(shaderProgram, "u_maxIter");
+
+  // Interaction State
+  let panX = 0, panY = 0;
+  let isDragging = false;
+  let lastMouseX = 0, lastMouseY = 0;
+
+  const cRealInput = document.getElementById('cReal');
+  const cImagInput = document.getElementById('cImag');
+  const zoomInput = document.getElementById('zoom');
+  const iterInput = document.getElementById('iterations');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    render();
+  }
+  window.addEventListener('resize', resize);
+
+  // Mouse Interactivity
+  canvas.addEventListener('mousedown', e => { isDragging = true; lastMouseX = e.clientX; lastMouseY = e.clientY; });
+  window.addEventListener('mouseup', () => isDragging = false);
+  window.addEventListener('mousemove', e => {
+    if (isDragging) {
+      const zoom = parseFloat(zoomInput.value);
+      panX -= (e.clientX - lastMouseX) * zoom / canvas.height;
+      panY += (e.clientY - lastMouseY) * zoom / canvas.height; // GL coordinates flip Y
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      render();
+    }
+  });
+  
+  canvas.addEventListener('wheel', e => {
+    let zoom = parseFloat(zoomInput.value);
+    const zoomFactor = 1.1;
+    if (e.deltaY > 0) zoom *= zoomFactor; // zoom out
+    else zoom /= zoomFactor; // zoom in
+    
+    zoom = Math.max(0.001, Math.min(5, zoom));
+    zoomInput.value = zoom;
+    document.getElementById('valZoom').innerText = zoom.toFixed(3);
+    render();
+  });
+
+  // UI Interactivity
+  function updateValue(id, valId) {
+    document.getElementById(id).addEventListener('input', (e) => {
+      document.getElementById(valId).innerText = e.target.value;
+      render();
+    });
+  }
+  updateValue('cReal', 'valReal');
+  updateValue('cImag', 'valImag');
+  updateValue('zoom', 'valZoom');
+  updateValue('iterations', 'valIter');
+
+  // Core Render Loop
+  function render() {
+    gl.uniform2f(u_resolution, gl.canvas.width, gl.canvas.height);
+    gl.uniform2f(u_c, parseFloat(cRealInput.value), parseFloat(cImagInput.value));
+    gl.uniform1f(u_zoom, parseFloat(zoomInput.value));
+    gl.uniform2f(u_pan, panX, panY);
+    gl.uniform1f(u_maxIter, parseFloat(iterInput.value));
+
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+
+  // Initialize
+  resize();
+</script>
+
+</body>
+</html>

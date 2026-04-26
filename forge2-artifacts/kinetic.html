@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ω_{KINETIC} — AOP Lorenz Attractor</title>
+<style>
+  body { 
+    margin: 0; 
+    overflow: hidden; 
+    background-color: #05070a; 
+    cursor: crosshair; 
+    font-family: "JetBrains Mono", monospace;
+    user-select: none;
+  }
+  canvas { display: block; }
+  #ui { 
+    position: absolute; 
+    top: 20px; 
+    left: 20px; 
+    color: #00D4FF; 
+    z-index: 10; 
+    pointer-events: none;
+    text-shadow: 0 0 5px #00D4FF;
+  }
+  .title { font-size: 1.2rem; font-weight: bold; margin-bottom: 10px; color: #FFFFFF; }
+  .stat { font-size: 0.9rem; color: #FF8800; margin-bottom: 5px; }
+  .instructions { font-size: 0.8rem; color: #00FF88; margin-top: 15px; opacity: 0.8; }
+</style>
+</head>
+<body>
+
+<div id="ui">
+  <div class="title">[ Ω_{KINETIC} ] — LORENZ STRANGE ATTRACTOR</div>
+  <div class="stat">TOPOLOGY: M_core (Hard Glass)</div>
+  <div class="stat">AXIOM: A21 (Self-sustaining order emerges from density)</div>
+  <div class="stat" id="fps">FPS: 60</div>
+  <div class="instructions">
+    > CLICK AND DRAG TO ROTATE MATRIX<br>
+    > SCROLL TO ZOOM
+  </div>
+</div>
+
+<canvas id="c"></canvas>
+
+<script>
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  let w = canvas.width = window.innerWidth;
+  let h = canvas.height = window.innerHeight;
+
+  const numParticles = 25000;
+  const particles = new Float32Array(numParticles * 3); // x, y, z
+  const colors = new Uint8Array(numParticles * 3);      // r, g, b
+
+  // Lorenz Parameters
+  const sigma = 10.0;
+  const rho = 28.0;
+  const beta = 8.0 / 3.0;
+  const dt = 0.003;
+
+  // Initialization
+  for(let i=0; i<numParticles; i++) {
+    particles[i*3] = (Math.random() - 0.5) * 50;     // x
+    particles[i*3+1] = (Math.random() - 0.5) * 50;   // y
+    particles[i*3+2] = (Math.random() - 0.5) * 50 + 25; // z
+    
+    // AOP Color Palette Distribution
+    const rand = Math.random();
+    if(rand < 0.6) {
+      // Cyan (Hard Glass) - #00D4FF
+      colors[i*3] = 0; colors[i*3+1] = 212; colors[i*3+2] = 255;
+    } else if(rand < 0.8) {
+      // Orange (Soft Mist) - #FF8800
+      colors[i*3] = 255; colors[i*3+1] = 136; colors[i*3+2] = 0;
+    } else {
+      // Green (Soft Mist) - #00FF88
+      colors[i*3] = 0; colors[i*3+1] = 255; colors[i*3+2] = 136;
+    }
+  }
+
+  let angleX = 0, angleY = 0;
+  let zoom = 12;
+  let isDown = false;
+  let lastX = 0, lastY = 0;
+
+  // Interaction
+  window.addEventListener('mousedown', e => { isDown = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('mouseup', () => isDown = false);
+  window.addEventListener('mousemove', e => {
+    if(isDown) {
+      angleY -= (e.clientX - lastX) * 0.005;
+      angleX -= (e.clientY - lastY) * 0.005;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    }
+  });
+  window.addEventListener('wheel', e => {
+    zoom -= e.deltaY * 0.01;
+    if(zoom < 2) zoom = 2;
+    if(zoom > 40) zoom = 40;
+  });
+  window.addEventListener('resize', () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  });
+
+  let lastTime = performance.now();
+  const fpsEl = document.getElementById('fps');
+
+  function render(time) {
+    // Calculate FPS
+    const delta = time - lastTime;
+    lastTime = time;
+    fpsEl.innerText = `FPS: ${Math.round(1000 / delta)} | PARTICLES: ${numParticles}`;
+
+    // Fade background for trails
+    ctx.fillStyle = 'rgba(5, 7, 10, 0.15)';
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = Math.cos(angleX), sx = Math.sin(angleX);
+    const cy = Math.cos(angleY), sy = Math.sin(angleY);
+
+    for(let i=0; i<numParticles; i++) {
+      let x = particles[i*3];
+      let y = particles[i*3+1];
+      let z = particles[i*3+2];
+
+      // Physics step
+      const dx = sigma * (y - x) * dt;
+      const dy = (x * (rho - z) - y) * dt;
+      const dz = (x * y - beta * z) * dt;
+      
+      x += dx; y += dy; z += dz;
+      
+      particles[i*3] = x;
+      particles[i*3+1] = y;
+      particles[i*3+2] = z;
+
+      // Translate to center of attractor roughly
+      const tz = z - 25;
+
+      // 3D Rotation
+      // Rotate around X
+      let ry = y * cx - tz * sx;
+      let rz = y * sx + tz * cx;
+      // Rotate around Y
+      let rx = x * cy + rz * sy;
+      let rz2 = -x * sy + rz * cy;
+
+      // 3D Projection
+      const scale = 500 / (50 + rz2);
+      const px = w/2 + rx * scale * zoom * 0.1;
+      const py = h/2 + ry * scale * zoom * 0.1;
+
+      // Render particle
+      if(px >= 0 && px <= w && py >= 0 && py <= h) {
+        ctx.fillStyle = `rgb(${colors[i*3]}, ${colors[i*3+1]}, ${colors[i*3+2]})`;
+        ctx.fillRect(px, py, 1.2, 1.2);
+      }
+    }
+
+    // Auto rotation if not interacting
+    if(!isDown) {
+      angleY += 0.002;
+    }
+
+    requestAnimationFrame(render);
+  }
+  
+  requestAnimationFrame(render);
+</script>
+</body>
+</html>

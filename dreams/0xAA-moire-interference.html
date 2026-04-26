@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>0xAA Dream: Moiré Interference</title>
+<style>
+  body { margin: 0; padding: 0; background-color: #000; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+  canvas { display: block; cursor: crosshair; }
+  #instructions { position: absolute; top: 20px; text-align: center; font-size: 14px; opacity: 0.8; color: #00ff88; font-family: monospace; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="instructions">Move your mouse to shift the interference plane.</div>
+<canvas id="moire"></canvas>
+<script>
+  const canvas = document.getElementById('moire');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let mouseX = canvas.width / 2;
+  let mouseY = canvas.height / 2;
+
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  const spacing = 6;
+
+  function drawGrid(cx, cy, color, isRadial) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    
+    const maxR = Math.max(canvas.width, canvas.height) * 1.5;
+    
+    if (isRadial) {
+      for (let r = 10; r < maxR; r += spacing) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      ctx.beginPath();
+      for (let x = -maxR; x < maxR; x += spacing) {
+        ctx.moveTo(cx + x, cy - maxR);
+        ctx.lineTo(cx + x, cy + maxR);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+
+    // Draw static background plane
+    drawGrid(centerX, centerY, 'rgba(0, 200, 255, 0.8)', true);
+
+    // Draw dynamic foreground plane following mouse with slight lag
+    // Using lerp for smooth dragging
+    const dx = (mouseX - centerX) * 0.15;
+    const dy = (mouseY - centerY) * 0.15;
+    
+    drawGrid(centerX + dx, centerY + dy, 'rgba(0, 255, 136, 0.8)', true);
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>

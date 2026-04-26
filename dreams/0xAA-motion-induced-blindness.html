@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>0xAA Dream: Motion Induced Blindness</title>
+<style>
+  body { margin: 0; padding: 0; background-color: #000; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; color: #fff; font-family: sans-serif;}
+  canvas { display: block; }
+  #instructions { position: absolute; top: 20px; text-align: center; font-size: 14px; opacity: 0.6; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="instructions">STARE AT THE BLINKING GREEN DOT IN THE CENTER.<br>The yellow dots will slowly vanish from your peripheral vision.</div>
+<canvas id="mib"></canvas>
+<script>
+  const canvas = document.getElementById('mib');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let angle = 0;
+  let time = 0;
+
+  // The 3 static yellow dots forming an equilateral triangle around the center
+  const radius = Math.min(canvas.width, canvas.height) * 0.25;
+  const dots = [
+    { a: 0 },
+    { a: (Math.PI * 2) / 3 },
+    { a: (Math.PI * 4) / 3 }
+  ];
+
+  function drawGrid(cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    
+    ctx.strokeStyle = 'rgba(0, 80, 255, 0.8)';
+    ctx.lineWidth = 2;
+    
+    const gridSize = 40;
+    const maxR = Math.max(canvas.width, canvas.height) * 0.8;
+    
+    ctx.beginPath();
+    for (let x = -maxR; x <= maxR; x += gridSize) {
+      for (let y = -maxR; y <= maxR; y += gridSize) {
+        // Draw crosses
+        ctx.moveTo(x - 5, y);
+        ctx.lineTo(x + 5, y);
+        ctx.moveTo(x, y - 5);
+        ctx.lineTo(x, y + 5);
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    // Draw the rotating blue cross grid
+    drawGrid(cx, cy);
+
+    // Draw the static yellow dots
+    ctx.fillStyle = '#ffff00';
+    ctx.shadowColor = '#ffff00';
+    ctx.shadowBlur = 10;
+    
+    dots.forEach(d => {
+      const x = cx + Math.cos(d.a) * radius;
+      const y = cy + Math.sin(d.a) * radius;
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+
+    // Draw the blinking central green dot
+    if (Math.floor(time * 4) % 2 === 0) {
+      ctx.fillStyle = '#00ff00';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    angle += 0.005;
+    time += 0.016;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>

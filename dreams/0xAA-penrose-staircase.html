@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>0xAA Dream: Penrose Triangle</title>
+<style>
+  body { margin: 0; padding: 0; background-color: #111; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
+  canvas { display: block; }
+  #instructions { position: absolute; top: 20px; text-align: center; font-size: 14px; opacity: 0.9; color: #ff3366; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px; pointer-events: none;}
+</style>
+</head>
+<body>
+<div id="instructions">The Penrose Triangle.<br>An impossible object visualized using forced isometric perspective.</div>
+<canvas id="penrose"></canvas>
+<script>
+  const canvas = document.getElementById('penrose');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  function draw() {
+    ctx.fillStyle = '#111';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    
+    // Scale factor
+    const s = Math.min(canvas.width, canvas.height) * 0.05;
+
+    ctx.translate(cx, cy);
+    
+    // Define the three visual 'legs' of the Penrose triangle using polygon paths
+    // Leg 1 (Left facing)
+    ctx.fillStyle = '#222';
+    ctx.beginPath();
+    ctx.moveTo(0, -6*s);
+    ctx.lineTo(1.732*s, -5*s);
+    ctx.lineTo(1.732*s, 5*s);
+    ctx.lineTo(-3.464*s, 2*s);
+    ctx.lineTo(-3.464*s, 0);
+    ctx.lineTo(0, -2*s);
+    ctx.fill();
+    ctx.stroke();
+
+    // Leg 2 (Right facing)
+    ctx.fillStyle = '#555';
+    ctx.beginPath();
+    ctx.moveTo(1.732*s, -5*s);
+    ctx.lineTo(3.464*s, -4*s);
+    ctx.lineTo(3.464*s, 2*s);
+    ctx.lineTo(-1.732*s, 5*s);
+    ctx.lineTo(-1.732*s, 3*s);
+    ctx.lineTo(1.732*s, 1*s);
+    ctx.fill();
+    ctx.stroke();
+
+    // Leg 3 (Top facing)
+    ctx.fillStyle = '#888';
+    ctx.beginPath();
+    ctx.moveTo(-3.464*s, 2*s);
+    ctx.lineTo(-1.732*s, 3*s);
+    ctx.lineTo(3.464*s, 0);
+    ctx.lineTo(1.732*s, -1*s);
+    ctx.lineTo(-1.732*s, 1*s);
+    ctx.lineTo(-1.732*s, -1*s);
+    ctx.fill();
+    ctx.stroke();
+    
+    // The "impossible" overlapping patch to force the geometry to close improperly
+    ctx.fillStyle = '#888';
+    ctx.beginPath();
+    ctx.moveTo(-1.732*s, 1*s);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(0, -2*s);
+    ctx.lineTo(-3.464*s, 0);
+    ctx.lineTo(-3.464*s, 2*s);
+    ctx.fill();
+
+    // Adding dynamic glowing particles flowing along the impossible edge
+    const time = Date.now() / 1000;
+    const t = (time * 0.5) % 1;
+    
+    // Particle path that loops impossibly
+    ctx.fillStyle = '#ff3366';
+    ctx.shadowColor = '#ff3366';
+    ctx.shadowBlur = 15;
+    
+    let px, py;
+    if (t < 0.333) {
+      const rt = t / 0.333;
+      px = 0 + rt * (3.464*s);
+      py = -2*s + rt * 2*s;
+    } else if (t < 0.666) {
+      const rt = (t - 0.333) / 0.333;
+      px = 3.464*s - rt * 5.196*s;
+      py = 0 + rt * 3*s;
+    } else {
+      const rt = (t - 0.666) / 0.333;
+      px = -1.732*s + rt * 1.732*s;
+      py = 3*s - rt * 5*s;
+    }
+    
+    ctx.beginPath();
+    ctx.arc(px, py, s*0.4, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.shadowBlur = 0;
+    ctx.translate(-cx, -cy);
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>

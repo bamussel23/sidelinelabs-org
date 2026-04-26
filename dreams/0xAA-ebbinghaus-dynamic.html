@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>0xAA Dream: Dynamic Ebbinghaus</title>
+<style>
+  body { margin: 0; padding: 0; background-color: #1a1a1a; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
+  canvas { display: block; border: 1px solid #333; }
+  #instructions { position: absolute; top: 20px; text-align: center; font-size: 14px; opacity: 0.9; color: #fff; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px; pointer-events: none;}
+</style>
+</head>
+<body>
+<div id="instructions">The central orange circles never change size.<br>Watch how your brain shrinks and grows them based on their surroundings.</div>
+<canvas id="ebbinghaus"></canvas>
+<script>
+  const canvas = document.getElementById('ebbinghaus');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let time = 0;
+  
+  // Two centers
+  const cx1 = canvas.width * 0.3;
+  const cx2 = canvas.width * 0.7;
+  const cy = canvas.height / 2;
+
+  const centerRadius = 40;
+  const numOuter = 6;
+  const outerDistance = 100;
+
+  function draw() {
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Calculate oscillating sizes
+    // Left side: large -> small
+    const leftOuterR = 60 + Math.sin(time) * 40; 
+    // Right side: small -> large (inverted phase)
+    const rightOuterR = 60 + Math.sin(time + Math.PI) * 40;
+
+    // Draw left cluster
+    ctx.fillStyle = '#00aaff';
+    for (let i = 0; i < numOuter; i++) {
+      const angle = (i / numOuter) * Math.PI * 2 + time * 0.5;
+      const x = cx1 + Math.cos(angle) * (outerDistance + leftOuterR*0.5);
+      const y = cy + Math.sin(angle) * (outerDistance + leftOuterR*0.5);
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(5, leftOuterR), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    
+    // Draw right cluster
+    ctx.fillStyle = '#00aaff';
+    for (let i = 0; i < numOuter; i++) {
+      const angle = (i / numOuter) * Math.PI * 2 - time * 0.5;
+      const x = cx2 + Math.cos(angle) * (outerDistance + rightOuterR*0.5);
+      const y = cy + Math.sin(angle) * (outerDistance + rightOuterR*0.5);
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(5, rightOuterR), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw central circles (absolutely constant size)
+    ctx.fillStyle = '#ff8800';
+    
+    ctx.beginPath();
+    ctx.arc(cx1, cy, centerRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx2, cy, centerRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    time += 0.03;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>

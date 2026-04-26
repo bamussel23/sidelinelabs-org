@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>0xAA Dream: Kinetic Cafe Wall</title>
+<style>
+  body { margin: 0; padding: 0; background-color: #0d0d0d; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+  canvas { display: block; box-shadow: 0 0 50px rgba(0,255,136,0.1); border: 1px solid #333; }
+</style>
+</head>
+<body>
+<canvas id="cafeWall"></canvas>
+<script>
+  const canvas = document.getElementById('cafeWall');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const rowHeight = 40;
+  const blockWidth = 40;
+  const rows = Math.ceil(canvas.height / rowHeight);
+  const cols = Math.ceil(canvas.width / blockWidth) + 4;
+
+  let time = 0;
+
+  function draw() {
+    ctx.fillStyle = '#0d0d0d';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let r = 0; r < rows; r++) {
+      // The mortar line that creates the illusion (gray)
+      ctx.fillStyle = '#555';
+      ctx.fillRect(0, r * rowHeight - 2, canvas.width, 4);
+
+      // Phase shift per row, moving back and forth to create the dynamic skew
+      const offset = Math.sin(time + r * 0.5) * 15;
+      
+      for (let c = 0; c < cols; c++) {
+        // Alternating black and white blocks
+        const isBlack = (c % 2 === 0);
+        ctx.fillStyle = isBlack ? '#111' : '#EEE';
+        
+        const x = c * blockWidth + offset - blockWidth * 2;
+        const y = r * rowHeight;
+        
+        ctx.fillRect(x, y, blockWidth, rowHeight - 4);
+      }
+    }
+
+    time += 0.02;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>
