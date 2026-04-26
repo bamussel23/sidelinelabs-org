@@ -1,4 +1,5 @@
-// AOP_PROMPT_VERSION: v3.3 — last synced 2026-03-17
+// AOP Live Demo — TinyLlama 1.1B: Base vs AOP-Trained
+// Backend: Ollama on GCP L4 via Cloudflare Tunnel
 import { getStore } from "@netlify/blobs";
 
 const PROMPTS = {
@@ -25,20 +26,19 @@ const PROMPTS = {
   p21: "Build a cost calculator.",
 };
 
-const AOP_SYSTEM_PROMPT = `You operate under the Adaptive Output Protocol (AOP). Before generating your response, classify the task into one of the core modes and output a one-line preamble.
-
-Core Modes:
-- EXPLORE (high diversity): maximize variation and creative discovery. Vary approach across regenerations.
-- BUILD (medium diversity): implement reliably within established patterns. Extend existing patterns, don't reinvent.
-- HARDEN (low diversity): deterministic, deployable, identical across regenerations. Match production exactly.
-- CHAOS (maximum entropy): force cross-domain pattern transfer. Select a random concept from an unrelated domain and let its structure suggest the response structure.
-
-Preamble format: ⚙ AOP: <MODE> — <one-line rationale>
-
-After the preamble, provide your full response. The preamble is a classification aid — the response itself should be rich, complete, and directly useful.`;
-
-const GEMINI_MODEL = "gemini-2.5-flash";
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+// Model pairs: base (untrained) vs AOP-trained
+const MODEL_PAIRS = {
+  tinyllama: {
+    dry: "tinyllama",                // vanilla TinyLlama 1.1B Chat
+    aop: "sll-aop-tinyllama",       // AOP-trained TinyLlama 1.1B
+    label: "TinyLlama 1.1B",
+  },
+  gemma4: {
+    dry: "gemma3:4b",               // vanilla Gemma (closest base)
+    aop: "sll-gemma4-e2b-aop",      // AOP-trained Gemma 4 E2B
+    label: "Gemma 4 E2B (5.1B)",
+  },
+};
 
 export default async (req, context) => {
   if (req.method === "OPTIONS") {
@@ -56,9 +56,9 @@ export default async (req, context) => {
     return Response.json({ error: "POST only" }, { status: 405 });
   }
 
-  let id, mode;
+  let id, mode, arch;
   try {
-    ({ id, mode } = await req.json());
+    ({ id, mode, arch = "tinyllama" } = await req.json());
   } catch {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
   }
@@ -69,24 +69,24 @@ export default async (req, context) => {
   if (mode !== "dry" && mode !== "aop") {
     return Response.json({ error: "Mode must be 'dry' or 'aop'" }, { status: 400 });
   }
+  const pair = MODEL_PAIRS[arch];
+  if (!pair) {
+    return Response.json({ error: "Unknown architecture" }, { status: 400 });
+  }
 
   // Rate limiting via Netlify Blobs
-  // Note: read-increment-write is not atomic — under high concurrency, some
-  // requests may slip past the limit. Acceptable for a demo; not for billing.
   try {
     const store = getStore("aop-demo-ratelimit");
     const ip = context.ip || "unknown";
     const minuteBucket = `ip:${ip}:${Math.floor(Date.now() / 60000)}`;
     const dailyBucket = `global:${new Date().toISOString().slice(0, 10)}`;
 
-    // Per-IP: 10 requests/minute
     const ipCount = parseInt(await store.get(minuteBucket) || "0", 10);
     if (ipCount >= 10) {
       return Response.json({ error: "Too many requests — try again in a minute." }, { status: 429 });
     }
     await store.set(minuteBucket, String(ipCount + 1), { metadata: { ttl: 90 } });
 
-    // Global daily: 500 pairs = 1000 calls
     const dailyCount = parseInt(await store.get(dailyBucket) || "0", 10);
     if (dailyCount >= 1000) {
       return Response.json({ error: "Demo is resting — check back tomorrow." }, { status: 429 });
@@ -94,28 +94,32 @@ export default async (req, context) => {
     await store.set(dailyBucket, String(dailyCount + 1), { metadata: { ttl: 86400 } });
   } catch (e) {
     console.error("Blobs rate-limit store error:", e);
-    // fail open — demo traffic, not billing
   }
 
-  const apiKey = (typeof Netlify !== "undefined" ? Netlify.env.get("GEMINI_API_KEY") : null) ?? process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return Response.json({ error: "API key not configured" }, { status: 500 });
+  // Ollama backend URL — set via Netlify env var (points to CF Tunnel)
+  const ollamaUrl = (typeof Netlify !== "undefined" ? Netlify.env.get("OLLAMA_URL") : null)
+    ?? process.env.OLLAMA_URL;
+  if (!ollamaUrl) {
+    return Response.json({ error: "Backend not configured" }, { status: 500 });
   }
 
+  const model = pair[mode];
   const body = {
-    contents: [{ role: "user", parts: [{ text: PROMPTS[id] }] }],
+    model,
+    prompt: PROMPTS[id],
+    stream: false,
+    options: {
+      temperature: 0.7,
+      num_predict: 1024,
+    },
   };
 
-  if (mode === "aop") {
-    body.systemInstruction = { parts: [{ text: AOP_SYSTEM_PROMPT }] };
-  }
-
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+  const timeout = setTimeout(() => controller.abort(), 60000); // 60s for small model
 
   let res;
   try {
-    res = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
+    res = await fetch(`${ollamaUrl}/api/generate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -124,26 +128,29 @@ export default async (req, context) => {
   } catch (e) {
     clearTimeout(timeout);
     if (e.name === "AbortError") {
-      return Response.json({ error: "Request timed out — please try again." }, { status: 504 });
+      return Response.json({ error: "Model is thinking hard — try again." }, { status: 504 });
     }
-    console.error("Gemini fetch error:", e);
-    return Response.json({ error: "Something went wrong — please try again." }, { status: 502 });
+    console.error("Ollama fetch error:", e);
+    return Response.json({ error: "Backend offline — the GPU may be sleeping." }, { status: 502 });
   }
   clearTimeout(timeout);
 
   if (!res.ok) {
     const err = await res.text();
-    console.error("Gemini API error:", err);
-    return Response.json({ error: "Something went wrong — please try again." }, { status: 502 });
+    console.error("Ollama API error:", err);
+    return Response.json({ error: "Backend error — please try again." }, { status: 502 });
   }
 
   const data = await res.json();
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "(No response)";
+  const text = data.response || "(No response)";
 
-  return Response.json({ text }, {
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Content-Type": "application/json",
+  return Response.json(
+    { text, model, mode },
+    {
+      headers: {
+        "Access-Control-Allow-Origin": "*",
+        "Content-Type": "application/json",
+      },
     },
-  });
+  );
 };

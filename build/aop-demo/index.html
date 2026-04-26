@@ -676,7 +676,7 @@
     <div class="wrap">
       <div class="sec-num">// 007 — Live Demo</div>
       <h1 class="hero-headline">See the <span class="accent">Difference.</span></h1>
-      <p class="hero-sub">Same model. Same prompt. Different protocol.</p>
+      <p class="hero-sub">Same architecture. Same prompt. One is AOP-trained.</p>
     </div>
   </section>
 
@@ -685,6 +685,12 @@
     <div class="wrap">
 
       <section class="selector-section">
+        <label for="arch-select" class="sr-only">Select model architecture</label>
+        <select id="arch-select">
+          <option value="tinyllama">TinyLlama 1.1B — the tiny one</option>
+          <option value="gemma4">Gemma 4 E2B (5.1B) — the capable one</option>
+        </select>
+
         <label for="prompt-select" class="sr-only">Select a demo prompt</label>
         <select id="prompt-select">
           <option value="">Choose a prompt...</option>
@@ -737,22 +743,22 @@
       </section>
 
       <div class="tab-toggle" id="tab-toggle" role="tablist" aria-label="Output panels">
-        <button class="tab active" data-tab="dry" role="tab" aria-selected="true">Standard AI</button>
-        <button class="tab" data-tab="aop" role="tab" aria-selected="false">With AOP</button>
+        <button class="tab active" data-tab="dry" role="tab" aria-selected="true">TinyLlama 1.1B</button>
+        <button class="tab" data-tab="aop" role="tab" aria-selected="false">AOP-Trained 1.1B</button>
       </div>
 
       <div class="output-grid">
         <div class="output-col dry-col">
           <div class="col-header">
             <span class="status-dot"></span>
-            <span class="col-label">Standard Output</span>
+            <span class="col-label" id="dry-label">TinyLlama 1.1B — Untrained</span>
           </div>
           <div id="dry-output" class="output-body"></div>
         </div>
         <div class="output-col aop-col" id="aop-col">
           <div class="col-header">
             <span class="status-dot"></span>
-            <span class="col-label">AOP Output</span>
+            <span class="col-label" id="aop-label">TinyLlama 1.1B — AOP Trained</span>
           </div>
           <div id="aop-output" class="output-body"></div>
         </div>
@@ -767,7 +773,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-sec-num">// About</div>
-      <p class="footer-desc">AOP helps AI organize its thinking before responding. It classifies tasks by type and applies structured reasoning, producing more diverse and useful results — across any model.</p>
+      <p class="footer-desc">Both sides run TinyLlama 1.1B — a tiny open-source model. The only difference: one was fine-tuned with AOP training data. No system prompt tricks. The structure is in the weights.</p>
       <a href="https://sidelinelabs.org/developer" class="footer-link" rel="noopener noreferrer">sidelinelabs.org/developer →</a>
       <span class="footer-copy">© 2026 SideLineLabs LLC</span>
     </div>
@@ -784,15 +790,45 @@
       }
     });
 
+    // ── Config ──
+    const OLLAMA_URL = 'https://ollama-demo.sidelinelabs.org';
+
+    const MODEL_PAIRS = {
+      tinyllama: {
+        dry: 'tinyllama',
+        aop: 'sll-aop-tinyllama',
+        dryLabel: 'TinyLlama 1.1B — Untrained',
+        aopLabel: 'TinyLlama 1.1B — AOP Trained',
+      },
+      gemma4: {
+        dry: 'gemma3:4b',
+        aop: 'sll-gemma4-e2b-aop',
+        dryLabel: 'Gemma 4 E2B — Untrained',
+        aopLabel: 'Gemma 4 E2B — AOP Trained',
+      },
+    };
+
+    const archSel   = document.getElementById('arch-select');
     const select    = document.getElementById('prompt-select');
     const preview   = document.getElementById('prompt-preview');
     const btn       = document.getElementById('generate-btn');
     const dryOut    = document.getElementById('dry-output');
     const aopOut    = document.getElementById('aop-output');
+    const dryLabel  = document.getElementById('dry-label');
+    const aopLabel  = document.getElementById('aop-label');
     const notice    = document.getElementById('notice');
     const tabToggle = document.getElementById('tab-toggle');
     const aopCol    = document.getElementById('aop-col');
     const dryCol    = document.querySelector('.dry-col');
+
+    // ── Architecture picker ──
+    archSel.addEventListener('change', () => {
+      const pair = MODEL_PAIRS[archSel.value];
+      if (pair) {
+        dryLabel.textContent = pair.dryLabel;
+        aopLabel.textContent = pair.aopLabel;
+      }
+    });
 
     // ── Prompt selection ──
     select.addEventListener('change', () => {
@@ -829,14 +865,31 @@
       }
     });
 
+    // ── Client-side rate limiting ──
+    const RATE_KEY = 'aop-demo-requests';
+    function checkRateLimit() {
+      const now = Date.now();
+      const stored = JSON.parse(localStorage.getItem(RATE_KEY) || '[]');
+      const recent = stored.filter(t => now - t < 86400000); // last 24h
+      if (recent.length >= 20) return false; // 20 pairs/day per visitor
+      recent.push(now);
+      localStorage.setItem(RATE_KEY, JSON.stringify(recent));
+      return true;
+    }
+
     // ── Generate ──
     btn.addEventListener('click', () => {
-      const id = select.value;
-      if (!id) return;
+      const prompt = select.options[select.selectedIndex]?.text;
+      if (!prompt || !select.value) return;
+
+      if (!checkRateLimit()) {
+        dryOut.innerHTML = '<p class="error">Daily limit reached — check back tomorrow.</p>';
+        aopOut.innerHTML = '<p class="error">Daily limit reached — check back tomorrow.</p>';
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = 'Generating...';
-      // Reset any tab-driven inline display overrides so both columns are visible on desktop
       dryCol.style.display = '';
       aopCol.style.display = '';
       dryOut.innerHTML = '<div class="spinner"></div>';
@@ -844,25 +897,38 @@
       notice.classList.add('hidden');
       let completed = 0;
 
-      const callApi = (mode, outputEl) => {
-        fetch('/api/aop-demo', {
+      const pair = MODEL_PAIRS[archSel.value];
+
+      const callOllama = (model, outputEl) => {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 90000);
+
+        fetch(`${OLLAMA_URL}/api/generate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, mode }),
+          body: JSON.stringify({
+            model,
+            prompt,
+            stream: false,
+            options: { temperature: 0.7, num_predict: 1024 },
+          }),
+          signal: controller.signal,
         })
-          .then(res => res.json())
-          .then(data => {
-            if (data.error) {
-              const p = document.createElement('p');
-              p.className = 'error';
-              p.textContent = data.error;
-              outputEl.replaceChildren(p);
-            } else {
-              outputEl.innerHTML = DOMPurify.sanitize(marked.parse(data.text));
-            }
+          .then(res => {
+            clearTimeout(timeout);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
           })
-          .catch(() => {
-            outputEl.innerHTML = '<p class="error">Request failed — please try again.</p>';
+          .then(data => {
+            const text = data.response || '(No response)';
+            outputEl.innerHTML = DOMPurify.sanitize(marked.parse(text));
+          })
+          .catch(err => {
+            clearTimeout(timeout);
+            const msg = err.name === 'AbortError'
+              ? 'Model is thinking hard — try again.'
+              : 'Backend offline — the GPU may be sleeping.';
+            outputEl.innerHTML = `<p class="error">${msg}</p>`;
           })
           .finally(() => {
             completed++;
@@ -874,8 +940,8 @@
           });
       };
 
-      callApi('dry', dryOut);
-      callApi('aop', aopOut);
+      callOllama(pair.dry, dryOut);
+      callOllama(pair.aop, aopOut);
     });
   </script>
 
