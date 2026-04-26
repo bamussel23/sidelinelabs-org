@@ -43,7 +43,8 @@ const DREAM={"sequence":"Dream Sequence Two: Lunar Transit Memory","sequenceSlug
 const canvas=document.getElementById("c");
 const ctx=canvas.getContext("2d",{alpha:false});
 let w=0,h=0,dpr=1,t=0;
-function resize(){dpr=Math.min(devicePixelRatio||1,2);w=canvas.width=Math.floor(innerWidth*dpr);h=canvas.height=Math.floor(innerHeight*dpr)}
+const ZOOM_FACTOR = 0.33; // Artificially force a 33% zoomed-out perspective
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=canvas.width=Math.floor((innerWidth/ZOOM_FACTOR)*dpr);h=canvas.height=Math.floor((innerHeight/ZOOM_FACTOR)*dpr)}
 addEventListener("resize",resize);resize();
 function hash(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return x>>>0}
 function rng(seed){return()=>{let x=seed+=0x6D2B79F5;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296}}
