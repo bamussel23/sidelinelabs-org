@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AOP Dream Gallery — SideLineLabs</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    background: #1A1A1A; color: #fff;
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    padding: 60px 40px 32px;
+    border-bottom: 1px solid rgba(255,136,0,0.15);
+  }
+  header h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(20px, 4vw, 36px);
+    color: #FF8800;
+    margin: 0 0 8px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+  header p {
+    color: rgba(255,255,255,0.4);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 40px;
+  }
+  .card {
+    display: block;
+    text-decoration: none;
+    border: 1px solid rgba(255,136,0,0.2);
+    border-radius: 4px;
+    background: rgba(255,136,0,0.03);
+    transition: border-color 0.2s, background 0.2s;
+    overflow: hidden;
+  }
+  .card:hover {
+    border-color: #FF8800;
+    background: rgba(255,136,0,0.08);
+  }
+  .card-inner {
+    padding: 24px;
+  }
+  .engine-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #FF8800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    background: rgba(0,255,136,0.15);
+    color: #00FF88;
+    border: 1px solid rgba(0,255,136,0.3);
+    border-radius: 2px;
+    padding: 1px 6px;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .engine-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .concept {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: rgba(0,212,255,0.6);
+    letter-spacing: 1px;
+    line-height: 1.5;
+  }
+  footer {
+    padding: 32px 40px;
+    border-top: 1px solid rgba(255,136,0,0.1);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 2px;
+  }
+  footer a { color: #FF8800; text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AOP Dream Gallery</h1>
+  <p>SIDELINELABS &mdash; ENGINEERING THE MARGIN &mdash; 9 ENGINES ACTIVE</p>
+</header>
+<div class="grid">
+
+    <a class="card" href="lorenz.html">
+      <div class="card-inner">
+        <div class="engine-name">lorenz</div>
+        <div class="engine-title">Lorenz Attractor</div>
+        <div class="concept">Chaotic phase space — strange attractor topology</div>
+      </div>
+    </a>
+    <a class="card" href="glass.html">
+      <div class="card-inner">
+        <div class="engine-name">glass</div>
+        <div class="engine-title">Glass Transition</div>
+        <div class="concept">CEGAR anneal — liquid → rigid Hard Glass phase</div>
+      </div>
+    </a>
+    <a class="card" href="resonance.html">
+      <div class="card-inner">
+        <div class="engine-name">resonance</div>
+        <div class="engine-title">Resonance Field</div>
+        <div class="concept">Particle entanglement — resonant coupling at distance</div>
+      </div>
+    </a>
+    <a class="card" href="poincare.html">
+      <div class="card-inner">
+        <div class="engine-name">poincare</div>
+        <div class="engine-title">Poincaré Disk</div>
+        <div class="concept">Hyperbolic geometry — topological branching at boundary</div>
+      </div>
+    </a>
+    <a class="card" href="drinfeld.html">
+      <div class="card-inner">
+        <div class="engine-name">drinfeld<span class="badge">WAVE 1</span></div>
+        <div class="engine-title">Drinfeld Twist</div>
+        <div class="concept">//8128// MIGRATION — coproduct twist Δ → JΔJ⁻¹</div>
+      </div>
+    </a>
+    <a class="card" href="autotomy.html">
+      <div class="card-inner">
+        <div class="engine-name">autotomy<span class="badge">WAVE 1</span></div>
+        <div class="engine-title">Autotomy</div>
+        <div class="concept">A11 — shed-under-load axiom</div>
+      </div>
+    </a>
+    <a class="card" href="mobius_flow.html">
+      <div class="card-inner">
+        <div class="engine-name">mobius_flow<span class="badge">WAVE 1</span></div>
+        <div class="engine-title">Möbius Flow</div>
+        <div class="concept">SLL brand mark — Möbius strip parametric projection</div>
+      </div>
+    </a>
+    <a class="card" href="z3_gate.html">
+      <div class="card-inner">
+        <div class="engine-name">z3_gate<span class="badge">WAVE 1</span></div>
+        <div class="engine-title">Z3 Gate</div>
+        <div class="concept">Z3 SAT/UNSAT — Hard Glass kernel</div>
+      </div>
+    </a>
+    <a class="card" href="evolve_prune.html">
+      <div class="card-inner">
+        <div class="engine-name">evolve_prune<span class="badge">WAVE 1</span></div>
+        <div class="engine-title">Evolve + Prune</div>
+        <div class="concept">EVOLVE mode + killed-signatures graveyard</div>
+      </div>
+    </a>
+</div>
+<footer>
+  <a href="https://sidelinelabs.org">sidelinelabs.org</a>
+  &nbsp;&mdash;&nbsp; AOP IS A TRADE SECRET &mdash; &copy; SIDELINELABS
+</footer>
+</body>
+</html>
