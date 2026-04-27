@@ -149,6 +149,13 @@ nav .sibling:hover { color: var(--pink); }
   overflow: hidden; position: relative;
   background: linear-gradient(135deg, #00D4FF, #00FF88);
 }
+.card-preview iframe {
+  width: 200%; height: 200%;
+  transform: scale(0.5);
+  transform-origin: top left;
+  border: none;
+  pointer-events: none;
+}
 /* Family-specific gradients for forge5 */
 .artifact-card:has(.fam-architecture) .card-preview { background: linear-gradient(135deg, #00D4FF, #7B2FFF) !important; }
 .artifact-card:has(.fam-aquatic) .card-preview { background: linear-gradient(135deg, #0088CC, #00D4FF) !important; }
@@ -227,7 +234,7 @@ footer a:hover { text-decoration: underline; }
 
     <!-- ARCHITECTURE -->
     <a class="artifact-card" href="/dreams/cathedral-beneath-static-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/cathedral-beneath-static-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Cathedral Beneath Static</div>
         <span class="card-family fam-architecture">Architecture</span>
@@ -235,7 +242,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/cathedral-of-returning-footsteps-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/cathedral-of-returning-footsteps-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Cathedral of Returning Footsteps</div>
         <span class="card-family fam-architecture">Architecture</span>
@@ -243,7 +250,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/observatory-that-forgot-the-sky-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/observatory-that-forgot-the-sky-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Observatory That Forgot the Sky</div>
         <span class="card-family fam-architecture">Architecture</span>
@@ -251,7 +258,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/library-of-rain-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/library-of-rain-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Library of Rain</div>
         <span class="card-family fam-architecture">Architecture</span>
@@ -259,7 +266,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/museum-of-unfinished-weather-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/museum-of-unfinished-weather-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Museum of Unfinished Weather</div>
         <span class="card-family fam-architecture">Architecture</span>
@@ -267,7 +274,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/paper-city-under-aurora-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/paper-city-under-aurora-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Paper City Under Aurora</div>
         <span class="card-family fam-architecture">Architecture</span>
@@ -276,7 +283,7 @@ footer a:hover { text-decoration: underline; }
 
     <!-- AQUATIC -->
     <a class="artifact-card" href="/dreams/glass-whale-migration-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/glass-whale-migration-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Glass Whale Migration</div>
         <span class="card-family fam-aquatic">Aquatic</span>
@@ -284,7 +291,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/mirror-harbor-without-water-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/mirror-harbor-without-water-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Mirror Harbor Without Water</div>
         <span class="card-family fam-aquatic">Aquatic</span>
@@ -292,7 +299,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/submerged-archive-of-glass-roots-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/submerged-archive-of-glass-roots-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Submerged Archive of Glass Roots</div>
         <span class="card-family fam-aquatic">Aquatic</span>
@@ -300,7 +307,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/clockwork-estuary-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/clockwork-estuary-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Clockwork Estuary</div>
         <span class="card-family fam-aquatic">Aquatic</span>
@@ -309,7 +316,7 @@ footer a:hover { text-decoration: underline; }
 
     <!-- CELESTIAL -->
     <a class="artifact-card" href="/dreams/lunar-railway-through-sleep-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/lunar-railway-through-sleep-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Lunar Railway Through Sleep</div>
         <span class="card-family fam-celestial">Celestial</span>
@@ -317,7 +324,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/signal-well-of-the-moon-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/signal-well-of-the-moon-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Signal Well of the Moon</div>
         <span class="card-family fam-celestial">Celestial</span>
@@ -325,7 +332,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/black-sun-weather-engine-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/black-sun-weather-engine-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Black Sun Weather Engine</div>
         <span class="card-family fam-celestial">Celestial</span>
@@ -333,7 +340,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/solar-ink-bloom-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/solar-ink-bloom-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Solar Ink Bloom</div>
         <span class="card-family fam-celestial">Celestial</span>
@@ -342,7 +349,7 @@ footer a:hover { text-decoration: underline; }
 
     <!-- INDUSTRIAL -->
     <a class="artifact-card" href="/dreams/engine-room-of-soft-thunder-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/engine-room-of-soft-thunder-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Engine Room of Soft Thunder</div>
         <span class="card-family fam-industrial">Industrial</span>
@@ -350,7 +357,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/echo-furnace-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/echo-furnace-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Echo Furnace</div>
         <span class="card-family fam-industrial">Industrial</span>
@@ -358,7 +365,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/sleep-engine-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/sleep-engine-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Sleep Engine</div>
         <span class="card-family fam-industrial">Industrial</span>
@@ -366,7 +373,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/aop-swarm-model-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/aop-swarm-model-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">AOP Swarm Model</div>
         <span class="card-family fam-industrial">Industrial</span>
@@ -374,7 +381,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/magnetic-bone-garden-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/magnetic-bone-garden-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Magnetic Bone Garden</div>
         <span class="card-family fam-industrial">Industrial</span>
@@ -383,7 +390,7 @@ footer a:hover { text-decoration: underline; }
 
     <!-- DOOR / RECURSIVE -->
     <a class="artifact-card" href="/dreams/door-at-the-end-of-the-neural-tide-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/door-at-the-end-of-the-neural-tide-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Door at the End of the Neural Tide</div>
         <span class="card-family fam-door">Door / Recursive</span>
@@ -391,7 +398,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/door-that-remembers-you-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/door-that-remembers-you-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Door That Remembers You</div>
         <span class="card-family fam-door">Door / Recursive</span>
@@ -399,7 +406,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/last-staircase-before-waking-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/last-staircase-before-waking-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Last Staircase Before Waking</div>
         <span class="card-family fam-door">Door / Recursive</span>
@@ -408,7 +415,7 @@ footer a:hover { text-decoration: underline; }
 
     <!-- BOTANICAL -->
     <a class="artifact-card" href="/dreams/mercury-orchard-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/mercury-orchard-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Mercury Orchard</div>
         <span class="card-family fam-botanical">Botanical</span>
@@ -416,7 +423,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/red-forest-of-switches-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/red-forest-of-switches-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Red Forest of Switches</div>
         <span class="card-family fam-botanical">Botanical</span>
@@ -424,7 +431,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/neon-mycelium-clock-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/neon-mycelium-clock-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Neon Mycelium Clock</div>
         <span class="card-family fam-botanical">Botanical</span>
@@ -432,7 +439,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/orchard-of-reversed-shadows-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/orchard-of-reversed-shadows-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Orchard of Reversed Shadows</div>
         <span class="card-family fam-botanical">Botanical</span>
@@ -441,7 +448,7 @@ footer a:hover { text-decoration: underline; }
 
     <!-- ENTROPY / MATH -->
     <a class="artifact-card" href="/dreams/entropy-calculus.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/entropy-calculus.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Entropy Calculus</div>
         <span class="card-family fam-entropy">Entropy / Math</span>
@@ -449,7 +456,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/inverse-chaos-symphony.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/inverse-chaos-symphony.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Inverse Chaos Symphony</div>
         <span class="card-family fam-entropy">Entropy / Math</span>
@@ -457,7 +464,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/nuclear-convergence.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/nuclear-convergence.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Nuclear Convergence</div>
         <span class="card-family fam-entropy">Entropy / Math</span>
@@ -466,7 +473,7 @@ footer a:hover { text-decoration: underline; }
 
     <!-- INDEXES -->
     <a class="artifact-card" href="/dreams/dream-sequence-two-index-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/dream-sequence-two-index-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Dream Sequence Two — Index</div>
         <span class="card-family fam-index">Index</span>
@@ -474,7 +481,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/dream-sequence-three-index-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/dream-sequence-three-index-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Dream Sequence Three — Index</div>
         <span class="card-family fam-index">Index</span>
@@ -482,7 +489,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/dream-sequence-five-index-0xAA.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/dream-sequence-five-index-0xAA.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Dream Sequence Five — Index</div>
         <span class="card-family fam-index">Index</span>

@@ -149,6 +149,13 @@ nav .sibling:hover { color: var(--orange); }
   overflow: hidden; position: relative;
   background: linear-gradient(135deg, #FF8800, #FF3366);
 }
+.card-preview iframe {
+  width: 200%; height: 200%;
+  transform: scale(0.5);
+  transform-origin: top left;
+  border: none;
+  pointer-events: none;
+}
 /* Family-specific gradients */
 .artifact-card:has(.fam-perceptual) .card-preview { background: linear-gradient(135deg, #FF8800, #FF3366) !important; }
 .artifact-card:has(.fam-fractal) .card-preview { background: linear-gradient(135deg, #7B2FFF, #00D4FF) !important; }
@@ -221,7 +228,7 @@ footer a:hover { text-decoration: underline; }
 <nav>
   <a href="/"><span class="s">//</span>SideLineLabs<span class="s">//</span></a>
   <div class="nav-right">
-    <a href="/gallery" class="back">&larr; The Forge</a>
+    <a href="/forge1" class="back">&larr; The Forge</a>
     <a href="/forge2" class="sibling">&larr; Forge&#xB2;</a>
     <a href="/forge4" style="font-family:var(--body); font-size:0.8rem; color:var(--mid); text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--pink)'" onmouseout="this.style.color='var(--mid)'">Forge&#x2074; &rarr;</a>
   </div>
@@ -242,7 +249,7 @@ footer a:hover { text-decoration: underline; }
   <div class="artifact-grid">
 
     <a class="artifact-card" href="/dreams/0xAA-barberpole-illusion.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-barberpole-illusion.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Barberpole Illusion</div>
         <span class="card-family fam-perceptual">Perceptual Illusion</span>
@@ -250,7 +257,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-bifurcation.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-bifurcation.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Bifurcation</div>
         <span class="card-family fam-fractal">Fractal / Chaos</span>
@@ -258,7 +265,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-brownian-tree.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-brownian-tree.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Brownian Tree</div>
         <span class="card-family fam-statistical">Statistical / DLA</span>
@@ -266,7 +273,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-cafe-wall-dynamic.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-cafe-wall-dynamic.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Cafe Wall Dynamic</div>
         <span class="card-family fam-perceptual">Perceptual Illusion</span>
@@ -274,7 +281,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-clifford-attractor.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-clifford-attractor.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Clifford Attractor</div>
         <span class="card-family fam-attractor">Attractor</span>
@@ -282,7 +289,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-continuous-automaton.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-continuous-automaton.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Continuous Automaton</div>
         <span class="card-family fam-automaton">Cellular Automaton</span>
@@ -290,7 +297,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-cymatics.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-cymatics.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Cymatics</div>
         <span class="card-family fam-fluid">Wave / Resonance</span>
@@ -298,7 +305,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-ebbinghaus-dynamic.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-ebbinghaus-dynamic.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Ebbinghaus Dynamic</div>
         <span class="card-family fam-perceptual">Perceptual Illusion</span>
@@ -306,7 +313,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-eigen-states.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-eigen-states.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Eigen States</div>
         <span class="card-family fam-quantum">Quantum</span>
@@ -314,7 +321,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-fractal-flame.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-fractal-flame.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Fractal Flame</div>
         <span class="card-family fam-fractal">Fractal</span>
@@ -322,7 +329,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-hopf-fibration.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-hopf-fibration.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Hopf Fibration</div>
         <span class="card-family fam-topology">Topology</span>
@@ -330,7 +337,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-hyperbolic-tiling.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-hyperbolic-tiling.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Hyperbolic Tiling</div>
         <span class="card-family fam-geometric">Geometric</span>
@@ -338,7 +345,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-langtons-swarm.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-langtons-swarm.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Langton's Swarm</div>
         <span class="card-family fam-automaton">Cellular Automaton</span>
@@ -346,7 +353,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-lilac-chaser.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-lilac-chaser.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Lilac Chaser</div>
         <span class="card-family fam-perceptual">Perceptual Illusion</span>
@@ -354,7 +361,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-magneto-plasma.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-magneto-plasma.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Magneto Plasma</div>
         <span class="card-family fam-fluid">Fluid / Plasma</span>
@@ -362,7 +369,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-mandelbulb-slice.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-mandelbulb-slice.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Mandelbulb Slice</div>
         <span class="card-family fam-fractal">Fractal / 3D</span>
@@ -370,7 +377,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-mobius-warp.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-mobius-warp.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Mobius Warp</div>
         <span class="card-family fam-topology">Topology</span>
@@ -378,7 +385,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-moire-interference.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-moire-interference.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Moire Interference</div>
         <span class="card-family fam-perceptual">Perceptual / Wave</span>
@@ -386,7 +393,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-motion-induced-blindness.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-motion-induced-blindness.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Motion-Induced Blindness</div>
         <span class="card-family fam-perceptual">Perceptual Illusion</span>
@@ -394,7 +401,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-mycelium.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-mycelium.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Mycelium</div>
         <span class="card-family fam-biological">Biological Growth</span>
@@ -402,7 +409,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-n-body-dance.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-n-body-dance.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">N-Body Dance</div>
         <span class="card-family fam-attractor">Gravitational</span>
@@ -410,7 +417,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-navier-stokes-fluid.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-navier-stokes-fluid.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Navier-Stokes Fluid</div>
         <span class="card-family fam-fluid">Fluid Dynamics</span>
@@ -418,7 +425,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-necker-tesseract.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-necker-tesseract.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Necker Tesseract</div>
         <span class="card-family fam-perceptual">Perceptual / 4D</span>
@@ -426,7 +433,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-neural-manifold.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-neural-manifold.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Neural Manifold</div>
         <span class="card-family fam-topology">Manifold</span>
@@ -434,7 +441,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-penrose-crystal.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-penrose-crystal.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Penrose Crystal</div>
         <span class="card-family fam-geometric">Quasicrystal</span>
@@ -442,7 +449,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-penrose-staircase.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-penrose-staircase.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Penrose Staircase</div>
         <span class="card-family fam-perceptual">Perceptual Illusion</span>
@@ -450,7 +457,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-percolation-lattice.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-percolation-lattice.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Percolation Lattice</div>
         <span class="card-family fam-statistical">Statistical Physics</span>
@@ -458,7 +465,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-predator-boids.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-predator-boids.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Predator Boids</div>
         <span class="card-family fam-biological">Swarm / Emergence</span>
@@ -466,7 +473,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-quantum-interference.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-quantum-interference.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Quantum Interference</div>
         <span class="card-family fam-quantum">Quantum</span>
@@ -474,7 +481,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-reaction-diffusion.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-reaction-diffusion.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Reaction Diffusion</div>
         <span class="card-family fam-biological">Turing Pattern</span>
@@ -482,7 +489,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-schrodinger-density.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-schrodinger-density.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Schrodinger Density</div>
         <span class="card-family fam-quantum">Quantum</span>
@@ -490,7 +497,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-stepping-feet.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-stepping-feet.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Stepping Feet</div>
         <span class="card-family fam-perceptual">Perceptual Illusion</span>
@@ -498,7 +505,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-stochastic-l-system.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-stochastic-l-system.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Stochastic L-System</div>
         <span class="card-family fam-biological">Biological Growth</span>
@@ -506,7 +513,7 @@ footer a:hover { text-decoration: underline; }
     </a>
 
     <a class="artifact-card" href="/dreams/0xAA-voronoi-relaxation.html">
-      <div class="card-preview"></div>
+      <div class="card-preview"><iframe src="/dreams/0xAA-voronoi-relaxation.html" loading="lazy" tabindex="-1"></iframe></div>
       <div class="card-body">
         <div class="card-title">Voronoi Relaxation</div>
         <span class="card-family fam-geometric">Geometric / Lloyd</span>
@@ -526,7 +533,7 @@ footer a:hover { text-decoration: underline; }
 <!-- FOOTER -->
 <footer>
   <div class="footer-brand"><span class="s">//</span>SideLineLabs<span class="s">//</span></div>
-  <p><a href="/gallery">The Forge</a> &middot; <a href="/forge2">The Forge&#xB2;</a> &middot; <a href="/gemini-sessions">Gemini Sessions</a> &middot; <a href="/">Home</a></p>
+  <p><a href="/forge1">The Forge</a> &middot; <a href="/forge2">The Forge&#xB2;</a> &middot; <a href="/forge4">The Forge&#x2074;</a> &middot; <a href="/forge5">The Forge&#x2075;</a> &middot; <a href="/gemini-sessions">Gemini Sessions</a> &middot; <a href="/">Home</a></p>
   <p style="margin-top:2rem; font-size:0.7rem; color:var(--graph);">&copy; 2026 SideLineLabs LLC &middot; Colorado Springs, CO</p>
 </footer>
 
