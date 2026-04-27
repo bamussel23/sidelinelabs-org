@@ -59,11 +59,19 @@ nav a {
   color: var(--white); text-decoration:none;
 }
 nav a .s { color: var(--green); }
+nav .nav-right {
+  display: flex; align-items: center; gap: 1.25rem;
+}
 nav .back {
   font-family: var(--body); font-size:0.8rem; color: var(--mid);
   text-decoration:none; transition: color 0.2s;
 }
 nav .back:hover { color: var(--orange); }
+nav .sibling {
+  font-family: var(--body); font-size:0.8rem; color: var(--mid);
+  text-decoration:none; transition: color 0.2s;
+}
+nav .sibling:hover { color: var(--cyan); }
 
 /* HERO */
 .hero {
@@ -284,7 +292,10 @@ footer a:hover { text-decoration: underline; }
 
 <nav>
   <a href="/"><span class="s">//</span>SideLineLabs<span class="s">//</span></a>
-  <a href="/gemini-sessions" class="back">&larr; Gemini Sessions</a>
+  <div class="nav-right">
+    <a href="/gemini-sessions" class="back">&larr; Gemini Sessions</a>
+    <a href="/forge2" class="sibling">Forge&#xB2; &rarr;</a>
+  </div>
 </nav>
 
 <!-- HERO -->
@@ -585,7 +596,7 @@ and the universe does not have an arrow of time.</span>
 <!-- FOOTER -->
 <footer>
   <div class="footer-brand"><span class="s">//</span>SideLineLabs<span class="s">//</span></div>
-  <p><a href="/atlas">Session XIII</a> &middot; <a href="/gemini-sessions">Gemini Sessions</a> &middot; <a href="/">Home</a></p>
+  <p><a href="/forge2">The Forge&#xB2;</a> &middot; <a href="/forge3">The Forge&#xB3;</a> &middot; <a href="/forge4">The Forge&#x2074;</a> &middot; <a href="/forge5">The Forge&#x2075;</a> &middot; <a href="/atlas">Session XIII</a> &middot; <a href="/gemini-sessions">Gemini Sessions</a> &middot; <a href="/">Home</a></p>
   <p style="margin-top:2rem; font-size:0.7rem; color:var(--graph);">&copy; 2026 SideLineLabs LLC &middot; Colorado Springs, CO</p>
 </footer>
 

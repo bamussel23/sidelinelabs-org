@@ -150,14 +150,14 @@ nav .sibling:hover { color: var(--pink); }
   background: linear-gradient(135deg, #00D4FF, #00FF88);
 }
 /* Family-specific gradients for forge5 */
-.fam-architecture + .card-preview { background: linear-gradient(135deg, #00D4FF, #7B2FFF) !important; }
-.fam-aquatic      + .card-preview { background: linear-gradient(135deg, #0088CC, #00D4FF) !important; }
-.fam-celestial    + .card-preview { background: linear-gradient(135deg, #7B2FFF, #FF3366) !important; }
-.fam-industrial   + .card-preview { background: linear-gradient(135deg, #FF8800, #FF3366) !important; }
-.fam-door         + .card-preview { background: linear-gradient(135deg, #FF3366, #7B2FFF) !important; }
-.fam-botanical    + .card-preview { background: linear-gradient(135deg, #00FF88, #FF8800) !important; }
-.fam-index        + .card-preview { background: linear-gradient(135deg, #6B6B6B, #3D3D3D) !important; }
-.fam-entropy      + .card-preview { background: linear-gradient(135deg, #888, #6B6B6B) !important; }
+.artifact-card:has(.fam-architecture) .card-preview { background: linear-gradient(135deg, #00D4FF, #7B2FFF) !important; }
+.artifact-card:has(.fam-aquatic) .card-preview { background: linear-gradient(135deg, #0088CC, #00D4FF) !important; }
+.artifact-card:has(.fam-celestial) .card-preview { background: linear-gradient(135deg, #7B2FFF, #FF3366) !important; }
+.artifact-card:has(.fam-industrial) .card-preview { background: linear-gradient(135deg, #FF8800, #FF3366) !important; }
+.artifact-card:has(.fam-door) .card-preview { background: linear-gradient(135deg, #FF3366, #7B2FFF) !important; }
+.artifact-card:has(.fam-botanical) .card-preview { background: linear-gradient(135deg, #00FF88, #FF8800) !important; }
+.artifact-card:has(.fam-index) .card-preview { background: linear-gradient(135deg, #6B6B6B, #3D3D3D) !important; }
+.artifact-card:has(.fam-entropy) .card-preview { background: linear-gradient(135deg, #888, #6B6B6B) !important; }
 .card-body {
   padding: 1rem 1.25rem 1.25rem;
   flex: 1; display: flex; flex-direction: column; gap: 0.4rem;
@@ -204,7 +204,7 @@ footer a:hover { text-decoration: underline; }
 <nav>
   <a href="/"><span class="s">//</span>SideLineLabs<span class="s">//</span></a>
   <div class="nav-right">
-    <a href="/gallery" class="back">&larr; The Forge</a>
+    <a href="/forge1" class="back">&larr; The Forge</a>
     <a href="/forge2" class="back">&larr; Forge&#xB2;</a>
     <a href="/forge3" class="back">&larr; Forge&#xB3;</a>
     <a href="/forge4" class="sibling">&larr; Forge&#x2074;</a>
@@ -495,7 +495,7 @@ footer a:hover { text-decoration: underline; }
 <!-- FOOTER -->
 <footer>
   <div class="footer-brand"><span class="s">//</span>SideLineLabs<span class="s">//</span></div>
-  <p><a href="/gallery">The Forge</a> &middot; <a href="/forge2">The Forge&#xB2;</a> &middot; <a href="/forge3">The Forge&#xB3;</a> &middot; <a href="/forge4">The Forge&#x2074;</a> &middot; <a href="/">Home</a></p>
+  <p><a href="/forge1">The Forge</a> &middot; <a href="/forge2">The Forge&#xB2;</a> &middot; <a href="/forge3">The Forge&#xB3;</a> &middot; <a href="/forge4">The Forge&#x2074;</a> &middot; <a href="/gemini-sessions">Gemini Sessions</a> &middot; <a href="/">Home</a></p>
   <p style="margin-top:2rem; font-size:0.7rem; color:var(--graph);">&copy; 2026 SideLineLabs LLC &middot; Colorado Springs, CO</p>
 </footer>
 
