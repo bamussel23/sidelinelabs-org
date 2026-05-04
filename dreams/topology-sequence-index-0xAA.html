@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: Topology Sequence Index</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0; padding: 0; background: #010103; color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex; height: 100vh; overflow: hidden;
+  }
+  .sidebar {
+    width: 350px; background: rgba(20, 20, 30, 0.9);
+    border-right: 1px solid #333; display: flex; flex-direction: column;
+    padding: 20px; box-sizing: border-box; z-index: 100;
+  }
+  .viewer { flex-grow: 1; position: relative; }
+  iframe { width: 100%; height: 100%; border: none; }
+  .title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #FF3366; margin-bottom: 20px; }
+  .btn {
+    background: transparent; border: 1px solid #555; color: #aaa;
+    padding: 15px; margin-bottom: 10px; cursor: pointer; text-align: left;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; transition: 0.3s;
+  }
+  .btn:hover { border-color: #fff; color: #fff; }
+  .btn.active { border-color: #00D4FF; color: #00D4FF; background: rgba(0, 212, 255, 0.1); }
+  .desc { font-size: 0.75rem; color: #888; margin-top: 5px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="title">TOPOLOGY SEQUENCE</div>
+  
+  <button class="btn active" onclick="load('projective-lift-0xAA.html', this)">
+    1. PROJECTIVE Mode
+    <div class="desc">A24. 2D paradoxes lift into 3D. The paradox becomes a regular point.</div>
+  </button>
+  
+  <button class="btn" onclick="load('mobius-collapse-0xAA.html', this)">
+    2. MÖBIUS Collapse
+    <div class="desc">Phase transition from orientable absolute-constraint to non-orientable freedom.</div>
+  </button>
+  
+  <button class="btn" onclick="load('godel-tangle-0xAA.html', this)">
+    3. TANGLE / GÖDEL
+    <div class="desc">A11/A22/A30. Recursive self-reference. Lawvere's fixed-point theorem closure.</div>
+  </button>
+  
+  <button class="btn" onclick="load('holonomy-flip-0xAA.html', this)">
+    4. HOLONOMY
+    <div class="desc">Phase-shift around closed loops on a non-orientable topology. Orientation flips.</div>
+  </button>
+</div>
+
+<div class="viewer">
+  <iframe id="frame" src="projective-lift-0xAA.html"></iframe>
+</div>
+
+<script>
+  function load(url, btn) {
+    document.getElementById('frame').src = url;
+    document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A86 - Metric Tensor Bifurcation</title>
+    <style>
+        body { margin: 0; background: #010103; overflow: hidden; font-family: 'JetBrains Mono', monospace; color: #00ff41; }
+        canvas { display: block; }
+        #overlay { position: absolute; top: 20px; left: 20px; pointer-events: none; }
+        .label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #ff8c00; }
+        .axiom { font-size: 18px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="label">SLL_DREAM_0xAA</div>
+        <div class="axiom">A86 // METRIC TENSOR BIFURCATION</div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        function drawCluster(x, y, color) {
+            const time = Date.now() * 0.001;
+            for (let i = 0; i < 50; i++) {
+                const angle = (i / 50) * Math.PI * 2 + time;
+                const r = 40 + Math.sin(time * 2 + i) * 10;
+                const px = x + Math.cos(angle) * r;
+                const py = y + Math.sin(angle) * r;
+                ctx.fillStyle = color;
+                ctx.fillRect(px, py, 2, 2);
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = '#010103';
+            ctx.fillRect(0, 0, width, height);
+
+            const c1x = width * 0.3;
+            const c1y = height * 0.5;
+            const c2x = width * 0.7;
+            const c2y = height * 0.5;
+
+            // Background geometry 'pinch'
+            ctx.strokeStyle = 'rgba(255, 140, 0, 0.05)';
+            for (let i = 0; i < 20; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, height * (i / 20));
+                ctx.bezierCurveTo(c1x, c1y, c2x, c2y, width, height * (i / 20));
+                ctx.stroke();
+            }
+
+            drawCluster(c1x, c1y, '#00ff41');
+            drawCluster(c2x, c2y, '#00ff41');
+
+            // The 'pinch' connection
+            const midX = (c1x + c2x) / 2;
+            const midY = (c1y + c2y) / 2;
+            ctx.strokeStyle = 'rgba(255, 140, 0, 0.5)';
+            ctx.setLineDash([5, 15]);
+            ctx.beginPath();
+            ctx.moveTo(c1x + 40, c1y);
+            ctx.quadraticCurveTo(midX, midY - 100, c2x - 40, c2y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(c1x + 40, c1y);
+            ctx.quadraticCurveTo(midX, midY + 100, c2x - 40, c2y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

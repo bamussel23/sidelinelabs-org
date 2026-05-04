@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        .label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="label">A62: ORTHOGONAL DUALITY</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        function loop(t) {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0,0,w,h);
+            
+            ctx.strokeStyle = '#0ff';
+            for(let i=0; i<w; i+=40) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0); ctx.lineTo(i, h);
+                ctx.globalAlpha = Math.sin(t*0.001 + i*0.01) * 0.5 + 0.5;
+                ctx.stroke();
+            }
+            
+            ctx.strokeStyle = '#f0f';
+            for(let i=0; i<h; i+=40) {
+                ctx.beginPath();
+                ctx.moveTo(0, i); ctx.lineTo(w, i);
+                ctx.globalAlpha = Math.cos(t*0.001 + i*0.01) * 0.5 + 0.5;
+                ctx.stroke();
+            }
+            requestAnimationFrame(loop);
+        }
+        loop(0);
+    </script>
+</body>
+</html>

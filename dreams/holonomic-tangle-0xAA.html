@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: Holonomic Tangle</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #010103;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  .hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #7B2FFF;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+    text-shadow: 0 0 10px rgba(123, 47, 255, 0.5);
+  }
+  .subtitle {
+    font-size: 0.8rem;
+    color: #00D4FF;
+    margin-bottom: 15px;
+  }
+  .telemetry {
+    font-size: 0.7rem;
+    color: #FF3366;
+    line-height: 1.5;
+    background: rgba(0,0,0,0.5);
+    padding: 10px;
+    border-left: 2px solid #FF3366;
+  }
+  .telemetry-val {
+    color: #fff;
+  }
+  .hud-right {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    text-align: right;
+    pointer-events: none;
+  }
+  .control-code {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: rgba(0, 212, 255, 0.2);
+  }
+  .hud-bottom-left {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    pointer-events: none;
+    max-width: 400px;
+  }
+  .transition-label {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #00FF88;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .active-modes {
+    font-size: 0.75rem;
+    color: #aaa;
+    line-height: 1.6;
+    background: rgba(0,0,0,0.6);
+    padding: 10px;
+    border-left: 2px solid #00FF88;
+  }
+  .live-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #7B2FFF;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0.4; }
+    100% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="title"><span class="live-indicator"></span>Holonomic Tangle</div>
+  <div class="subtitle">0xAA TOPOLOGY: PROJECTIVE / MÖBIUS COLLAPSE / TANGLE</div>
+  <div class="telemetry" id="telemetry">
+    A24_Lift (Dimension): <span class="telemetry-val" id="lift-val">0.00</span><br>
+    Self-Reference (Tangle): <span class="telemetry-val" id="tangle-val">0.00</span><br>
+    Phase-Shift (Holonomy): <span class="telemetry-val" id="phase-val">0.00</span><br>
+    Orientation Flip: <span class="telemetry-val" id="flip-val">FALSE</span>
+  </div>
+</div>
+
+<div class="hud-right">
+  <div class="control-code">0xAA</div>
+</div>
+
+<div class="hud-bottom-left">
+  <div class="transition-label" id="trans-label">RECURSIVE BOUNDARY</div>
+  <div class="active-modes">
+    <strong>A24:</strong> Exceptions Are Dimensional Artifacts<br>
+    <strong>A11:</strong> Gödel's Provability Boundary<br>
+    <strong>A30:</strong> Impossibility Ring Closure<br>
+    <span style="color:#00FF88">>> 2D Paradox → 3D Lift</span>
+  </div>
+</div>
+
+<canvas id="dreamCanvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('dreamCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  let width, height, cx, cy;
+  
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    cx = width / 2;
+    cy = height / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let time = 0;
+  let holonomyPhase = 0;
+  
+  // 3D rotation angles
+  let rx = 0;
+  let ry = 0;
+  let rz = 0;
+
+  // Parameters for the parametric surface
+  const numU = 100; // Resolution around the strip
+  const numV = 20;  // Resolution across the strip
+  
+  // Generates the geometry for a non-orientable surface 
+  // Morphs from a Möbius strip into a self-intersecting Klein-like tangle
+  function generateGeometry(tangleFactor, liftFactor) {
+      const points = [];
+      const R = 150; // Major radius
+      
+      for (let i = 0; i < numU; i++) {
+          let u = (i / numU) * Math.PI * 2;
+          for (let j = 0; j < numV; j++) {
+              let v = (j / (numV - 1) - 0.5) * 100; // Width of the strip
+              
+              // Base Möbius strip
+              // x = (R + v * cos(u/2)) * cos(u)
+              // y = (R + v * cos(u/2)) * sin(u)
+              // z = v * sin(u/2)
+              
+              // Add TANGLE / GÖDEL recursion (Lawvere's fixed point deformation)
+              // The surface twists and folds back into itself based on the tangle factor
+              let twist = u / 2 + (tangleFactor * Math.sin(u * 3 + time));
+              
+              // Projective Lift (A24) - Lifts the 2D self-intersection into 3D, 
+              // creating a Klein-bottle like projection
+              let rMod = R + v * Math.cos(twist) + (liftFactor * 50 * Math.sin(v * 0.1 + time));
+              
+              let x = rMod * Math.cos(u) * (1 + tangleFactor * 0.2 * Math.sin(v * 0.05));
+              let y = rMod * Math.sin(u);
+              let z = v * Math.sin(twist) + (liftFactor * 100 * Math.cos(u * 2));
+              
+              points.push({x, y, z, u, v});
+          }
+      }
+      return points;
+  }
+
+  function project3D(x, y, z, rx, ry, rz) {
+      // Rotate Y
+      let x1 = x * Math.cos(ry) - z * Math.sin(ry);
+      let z1 = z * Math.cos(ry) + x * Math.sin(ry);
+      // Rotate X
+      let y2 = y * Math.cos(rx) - z1 * Math.sin(rx);
+      let z2 = z1 * Math.cos(rx) + y * Math.sin(rx);
+      // Rotate Z
+      let x3 = x1 * Math.cos(rz) - y2 * Math.sin(rz);
+      let y3 = y2 * Math.cos(rz) + x1 * Math.sin(rz);
+
+      // Perspective projection
+      const perspective = 800;
+      const distance = 500;
+      const p = perspective / (distance - z2);
+
+      return {
+          x: cx + x3 * p,
+          y: cy + y3 * p,
+          scale: p,
+          z: z2 // for depth sorting
+      };
+  }
+
+  function loop() {
+      // Deep fade for phantom trails
+      ctx.fillStyle = 'rgba(1, 1, 3, 0.1)';
+      ctx.fillRect(0, 0, width, height);
+
+      time += 0.02;
+      
+      // Oscillating parameters to simulate the phase shift (Möbius Collapse)
+      // Tangle goes from 0 (clean Möbius) to 1 (chaotic recursive fold)
+      const tangleFactor = (Math.sin(time * 0.5) + 1) / 2;
+      
+      // Lift factor simulates the 2D -> 3D exception artifact (A24)
+      const liftFactor = (Math.cos(time * 0.3) + 1) / 2;
+      
+      // Holonomy phase - accumulating topological rotation
+      holonomyPhase += 0.01 * (1 + tangleFactor);
+      const isFlipped = Math.cos(holonomyPhase) < 0;
+
+      // Rotation
+      rx = time * 0.3;
+      ry = time * 0.4;
+      rz = Math.sin(time * 0.2) * 0.5;
+
+      const geometry = generateGeometry(tangleFactor, liftFactor);
+      
+      // Project points
+      const projected = geometry.map(pt => {
+          const proj = project3D(pt.x, pt.y, pt.z, rx, ry, rz);
+          return { ...proj, u: pt.u, v: pt.v };
+      });
+      
+      // Sort by depth (painters algorithm for dots)
+      projected.sort((a, b) => a.z - b.z);
+
+      // Render the point cloud / wireframe
+      for (let i = 0; i < projected.length; i++) {
+          const pt = projected[i];
+          
+          if (pt.scale < 0) continue; // Behind camera
+
+          // Color shifts based on orientation flip (Holonomy) and position on the strip
+          const hue = isFlipped ? 
+              180 + (pt.u / (Math.PI * 2)) * 60 : // Cyans / Blues
+              270 + (pt.u / (Math.PI * 2)) * 60;  // Purples / Pinks
+              
+          const saturation = 80 + tangleFactor * 20;
+          const lightness = 50 + liftFactor * 30;
+          
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 1.5 * pt.scale, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${hue}, ${saturation}%, ${lightness}%, ${0.5 * pt.scale})`;
+          ctx.fill();
+      }
+
+      // Update Telemetry HUD
+      document.getElementById('lift-val').innerText = liftFactor.toFixed(4);
+      document.getElementById('tangle-val').innerText = tangleFactor.toFixed(4);
+      document.getElementById('phase-val').innerText = holonomyPhase.toFixed(2);
+      
+      const flipSpan = document.getElementById('flip-val');
+      flipSpan.innerText = isFlipped ? "TRUE (INVERTED)" : "FALSE (NORMAL)";
+      flipSpan.style.color = isFlipped ? "#00D4FF" : "#FF3366";
+
+      requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+
+</body>
+</html>

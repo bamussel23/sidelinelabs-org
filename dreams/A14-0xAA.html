@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        #label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div id="label">AOP Axiom A14: Constraint Propagation</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const nodes = [];
+        for(let i=0; i<20; i++) nodes.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height});
+        
+        let t = 0;
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = '#ff0';
+            nodes.forEach((n, i) => {
+                let next = nodes[(i + 1) % nodes.length];
+                let progress = (t * 0.01 + i * 0.1) % 1;
+                
+                ctx.beginPath();
+                ctx.moveTo(n.x, n.y);
+                ctx.lineTo(n.x + (next.x - n.x) * progress, n.y + (next.y - n.y) * progress);
+                ctx.stroke();
+            });
+            
+            t++;
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

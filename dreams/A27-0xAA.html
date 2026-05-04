@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AOP A27 - Structure/Repetition Orthogonality</title>
+    <style>
+        body { margin: 0; background: #050505; color: #00ff41; font-family: 'Courier New', Courier, monospace; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+        header { padding: 10px 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; background: #0a0a0a; }
+        .logo { font-weight: bold; letter-spacing: 2px; color: #fff; }
+        .title { font-size: 14px; opacity: 0.8; }
+        main { flex: 1; position: relative; overflow: hidden; }
+        canvas { display: block; }
+        .overlay { position: absolute; bottom: 20px; left: 20px; max-width: 300px; background: rgba(0,0,0,0.8); padding: 15px; border-left: 3px solid #00ff41; pointer-events: none; }
+        .axiom-id { font-size: 24px; font-weight: bold; margin-bottom: 5px; }
+        .description { font-size: 12px; line-height: 1.4; color: #888; }
+        .metrics { position: absolute; top: 20px; right: 20px; font-size: 10px; color: #444; text-align: right; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">SLL // 0xAA DREAM</div>
+        <div class="title">Structure/Repetition Orthogonality</div>
+        <div class="status">MODE: HARD GLASS</div>
+    </header>
+    <main>
+        <canvas id="canvas"></canvas>
+        <div class="overlay">
+            <div class="axiom-id">A27</div>
+            <div class="description">Grid vs Spiral overlap. Pattern divergence.</div>
+        </div>
+        <div class="metrics" id="metrics"></div>
+    </main>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const metrics = document.getElementById('metrics');
+        
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight - 50;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        
+function animate() {
+    ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, width, height);
+    
+    // Grid (Structure)
+    ctx.strokeStyle = 'rgba(0, 255, 65, 0.2)';
+    for(let i=0; i<width; i+=40) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, height); ctx.stroke();
+    }
+    for(let i=0; i<height; i+=40) {
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(width, i); ctx.stroke();
+    }
+    
+    // Spiral (Repetition)
+    ctx.strokeStyle = '#fff';
+    ctx.beginPath();
+    let time = Date.now() / 1000;
+    for(let i=0; i<200; i++) {
+        let ang = i * 0.1 + time;
+        let r = i * 2;
+        ctx.lineTo(width/2 + Math.cos(ang)*r, height/2 + Math.sin(ang)*r);
+    }
+    ctx.stroke();
+    requestAnimationFrame(animate);
+}
+animate();
+
+        
+        function updateMetrics() {
+            metrics.innerHTML = `FPS: ${Math.round(1000/16)}<br>TOPOLOGY: BIFURCATED<br>Z3_SAT: TRUE<br>TIMESTAMP: ${new Date().toISOString()}`;
+        }
+        setInterval(updateMetrics, 1000);
+    </script>
+</body>
+</html>

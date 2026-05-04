@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A91 - Homomorphic Branchless Routing (Cipher-Compute)</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #010103;
+            color: #00ff00;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        canvas {
+            display: block;
+        }
+        .overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border: 1px solid #333;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 12px;
+        }
+        .id { color: #ff6600; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="overlay">
+        <span class="id">A91</span> // Homomorphic Branchless Routing (Cipher-Compute)<br>
+        [MODE: 0xAA DREAM] // [κ: 1.0]
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        
+        let dots = [];
+        function update() {
+            if(dots.length < 50) dots.push({x: Math.random()*width, y: Math.random()*height, c: Math.random()*255});
+        }
+        function draw() {
+            ctx.fillStyle = 'rgba(1, 1, 3, 0.1)';
+            ctx.fillRect(0, 0, width, height);
+            dots.forEach(d => {
+                ctx.fillStyle = `rgb(0, ${d.c}, 0)`;
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, 3, 0, Math.PI*2);
+                ctx.fill();
+            });
+        }
+    
+
+        function animate() {
+            update();
+            draw();
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

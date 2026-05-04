@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        #label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div id="label">AOP Axiom A6: Evolutionary Context</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const nodes = [{x: 100, y: 100, path: []}];
+        
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            nodes.forEach(n => {
+                n.x += (Math.random() - 0.5) * 10;
+                n.y += (Math.random() - 0.5) * 10;
+                n.path.push({x: n.x, y: n.y});
+                if(n.path.length > 100) n.path.shift();
+                
+                ctx.strokeStyle = '#555';
+                ctx.beginPath();
+                n.path.forEach((p, i) => {
+                    if(i === 0) ctx.moveTo(p.x, p.y);
+                    else ctx.lineTo(p.x, p.y);
+                });
+                ctx.stroke();
+                
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            if(Math.random() < 0.01 && nodes.length < 10) {
+                let parent = nodes[Math.floor(Math.random() * nodes.length)];
+                nodes.push({x: parent.x, y: parent.y, path: []});
+            }
+            
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

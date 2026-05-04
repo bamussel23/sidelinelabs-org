@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AOP Dream: A37 - Self-Reference Duality</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            color: #0ff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            display: block;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            pointer-events: none;
+            border-left: 2px solid #0ff;
+            padding-left: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 12px;
+        }
+        #hud span {
+            color: #fff;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div id="hud">
+        [AOP_AXIOM_A37]<br>
+        <span>Self-Reference Duality</span><br>
+        MODE: 0xAA_DREAM<br>
+        STATUS: CRYSTALLIZED
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        
+        function drawFrame(x, y, size, depth) {
+            if(depth <= 0) return;
+            ctx.strokeStyle = depth % 2 === 0 ? '#0ff' : '#fff';
+            ctx.strokeRect(x, y, size, size);
+            drawFrame(x + size*0.1, y + size*0.1, size*0.8, depth-1);
+        }
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, width, height);
+            drawFrame(width/2 - 200, height/2 - 200, 400, 10 + Math.sin(Date.now()*0.001)*5);
+            requestAnimationFrame(draw);
+        }
+        draw();
+    
+    </script>
+</body>
+</html>

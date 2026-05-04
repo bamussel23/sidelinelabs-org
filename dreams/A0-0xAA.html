@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        #label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div id="label">AOP Axiom A0: Explicit Abstention</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let ripple = 0;
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(canvas.width/2, canvas.height/2, 100 + Math.sin(ripple) * 10, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // Rejection lines
+            for(let i=0; i<8; i++) {
+                let angle = (i / 8) * Math.PI * 2 + ripple;
+                ctx.beginPath();
+                ctx.moveTo(canvas.width/2 + Math.cos(angle) * 120, canvas.height/2 + Math.sin(angle) * 120);
+                ctx.lineTo(canvas.width/2 + Math.cos(angle) * 200, canvas.height/2 + Math.sin(angle) * 200);
+                ctx.stroke();
+            }
+            
+            ripple += 0.05;
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

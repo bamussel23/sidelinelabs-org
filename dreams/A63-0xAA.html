@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        .label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="label">A63: ZENO DIMENSIONALITY</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        function loop(t) {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0,0,w,h);
+            
+            let x = 0;
+            let step = w / 2;
+            for(let i=0; i<20; i++) {
+                ctx.fillStyle = i % 2 === 0 ? '#333' : '#111';
+                ctx.fillRect(x, 0, step, h);
+                x += step;
+                step /= 2;
+            }
+            requestAnimationFrame(loop);
+        }
+        loop(0);
+    </script>
+</body>
+</html>

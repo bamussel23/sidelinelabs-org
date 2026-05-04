@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: Void Notation</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #010103;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  .hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #444455;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 5px;
+    text-shadow: 0 0 10px rgba(100, 100, 120, 0.5);
+  }
+  .subtitle {
+    font-size: 0.9rem;
+    color: #7B2FFF;
+    margin-bottom: 15px;
+    letter-spacing: 0.1em;
+  }
+  .telemetry {
+    font-size: 0.75rem;
+    color: #666;
+    line-height: 1.8;
+    background: rgba(0,0,0,0.8);
+    padding: 15px;
+    border-left: 2px solid #444455;
+    backdrop-filter: blur(5px);
+    width: 280px;
+  }
+  .telemetry-val {
+    color: #999;
+    float: right;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .hud-right {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    text-align: right;
+    pointer-events: none;
+  }
+  .control-code {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: rgba(123, 47, 255, 0.1);
+  }
+  .live-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #444455;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: blink 0.5s step-end infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="title"><span class="live-indicator"></span>VOID NOTATION</div>
+  <div class="subtitle">ZERO DOMAIN WORDS / PURE STRUCTURE</div>
+  <div class="telemetry">
+    Semantic Content: <span class="telemetry-val" style="color:#FF3366">0.00%</span><br>
+    Syntactic Density: <span class="telemetry-val" id="density-val" style="color:#00FF88">100.00%</span><br>
+    Axiom A22: <span class="telemetry-val" style="color:#7B2FFF">Irreducible</span><br>
+    <br>
+    Translation Matrix: <span class="telemetry-val">OFFLINE</span><br>
+    Lattice Collapse: <span class="telemetry-val" id="collapse-val">0.000</span>
+  </div>
+</div>
+
+<div class="hud-right">
+  <div class="control-code">0xAA</div>
+</div>
+
+<canvas id="dreamCanvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('dreamCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  let width, height, cx, cy;
+  
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    cx = width / 2;
+    cy = height / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let time = 0;
+
+  // Abstract glyph generator
+  function drawGlyph(ctx, x, y, size, seed, activity) {
+      ctx.save();
+      ctx.translate(x, y);
+      
+      // The "void" color palette: dark purples, slate greys, stark whites
+      ctx.strokeStyle = `hsla(${260 + (seed % 40)}, ${20 + activity*40}%, ${40 + activity*40}%, ${0.3 + activity*0.7})`;
+      ctx.lineWidth = 1 + activity * 1.5;
+      ctx.lineCap = 'square';
+      ctx.lineJoin = 'miter';
+      
+      ctx.beginPath();
+      
+      // Random walk within a bounding box to create an alien character
+      let px = 0, py = 0;
+      const steps = 4 + Math.floor(seed % 5) + Math.floor(activity * 3);
+      
+      for(let i=0; i<steps; i++) {
+          // Deterministic pseudo-random based on seed, time, and step
+          let angle = ((seed * i * 17.3 + time * 2) % (Math.PI * 2));
+          
+          // Snap to 45 degree increments for a structural/machinic look
+          angle = Math.round(angle / (Math.PI/4)) * (Math.PI/4);
+          
+          let dist = (seed * i * 7.1 % size);
+          
+          px += Math.cos(angle) * dist;
+          py += Math.sin(angle) * dist;
+          
+          // Keep within bounds
+          px = Math.max(-size, Math.min(size, px));
+          py = Math.max(-size, Math.min(size, py));
+          
+          if(i===0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+          
+          // Sometimes add a dot or branching
+          if((seed * i) % 7 < 2) {
+              ctx.moveTo(px, py);
+              ctx.arc(px, py, 1.5, 0, Math.PI*2);
+              ctx.moveTo(px, py);
+          }
+      }
+      
+      ctx.stroke();
+      ctx.restore();
+  }
+
+  // A flowing lattice of abstract geometric syntax
+  const cols = 40;
+  const rows = 25;
+  const spacing = 40;
+
+  function loop() {
+      // Very slow fade to leave ghost traces of the syntax
+      ctx.fillStyle = 'rgba(1, 1, 3, 0.08)';
+      ctx.fillRect(0, 0, width, height);
+
+      time += 0.05;
+      
+      let collapse = (Math.sin(time * 0.2) + 1) / 2;
+      document.getElementById('collapse-val').innerText = collapse.toFixed(3);
+      
+      // Shift origin to center the block of text
+      const startX = cx - (cols * spacing) / 2;
+      const startY = cy - (rows * spacing) / 2;
+      
+      for(let r=0; r<rows; r++) {
+          for(let c=0; c<cols; c++) {
+              
+              // Seed for this specific glyph position
+              let seed = r * cols + c;
+              
+              // Determine if this part of the lattice is "active" or "writing"
+              let activity = Math.pow((Math.sin(c * 0.1 - time * 2) + Math.cos(r * 0.1 + time * 1.5)) * 0.5 + 0.5, 3);
+              
+              // Distortion field based on lattice collapse
+              let distToCenter = Math.sqrt(Math.pow(c - cols/2, 2) + Math.pow(r - rows/2, 2));
+              let wave = Math.sin(distToCenter * 0.5 - time * 3) * collapse * 20;
+              
+              let x = startX + c * spacing + wave;
+              let y = startY + r * spacing + wave;
+              
+              // Only draw if relatively active, creates a flowing reading/writing effect
+              if (activity > 0.1) {
+                  drawGlyph(ctx, x, y, 15, seed, activity);
+              }
+          }
+      }
+      
+      // Draw a scanning cursor line across the void text
+      const scanY = startY + ((time * 30) % (rows * spacing));
+      ctx.beginPath();
+      ctx.moveTo(0, scanY);
+      ctx.lineTo(width, scanY);
+      ctx.strokeStyle = `rgba(123, 47, 255, ${0.1 + collapse*0.2})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+
+</body>
+</html>

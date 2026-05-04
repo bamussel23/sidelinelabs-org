@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #0f0; font-family: monospace; }
+        canvas { display: block; filter: blur(1px) contrast(1.2); }
+        .label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="label">A47: TOPOLOGICAL RESONANCE</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        let waves = [];
+        class Wave {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * w;
+                this.y = Math.random() * h;
+                this.r = 0;
+                this.maxR = 200 + Math.random() * 300;
+                this.life = 1;
+                this.speed = 0.5 + Math.random() * 1.5;
+            }
+            update() {
+                this.r += this.speed;
+                this.life -= 0.002;
+                if (this.life <= 0) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(0, 255, 255, ${this.life * 0.2})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        }
+
+        for(let i=0; i<30; i++) waves.push(new Wave());
+
+        function loop() {
+            ctx.fillStyle = 'rgba(0,0,0,0.05)';
+            ctx.fillRect(0, 0, w, h);
+            waves.forEach(w => { w.update(); w.draw(); });
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>

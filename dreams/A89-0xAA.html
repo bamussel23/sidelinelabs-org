@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A89 - Bulk Metric Consensus</title>
+    <style>
+        body { margin: 0; background: #010103; color: #00ff41; font-family: 'JetBrains Mono', monospace; overflow: hidden; }
+        canvas { display: block; }
+        #overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; pointer-events: none; text-align: center; }
+        .label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; }
+        .axiom { font-size: 14px; margin-top: 5px; color: #ff8c00; }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="label">A89 // 0xAA</div>
+        <div class="axiom">Bulk Metric Consensus</div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        const nodes = [];
+        const gridSize = 10;
+        const spacing = 60;
+
+        for (let x = -gridSize; x <= gridSize; x++) {
+            for (let y = -gridSize; y <= gridSize; y++) {
+                nodes.push({ x: x * spacing, y: y * spacing, baseZ: Math.random() * 20 });
+            }
+        }
+
+        let time = 0;
+
+        function draw() {
+            ctx.fillStyle = '#010103';
+            ctx.fillRect(0, 0, width, height);
+            
+            time += 0.01;
+            const centerX = width / 2;
+            const centerY = height / 2;
+
+            // Project 3D to 2D
+            const projected = nodes.map(n => {
+                const z = n.baseZ + Math.sin(time + (n.x + n.y) * 0.01) * 10;
+                const scale = 200 / (200 + z);
+                return {
+                    x: centerX + n.x * scale,
+                    y: centerY + n.y * scale,
+                    scale: scale,
+                    orig: n
+                };
+            });
+
+            // Draw grid lines (Light-minute synchrony)
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < projected.length; i++) {
+                const p = projected[i];
+                ctx.fillStyle = `rgba(0, 255, 65, ${p.scale * 0.5})`;
+                ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+
+                // Wormhole Arcs (5D Fold)
+                if (Math.random() < 0.005) {
+                    const target = projected[Math.floor(Math.random() * projected.length)];
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    const cpX = (p.x + target.x) / 2;
+                    const cpY = (p.y + target.y) / 2 - 100;
+                    ctx.quadraticCurveTo(cpX, cpY, target.x, target.y);
+                    ctx.strokeStyle = `rgba(255, 140, 0, ${p.scale * 0.3})`;
+                    ctx.stroke();
+                }
+            }
+
+            // Global pulse
+            const syncPulse = Math.sin(time * 2) * 0.5 + 0.5;
+            ctx.strokeStyle = `rgba(0, 255, 65, ${syncPulse * 0.1})`;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 150 + syncPulse * 50, 0, Math.PI * 2);
+            ctx.stroke();
+
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A88 - Irrational Lattice Projection</title>
+    <style>
+        body { margin: 0; background: #010103; color: #00ff41; font-family: 'JetBrains Mono', monospace; overflow: hidden; }
+        canvas { display: block; }
+        #overlay { position: absolute; bottom: 20px; left: 20px; z-index: 10; pointer-events: none; }
+        .label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; }
+        .axiom { font-size: 14px; margin-top: 5px; color: #ff8c00; }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="label">A88 // 0xAA</div>
+        <div class="axiom">Irrational Lattice Projection</div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        let count = 0;
+        const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+        let time = 0;
+
+        function draw() {
+            ctx.fillStyle = 'rgba(1, 1, 3, 0.05)';
+            ctx.fillRect(0, 0, width, height);
+            
+            time += 0.005;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            
+            // Hyperbolic Growth (Vogel Spiral)
+            const maxDots = 2000;
+            const dotsToDraw = Math.min(count, maxDots);
+            
+            for (let i = 0; i < dotsToDraw; i++) {
+                const angle = i * GOLDEN_ANGLE + time;
+                const radius = Math.sqrt(i) * 10;
+                
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius;
+                
+                const hue = (i * 0.1 + time * 10) % 360;
+                const opacity = 1 - (i / maxDots);
+                
+                ctx.fillStyle = i % 10 === 0 ? `rgba(255, 140, 0, ${opacity})` : `rgba(0, 255, 65, ${opacity})`;
+                ctx.beginPath();
+                ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Connect to siblings to show irrational lattice
+                if (i > 21 && i % 3 === 0) {
+                   const prevIdx = i - 21; // Fibonacci-ish jump
+                   const prevAngle = prevIdx * GOLDEN_ANGLE + time;
+                   const prevRadius = Math.sqrt(prevIdx) * 10;
+                   const px = centerX + Math.cos(prevAngle) * prevRadius;
+                   const py = centerY + Math.sin(prevAngle) * prevRadius;
+                   
+                   ctx.strokeStyle = `rgba(0, 255, 65, ${opacity * 0.2})`;
+                   ctx.beginPath();
+                   ctx.moveTo(x, y);
+                   ctx.lineTo(px, py);
+                   ctx.stroke();
+                }
+            }
+
+            if (count < maxDots) count += 2;
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        #label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div id="label">AOP Axiom A12: Self-Sensing</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // The Eye
+            let mx = canvas.width/2;
+            let my = canvas.height/2;
+            
+            ctx.strokeStyle = '#fff';
+            ctx.beginPath();
+            ctx.ellipse(mx, my, 100, 60, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(mx, my, 30, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // Looking at the "code"
+            ctx.fillStyle = '#0f0';
+            for(let i=0; i<10; i++) {
+                ctx.fillText("0x" + Math.floor(Math.random()*256).toString(16), 50, 50 + i*20);
+            }
+            
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

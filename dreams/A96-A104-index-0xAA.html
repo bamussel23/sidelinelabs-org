@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SLL DREAM INDEX // A96-A104</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500&display=swap');
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #010103; font-family: 'JetBrains Mono', monospace; color: #00fbfb; display: flex; overflow: hidden; }
+        .sidebar { width: 350px; height: 100%; border-right: 1px solid rgba(0, 251, 251, 0.2); display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); z-index: 100; }
+        h1 { font-size: 1.2rem; margin-bottom: 30px; letter-spacing: 2px; border-bottom: 1px solid #00fbfb; padding-bottom: 10px; }
+        .item { padding: 15px; margin-bottom: 10px; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; }
+        .item:hover { background: rgba(0, 251, 251, 0.1); border-color: rgba(0, 251, 251, 0.3); }
+        .item.active { background: rgba(0, 251, 251, 0.2); border-color: #00fbfb; }
+        .item-id { font-weight: 500; display: block; font-size: 0.9rem; margin-bottom: 5px; }
+        .item-name { font-size: 0.7rem; opacity: 0.6; }
+        .viewer { flex-grow: 1; height: 100%; position: relative; background: #000; }
+        iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h1>DREAM VAULT</h1>
+        <div id="items"></div>
+    </div>
+    <div class="viewer">
+        <iframe id="iframe" src=""></iframe>
+    </div>
+    <script>
+        const artifacts = [
+            { id: 'A96', name: 'Orthogonal Fiber Mapping', file: 'A96-0xAA.html' },
+            { id: 'A97', name: 'Holographic Entropy Shunt', file: 'A97-0xAA.html' },
+            { id: 'A98', name: 'Oracle Identity Mapping', file: 'A98-0xAA.html' },
+            { id: 'A99', name: 'Topological Compactification', file: 'A99-0xAA.html' },
+            { id: 'A100', name: 'Fiber Bundle Decomposition', file: 'A100-0xAA.html' },
+            { id: 'A101', name: 'Isodynamic Fibration', file: 'A101-0xAA.html' },
+            { id: 'A102', name: 'Model-Theoretic Ceiling', file: 'A102-0xAA.html' },
+            { id: 'A103', name: 'Mac Lane Bipartite Completeness', file: 'A103-0xAA.html' },
+            { id: 'A104', name: 'Idempotent Monadic Retraction', file: 'A104-0xAA.html' }
+        ];
+
+        const itemsContainer = document.getElementById('items');
+        const iframe = document.getElementById('iframe');
+
+        artifacts.forEach((art, index) => {
+            const div = document.createElement('div');
+            div.className = 'item';
+            div.innerHTML = `<span class="item-id">AXIOM ${art.id}</span><span class="item-name">${art.name}</span>`;
+            div.onclick = () => {
+                document.querySelectorAll('.item').forEach(i => i.classList.remove('active'));
+                div.classList.add('active');
+                iframe.src = art.file;
+            };
+            itemsContainer.appendChild(div);
+            if (index === 0) div.click();
+        });
+    </script>
+</body>
+</html>

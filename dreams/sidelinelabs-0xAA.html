@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: SideLineLabs</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #010103;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  .hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 5px;
+    text-shadow: 0 0 20px rgba(255, 136, 0, 0.8);
+  }
+  .title span {
+    color: #FF8800;
+  }
+  .subtitle {
+    font-size: 0.9rem;
+    color: #00D4FF;
+    margin-bottom: 15px;
+    letter-spacing: 0.1em;
+  }
+  .telemetry {
+    font-size: 0.75rem;
+    color: #aaa;
+    line-height: 1.8;
+    background: rgba(0,0,0,0.7);
+    padding: 15px;
+    border-left: 2px solid #FF8800;
+    backdrop-filter: blur(5px);
+    width: 280px;
+  }
+  .telemetry-val {
+    color: #fff;
+    float: right;
+    font-weight: bold;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .hud-right {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    text-align: right;
+    pointer-events: none;
+  }
+  .control-code {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: rgba(255, 136, 0, 0.1);
+  }
+  .agent-status {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    border-top: 1px solid #333;
+    padding-top: 5px;
+  }
+  .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="title">SIDELINE<span>LABS</span></div>
+  <div class="subtitle">MULTI-AGENT TOPOLOGICAL MESH</div>
+  <div class="telemetry">
+    Axiom A21: <span class="telemetry-val" style="color:#00FF88">Density → Order</span><br>
+    Axiom A14: <span class="telemetry-val" style="color:#00D4FF">Constraint Prop.</span><br>
+    Swarm Density (ρ): <span class="telemetry-val" id="density-val">0.000</span><br>
+    Mailbox Throughput: <span class="telemetry-val" id="mail-val">0</span> msgs/sec<br>
+    <div style="margin-top: 10px;">
+        <div class="agent-status"><span style="color:#00D4FF"><span class="dot" style="background:#00D4FF; box-shadow: 0 0 5px #00D4FF;"></span>CLAUDE</span> <span id="claude-val">META²</span></div>
+        <div class="agent-status"><span style="color:#00FF88"><span class="dot" style="background:#00FF88; box-shadow: 0 0 5px #00FF88;"></span>GEMINI</span> <span id="gemini-val">HARDEN</span></div>
+        <div class="agent-status"><span style="color:#FF8800"><span class="dot" style="background:#FF8800; box-shadow: 0 0 5px #FF8800;"></span>OLLAMA</span> <span id="ollama-val">BUILD</span></div>
+        <div class="agent-status"><span style="color:#7B2FFF"><span class="dot" style="background:#7B2FFF; box-shadow: 0 0 5px #7B2FFF;"></span>BRAIN</span> <span id="brain-val">SYNC</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="hud-right">
+  <div class="control-code">0xAA</div>
+</div>
+
+<canvas id="dreamCanvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('dreamCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  let width, height, cx, cy;
+  
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    cx = width / 2;
+    cy = height / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let time = 0;
+  let mailCount = 0;
+
+  // The SLL Swarm Nodes
+  const numNodes = 120;
+  const nodes = [];
+  
+  // Agent colors mapping
+  const agentColors = ['#00D4FF', '#00FF88', '#FF8800', '#7B2FFF', '#FF3366'];
+
+  for (let i = 0; i < numNodes; i++) {
+      nodes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 2,
+          baseX: 0,
+          baseY: 0,
+          color: agentColors[Math.floor(Math.random() * agentColors.length)],
+          size: Math.random() * 2 + 1,
+          angle: Math.random() * Math.PI * 2,
+          radius: Math.random() * 400 + 100,
+          speed: (Math.random() - 0.5) * 0.02
+      });
+  }
+
+  // Inter-agent Mail Packets
+  const packets = [];
+
+  function drawMobiusCore() {
+      // The central Möbius Router (The AOP Core)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(time * 0.2);
+      
+      // Outer containment ring
+      ctx.beginPath();
+      ctx.arc(0, 0, 80, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255, 136, 0, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      
+      // Inner glowing core
+      ctx.beginPath();
+      ctx.arc(0, 0, 30 + Math.sin(time*4)*5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowBlur = 30;
+      ctx.shadowColor = '#FF8800';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // The mathematical twist
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 2; i++) {
+          ctx.beginPath();
+          const offset = i * Math.PI + time;
+          for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.1) {
+              const r = 40 + Math.sin(a * 2 + time * 3) * 20;
+              const x = Math.cos(a + offset) * r;
+              const y = Math.sin(a) * r * 1.5;
+              if (a === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(255, 136, 0, ${0.6 + Math.sin(time*2+i)*0.4})`;
+          ctx.stroke();
+      }
+      ctx.restore();
+  }
+
+  function loop() {
+      // Trail effect
+      ctx.fillStyle = 'rgba(1, 1, 3, 0.15)';
+      ctx.fillRect(0, 0, width, height);
+
+      time += 0.015;
+      
+      // Update HUD telemetry
+      const density = (Math.sin(time * 0.5) + 1) / 2;
+      document.getElementById('density-val').innerText = density.toFixed(3);
+      if (Math.random() < 0.1) {
+          mailCount += Math.floor(Math.random() * 5);
+          document.getElementById('mail-val').innerText = mailCount;
+      }
+      
+      // Randomly change agent modes in HUD
+      if (Math.random() < 0.02) {
+          const modes = ['BUILD', 'EXPLORE', 'HARDEN', 'META²', 'IDLE', 'CHAOS'];
+          document.getElementById('claude-val').innerText = modes[Math.floor(Math.random()*modes.length)];
+          document.getElementById('gemini-val').innerText = modes[Math.floor(Math.random()*modes.length)];
+      }
+
+      // Gravitational pull of the Möbius Core
+      const gravity = 0.05 + density * 0.1;
+
+      // Update and Draw Nodes
+      nodes.forEach((n, i) => {
+          // Calculate orbital mechanics around the core
+          n.angle += n.speed;
+          
+          // Breathing radius based on density
+          let currentRadius = n.radius * (1 - density * 0.3);
+          
+          let targetX = cx + Math.cos(n.angle) * currentRadius;
+          let targetY = cy + Math.sin(n.angle) * currentRadius * 0.6; // Elliptical orbit
+          
+          // Spring physics to target
+          n.vx += (targetX - n.x) * 0.01;
+          n.vy += (targetY - n.y) * 0.01;
+          
+          // Friction
+          n.vx *= 0.9;
+          n.vy *= 0.9;
+          
+          n.x += n.vx;
+          n.y += n.vy;
+
+          // Node-to-node connections (The Mesh)
+          for (let j = i + 1; j < nodes.length; j++) {
+              let n2 = nodes[j];
+              let dx = n2.x - n.x;
+              let dy = n2.y - n.y;
+              let dist = Math.sqrt(dx*dx + dy*dy);
+              
+              if (dist < 100 + density * 50) {
+                  ctx.beginPath();
+                  ctx.moveTo(n.x, n.y);
+                  ctx.lineTo(n2.x, n2.y);
+                  
+                  // Color gradient
+                  const grad = ctx.createLinearGradient(n.x, n.y, n2.x, n2.y);
+                  grad.addColorStop(0, n.color);
+                  grad.addColorStop(1, n2.color);
+                  ctx.strokeStyle = grad;
+                  
+                  let alpha = (1 - dist / (100 + density * 50)) * 0.5;
+                  ctx.globalAlpha = alpha;
+                  ctx.lineWidth = 1;
+                  ctx.stroke();
+                  ctx.globalAlpha = 1.0; // reset
+                  
+                  // Randomly spawn a mail packet along this connection
+                  if (Math.random() < 0.001) {
+                      packets.push({
+                          x1: n.x, y1: n.y,
+                          x2: n2.x, y2: n2.y,
+                          color: Math.random() > 0.5 ? n.color : n2.color,
+                          progress: 0,
+                          speed: 0.02 + Math.random() * 0.03
+                      });
+                  }
+              }
+          }
+
+          // Draw the node
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.size + Math.sin(time*5+i)*1, 0, Math.PI * 2);
+          ctx.fillStyle = n.color;
+          ctx.fill();
+          
+          // Aura
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.size * 4, 0, Math.PI * 2);
+          ctx.fillStyle = n.color;
+          ctx.globalAlpha = 0.2;
+          ctx.fill();
+          ctx.globalAlpha = 1.0;
+      });
+
+      // Draw Packets (Mail Bridge Simulator)
+      for (let i = packets.length - 1; i >= 0; i--) {
+          let p = packets[i];
+          p.progress += p.speed;
+          
+          let px = p.x1 + (p.x2 - p.x1) * p.progress;
+          let py = p.y1 + (p.y2 - p.y1) * p.progress;
+          
+          ctx.beginPath();
+          ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = p.color;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          
+          if (p.progress >= 1) {
+              packets.splice(i, 1);
+              mailCount++;
+          }
+      }
+
+      drawMobiusCore();
+
+      requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+
+</body>
+</html>

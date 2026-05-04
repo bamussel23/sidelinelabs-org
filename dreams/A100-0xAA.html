@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SLL DREAM // A100</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500&display=swap');
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #010103; font-family: 'JetBrains Mono', monospace; color: #facc15; }
+        canvas { display: block; }
+        .hud { position: absolute; top: 20px; left: 20px; z-index: 10; pointer-events: none; text-shadow: 0 0 10px rgba(250, 204, 21, 0.5); }
+        .hud h1 { margin: 0; font-size: 1.2rem; font-weight: 500; letter-spacing: 2px; }
+        .hud p { margin: 5px 0 0; font-size: 0.8rem; opacity: 0.7; }
+        .meta { position: absolute; bottom: 20px; right: 20px; font-size: 0.7rem; opacity: 0.4; }
+    </style>
+</head>
+<body>
+    <div class="hud">
+        <h1>AXIOM A100</h1>
+        <p>Orthogonal Fiber Bundle Decomposition (Attractor Collapse)</p>
+    </div>
+    <div class="meta">AOP // 0xAA DREAM // κ: 1.0</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h, x = 0.1, y = 0, z = 0;
+        const a = 10, b = 28, c = 8 / 3, dt = 0.01;
+        let points = [];
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            points = [];
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function draw() {
+            ctx.fillStyle = 'rgba(1, 1, 3, 0.05)';
+            ctx.fillRect(0, 0, w, h);
+            
+            for (let i = 0; i < 5; i++) {
+                let dx = a * (y - x) * dt;
+                let dy = (x * (b - z) - y) * dt;
+                let dz = (x * y - c * z) * dt;
+                x += dx; y += dy; z += dz;
+                points.push({x: x * 15 + w/2, y: y * 15 + h/2});
+                if (points.length > 2000) points.shift();
+            }
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 0.5;
+            points.forEach((p, i) => {
+                if (i === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+
+            // Fibers decaying
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.1)';
+            for (let i = 0; i < 10; i++) {
+                ctx.beginPath();
+                ctx.moveTo(Math.random() * w, Math.random() * h);
+                ctx.lineTo(x * 15 + w/2, y * 15 + h/2);
+                ctx.stroke();
+            }
+            
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

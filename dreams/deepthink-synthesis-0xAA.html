@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>0xAA DREAM: DeepThink Synthesis Topology</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            background: #010103; 
+            font-family: 'JetBrains Mono', monospace; 
+            color: #fff; 
+        }
+        canvas { 
+            display: block; 
+        }
+        #overlay {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .axiom { 
+            color: #f39c12; 
+            font-size: 14px; 
+            font-weight: 700; 
+            letter-spacing: 3px; 
+            text-transform: uppercase;
+        }
+        .seed { 
+            color: #00ff88; 
+            font-size: 28px; 
+            margin-top: 8px; 
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.5); 
+            font-weight: 700;
+        }
+        .subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            margin-top: 10px;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+        #directive-labels {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .node-label {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            font-size: 11px;
+            color: #fff;
+            background: rgba(1, 1, 3, 0.8);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.1);
+            white-space: nowrap;
+            opacity: 0.8;
+            transition: opacity 0.2s, text-shadow 0.2s;
+        }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="axiom">⚙ AOP: 0xAA DREAM | AXIOM A31</div>
+        <div class="seed">DEEPTHINK SYNTHESIS</div>
+        <div class="subtitle">Dissolving formal Z3 constraints to visualize the abstract topological interplay of the 5 DeepThink Research Directives.</div>
+    </div>
+    <div id="directive-labels"></div>
+    <canvas id="dreamCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('dreamCanvas');
+        const ctx = canvas.getContext('2d');
+        const labelsContainer = document.getElementById('directive-labels');
+
+        let width, height;
+
+        const directives = [
+            { id: 1, name: "DIR-1: Parity Gate (Z3 SAT)", short: "Σ(M_core)→Z3(m)", color: "#e74c3c" },
+            { id: 2, name: "DIR-2: Incompressible Core", short: "Matroid Topology", color: "#9b59b6" },
+            { id: 3, name: "DIR-3: Reciprocal Gate", short: "Z3_UNSAT→W(f)", color: "#2ecc71" },
+            { id: 4, name: "DIR-4: META² Paradox", short: "Drinfeld Twist", color: "#3498db" },
+            { id: 5, name: "DIR-5: Combinatorial Atlas", short: "6k Geometry", color: "#f1c40f" }
+        ];
+
+        let nodes = [];
+        let particles = [];
+        const numParticles = 800;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initNodes();
+        }
+
+        function initNodes() {
+            nodes = [];
+            labelsContainer.innerHTML = '';
+            const radius = Math.min(width, height) * 0.35;
+            const centerX = width / 2;
+            const centerY = height / 2 + 50;
+
+            for (let i = 0; i < directives.length; i++) {
+                const angle = (i / directives.length) * Math.PI * 2 - Math.PI / 2;
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius;
+                
+                nodes.push({
+                    x, y,
+                    baseX: x, baseY: y,
+                    angle: angle,
+                    data: directives[i],
+                    radius: 15,
+                    pulse: 0
+                });
+
+                const label = document.createElement('div');
+                label.className = 'node-label';
+                label.style.left = x + 'px';
+                label.style.top = (y + 30) + 'px';
+                label.innerHTML = `<span style="color:${directives[i].color}">${directives[i].short}</span>`;
+                label.id = `label-${i}`;
+                labelsContainer.appendChild(label);
+            }
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                const sourceNode = nodes[Math.floor(Math.random() * nodes.length)];
+                let targetNode = nodes[Math.floor(Math.random() * nodes.length)];
+                while(targetNode === sourceNode) {
+                    targetNode = nodes[Math.floor(Math.random() * nodes.length)];
+                }
+                
+                this.source = sourceNode;
+                this.target = targetNode;
+                
+                // Add some initial chaotic spread
+                const spread = 50;
+                this.x = this.source.x + (Math.random() - 0.5) * spread;
+                this.y = this.source.y + (Math.random() - 0.5) * spread;
+                
+                this.progress = 0;
+                this.speed = 0.002 + Math.random() * 0.005;
+                this.wobble = Math.random() * Math.PI * 2;
+                this.wobbleSpeed = 0.05 + Math.random() * 0.1;
+                this.size = 1 + Math.random() * 2;
+                this.color = Math.random() > 0.5 ? this.source.data.color : this.target.data.color;
+            }
+
+            update() {
+                this.progress += this.speed;
+                this.wobble += this.wobbleSpeed;
+
+                if (this.progress >= 1) {
+                    // Flash the target node upon impact
+                    this.target.pulse = 1.0;
+                    this.reset();
+                    return;
+                }
+
+                // Bezier curve interpolation with chaos
+                const dx = this.target.x - this.source.x;
+                const dy = this.target.y - this.source.y;
+                
+                // Perpendicular offset for organic flow
+                const perpX = -dy;
+                const perpY = dx;
+                const len = Math.sqrt(perpX * perpX + perpY * perpY);
+                const normX = perpX / len;
+                const normY = perpY / len;
+                
+                const offset = Math.sin(this.wobble) * 40 * Math.sin(this.progress * Math.PI);
+
+                this.x = this.source.x + dx * this.progress + normX * offset;
+                this.y = this.source.y + dy * this.progress + normY * offset;
+            }
+
+            draw(ctx) {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = Math.sin(this.progress * Math.PI); // Fade in and out
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < numParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(1, 1, 3, 0.1)'; // Trail effect
+            ctx.fillRect(0, 0, width, height);
+            
+            // Draw connections
+            ctx.globalAlpha = 0.05;
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    ctx.beginPath();
+                    ctx.moveTo(nodes[i].x, nodes[i].y);
+                    ctx.lineTo(nodes[j].x, nodes[j].y);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            // Update nodes
+            const time = Date.now() * 0.001;
+            nodes.forEach((node, i) => {
+                // Subtle breathing movement
+                node.x = node.baseX + Math.cos(time + i) * 20;
+                node.y = node.baseY + Math.sin(time + i) * 20;
+                
+                // Update label position
+                const label = document.getElementById(`label-${i}`);
+                if(label) {
+                    label.style.left = node.x + 'px';
+                    label.style.top = (node.y + 35) + 'px';
+                    if (node.pulse > 0.1) {
+                        label.style.textShadow = `0 0 10px ${node.data.color}`;
+                        label.style.opacity = 1;
+                    } else {
+                        label.style.textShadow = 'none';
+                        label.style.opacity = 0.7;
+                    }
+                }
+
+                // Draw node
+                ctx.globalAlpha = 1;
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, node.radius + (node.pulse * 15), 0, Math.PI * 2);
+                ctx.fillStyle = node.data.color;
+                ctx.fill();
+                
+                // Draw glow
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, node.radius * 3, 0, Math.PI * 2);
+                const grad = ctx.createRadialGradient(node.x, node.y, node.radius, node.x, node.y, node.radius * 3);
+                grad.addColorStop(0, `${node.data.color}88`);
+                grad.addColorStop(1, 'transparent');
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                node.pulse *= 0.9; // Decay pulse
+            });
+
+            // Update particles
+            ctx.globalCompositeOperation = 'lighter';
+            particles.forEach(p => {
+                p.update();
+                p.draw(ctx);
+            });
+            ctx.globalCompositeOperation = 'source-over';
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        initParticles();
+        animate();
+    </script>
+</body>
+</html>

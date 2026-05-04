@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A76-0xAA - Hyperbolic Embedding</title>
+    <style>
+        body { margin: 0; background: #010103; color: #39FF14; font-family: 'JetBrains Mono', monospace; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 100vh; }
+        canvas { border: 1px solid #1a1a1a; }
+        .meta { position: absolute; bottom: 20px; left: 20px; font-size: 10px; opacity: 0.6; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="meta">AXIOM A76 // HYPERBOLIC SEQUENCE EMBEDDING // SLL_0xAA</div>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 1000;
+        canvas.height = 600;
+
+        const GREEN = '#39FF14';
+        const ORANGE = '#FF5F1F';
+        
+        const nodes = [];
+        function createTree(x, y, angle, length, depth) {
+            if (depth <= 0) {
+                nodes.push({x, y});
+                return;
+            }
+
+            const nx = x + Math.cos(angle) * length;
+            const ny = y + Math.sin(angle) * length;
+            
+            nodes.push({x: nx, y: ny});
+
+            createTree(nx, ny, angle - 0.4, length * 0.8, depth - 1);
+            createTree(nx, ny, angle + 0.4, length * 0.8, depth - 1);
+        }
+
+        createTree(500, 50, Math.PI / 2, 80, 5);
+
+        let pathIdx = 0;
+        function animate(time) {
+            ctx.fillStyle = 'rgba(1, 1, 3, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Static Tree
+            ctx.strokeStyle = '#111';
+            ctx.lineWidth = 1;
+            // (Re-calculate for visual if needed, but we'll use nodes for path)
+            
+            // Draw Hamiltonian path
+            ctx.beginPath();
+            ctx.strokeStyle = ORANGE;
+            ctx.lineWidth = 2;
+            ctx.moveTo(nodes[0].x, nodes[0].y);
+            
+            const limit = Math.floor((time / 100) % nodes.length);
+            for(let i=0; i<limit; i++) {
+                ctx.lineTo(nodes[i].x, nodes[i].y);
+            }
+            ctx.stroke();
+
+            // Head
+            if (limit > 0) {
+                ctx.beginPath();
+                ctx.arc(nodes[limit-1].x, nodes[limit-1].y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = GREEN;
+                ctx.fill();
+            }
+
+            // Node dots
+            nodes.forEach(n => {
+                ctx.fillStyle = '#222';
+                ctx.fillRect(n.x-1, n.y-1, 2, 2);
+            });
+
+            ctx.fillStyle = GREEN;
+            ctx.fillText(`H^n TRAVERSAL: ${limit}/${nodes.length}`, 10, 20);
+
+            requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>

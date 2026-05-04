@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AOP Dream: A38 - Matroid-Irreducible</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            color: #0ff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            display: block;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            pointer-events: none;
+            border-left: 2px solid #0ff;
+            padding-left: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 12px;
+        }
+        #hud span {
+            color: #fff;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div id="hud">
+        [AOP_AXIOM_A38]<br>
+        <span>Matroid-Irreducible</span><br>
+        MODE: 0xAA_DREAM<br>
+        STATUS: CRYSTALLIZED
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        
+        let nodes = [];
+        for(let i=0; i<10; i++) nodes.push({x: Math.random()*width, y: Math.random()*height});
+        function draw() {
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(0, 0, width, height);
+            ctx.strokeStyle = '#0ff';
+            ctx.beginPath();
+            nodes.forEach((n, i) => {
+                ctx.arc(n.x, n.y, 2, 0, Math.PI*2);
+                if(i > 0) {
+                    ctx.moveTo(nodes[i-1].x, nodes[i-1].y);
+                    ctx.lineTo(n.x, n.y);
+                }
+            });
+            ctx.stroke();
+            requestAnimationFrame(draw);
+        }
+        draw();
+    
+    </script>
+</body>
+</html>

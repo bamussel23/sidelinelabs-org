@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        .label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="label">A57: HIVE-MIND ROLLBACK</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        let hue = 120;
+        function loop() {
+            ctx.fillStyle = `hsla(${hue}, 100%, 10%, 0.1)`;
+            ctx.fillRect(0,0,w,h);
+            
+            if(Math.random() > 0.99) hue = hue === 120 ? 0 : 120; // Sync switch between green and red
+            
+            for(let i=0; i<50; i++) {
+                ctx.fillStyle = `hsla(${hue}, 100%, 50%, 0.5)`;
+                ctx.fillRect(Math.random()*w, Math.random()*h, 2, 2);
+            }
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: Mechanical Translation</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #010103;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  .hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #00D4FF;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 5px;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+  }
+  .subtitle {
+    font-size: 0.9rem;
+    color: #FF8800;
+    margin-bottom: 15px;
+    letter-spacing: 0.1em;
+  }
+  .telemetry {
+    font-size: 0.75rem;
+    color: #aaa;
+    line-height: 1.8;
+    background: rgba(0,0,0,0.8);
+    padding: 15px;
+    border-left: 2px solid #00D4FF;
+    backdrop-filter: blur(5px);
+    width: 300px;
+  }
+  .telemetry-val {
+    color: #fff;
+    float: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: bold;
+  }
+  .hud-right {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    text-align: right;
+    pointer-events: none;
+  }
+  .control-code {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: rgba(0, 212, 255, 0.1);
+  }
+  .live-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #00D4FF;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: blink 0.2s step-end infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="title"><span class="live-indicator"></span>Translation</div>
+  <div class="subtitle">AXIOM A4: PRESERVATION OF IDENTITY</div>
+  <div class="telemetry">
+    Domain Alpha Input: <span class="telemetry-val" style="color:#00FF88" id="alpha-val">SCANNING</span><br>
+    Domain Beta Output: <span class="telemetry-val" style="color:#FF3366" id="beta-val">WAITING</span><br>
+    <br>
+    Isomorphism Check: <span class="telemetry-val" style="color:#00D4FF">MAINTAINED</span><br>
+    Semantic Leakage: <span class="telemetry-val">0.000%</span><br>
+    Machinery Stress: <span class="telemetry-val" id="stress-val">0.00</span>
+  </div>
+</div>
+
+<div class="hud-right">
+  <div class="control-code">0xAA</div>
+</div>
+
+<canvas id="dreamCanvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('dreamCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  let width, height, cx, cy;
+  
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    cx = width / 2;
+    cy = height / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let time = 0;
+  
+  // The data payload being translated
+  let payload = [];
+  for (let i = 0; i < 20; i++) {
+      payload.push({
+          id: i,
+          phase: 0, // 0 to 1 (left to right)
+          val: Math.random() * Math.PI * 2, // intrinsic value
+          speed: 0.005 + Math.random() * 0.005
+      });
+  }
+
+  function loop() {
+      ctx.fillStyle = 'rgba(1, 1, 3, 0.2)';
+      ctx.fillRect(0, 0, width, height);
+
+      time += 0.02;
+      
+      let stress = (Math.sin(time*2) + 1)/2;
+      document.getElementById('stress-val').innerText = stress.toFixed(2);
+      
+      const leftCX = cx - 300;
+      const rightCX = cx + 300;
+      const pipeY = cy;
+      
+      // Domain Alpha (The Source - Circular / Organic Topology)
+      ctx.save();
+      ctx.translate(leftCX, cy);
+      ctx.rotate(-time * 0.5);
+      ctx.beginPath();
+      ctx.arc(0, 0, 100, 0, Math.PI * 2);
+      ctx.strokeStyle = '#00FF88';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 10]);
+      ctx.stroke();
+      
+      ctx.beginPath();
+      for(let a=0; a<Math.PI*2; a+=0.1) {
+          let r = 120 + Math.sin(a*5 + time*3)*10;
+          if(a===0) ctx.moveTo(Math.cos(a)*r, Math.sin(a)*r);
+          else ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+      }
+      ctx.strokeStyle = 'rgba(0, 255, 136, 0.5)';
+      ctx.setLineDash([]);
+      ctx.stroke();
+      ctx.restore();
+      
+      // Domain Beta (The Target - Square / Rigid Topology)
+      ctx.save();
+      ctx.translate(rightCX, cy);
+      ctx.rotate(time * 0.5);
+      ctx.beginPath();
+      ctx.rect(-80, -80, 160, 160);
+      ctx.strokeStyle = '#FF3366';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 5]);
+      ctx.stroke();
+      
+      ctx.beginPath();
+      let s = 100 + stress*20;
+      ctx.rect(-s, -s, s*2, s*2);
+      ctx.strokeStyle = 'rgba(255, 51, 102, 0.5)';
+      ctx.setLineDash([]);
+      ctx.stroke();
+      ctx.restore();
+      
+      // The Machinery (The Translation Pipe)
+      ctx.beginPath();
+      ctx.moveTo(leftCX + 130, cy - 30);
+      ctx.lineTo(rightCX - 130, cy - 30);
+      ctx.moveTo(leftCX + 130, cy + 30);
+      ctx.lineTo(rightCX - 130, cy + 30);
+      ctx.strokeStyle = '#444';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      
+      // Mechanical pressing plates inside the pipe
+      for(let i=1; i<5; i++) {
+          let px = leftCX + 130 + i*68;
+          let pressY = Math.sin(time*5 + i) * 15;
+          ctx.beginPath();
+          ctx.moveTo(px, cy - 30);
+          ctx.lineTo(px, cy - 10 + pressY);
+          ctx.moveTo(px, cy + 30);
+          ctx.lineTo(px, cy + 10 + pressY);
+          ctx.strokeStyle = '#00D4FF';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+      }
+
+      // Process Payloads
+      let inScan = 0, outWait = 0;
+      
+      payload.forEach(p => {
+          p.phase += p.speed;
+          if (p.phase > 1) {
+              p.phase = 0;
+              p.val = Math.random() * Math.PI * 2;
+          }
+          
+          let x, y, size = 6, color;
+          
+          if (p.phase < 0.2) {
+              // In Domain Alpha (Orbital)
+              inScan++;
+              let localPhase = p.phase / 0.2; // 0 to 1
+              let r = 80;
+              x = leftCX + Math.cos(p.val + time) * r * (1-localPhase);
+              y = cy + Math.sin(p.val + time) * r * (1-localPhase);
+              color = '#00FF88';
+              
+          } else if (p.phase < 0.8) {
+              // In the Translation Pipe
+              let pipePhase = (p.phase - 0.2) / 0.6; // 0 to 1
+              x = leftCX + 130 + pipePhase * (rightCX - leftCX - 260);
+              
+              // Wrenching physical translation of the y coordinate
+              // It enters chaotic (sin wave) and is mechanically hammered into a straight line
+              let chaosY = Math.sin(p.val*10 + pipePhase * 20) * 20;
+              let correction = 1 - pipePhase; // 1 at start, 0 at end
+              y = cy + chaosY * Math.pow(correction, 2);
+              
+              // Color transition
+              let r = 0 + pipePhase * 255;
+              let g = 255 - pipePhase * 255;
+              let b = 136 - pipePhase * 34; // 136 to 102
+              color = `rgb(${r}, ${g}, ${b})`;
+              
+          } else {
+              // In Domain Beta (Rigid structure)
+              outWait++;
+              let localPhase = (p.phase - 0.8) / 0.2;
+              let s = 60 * localPhase;
+              
+              // Map the intrinsic value to the perimeter of a square
+              let t = (p.val / (Math.PI*2)) * 4; // 0 to 4 sides
+              if(t < 1) { x = rightCX - s + t*(s*2); y = cy - s; }
+              else if(t < 2) { x = rightCX + s; y = cy - s + (t-1)*(s*2); }
+              else if(t < 3) { x = rightCX + s - (t-2)*(s*2); y = cy + s; }
+              else { x = rightCX - s; y = cy + s - (t-3)*(s*2); }
+              
+              color = '#FF3366';
+          }
+          
+          ctx.beginPath();
+          // The intrinsic identity of the point (a smaller inner dot) is PRESERVED exactly
+          ctx.arc(x, y, size, 0, Math.PI*2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          
+          ctx.beginPath();
+          ctx.arc(x, y, 2, 0, Math.PI*2);
+          ctx.fillStyle = '#FFF';
+          ctx.fill();
+      });
+      
+      document.getElementById('alpha-val').innerText = `${inScan} VECTORS`;
+      document.getElementById('beta-val').innerText = `${outWait} VECTORS`;
+
+      requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+
+</body>
+</html>

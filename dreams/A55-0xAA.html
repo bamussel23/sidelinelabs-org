@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        .label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="label">A55: MÖBIUS ITERATION</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        function loop(t) {
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(0,0,w,h);
+            
+            ctx.save();
+            ctx.translate(w/2, h/2);
+            for(let i=0; i<100; i++) {
+                const angle = i * 0.1 + t * 0.001;
+                const r = 200 + Math.sin(angle * 2) * 50;
+                const x = Math.cos(angle) * r;
+                const y = Math.sin(angle) * r;
+                ctx.fillStyle = i % 2 === 0 ? '#fff' : '#555';
+                ctx.fillRect(x, y, 2, 10);
+                ctx.rotate(0.01);
+            }
+            ctx.restore();
+            requestAnimationFrame(loop);
+        }
+        loop(0);
+    </script>
+</body>
+</html>

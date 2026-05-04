@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A83 - Topological Chaos Conjugacy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;700&display=swap');
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #010103;
+            color: #FF4100;
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+        }
+        #label {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div id="label">A83 // TOPOLOGICAL CHAOS CONJUGACY</div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let t = 0;
+        const orbit = [];
+        const shadow = [];
+
+        function animate() {
+            ctx.fillStyle = '#010103';
+            ctx.fillRect(0, 0, width, height);
+
+            t += 0.02;
+
+            // 3D Point (Linear Motion)
+            const r = 150;
+            const x3d = Math.cos(t * 0.5) * r;
+            const y3d = Math.sin(t * 0.3) * r;
+            const z3d = Math.sin(t * 0.7) * r;
+
+            // Project 3D Point
+            const scale = 400 / (400 + z3d);
+            const px = width / 2 + x3d * scale;
+            const py = height / 3 + y3d * scale;
+
+            // Draw Linear Sphere
+            ctx.beginPath();
+            ctx.arc(px, py, 10 * scale, 0, Math.PI * 2);
+            ctx.fillStyle = '#FF4100';
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#FF4100';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Chaotic Shadow (Projection of linear shifts via strange map)
+            // Logistic map or tent map projection
+            let cx = (x3d + r) / (2 * r);
+            let cy = (y3d + r) / (2 * r);
+            
+            // Apply chaotic transformation for the shadow
+            for(let i=0; i<3; i++) {
+                cx = 4 * cx * (1 - cx);
+                cy = 4 * cy * (1 - cy);
+            }
+
+            const sx = width / 2 + (cx - 0.5) * width * 0.8;
+            const sy = height * 0.8 + (cy - 0.5) * 100;
+
+            shadow.push({x: sx, y: sy, life: 1});
+            if (shadow.length > 500) shadow.shift();
+
+            // Draw Shadow Trail
+            ctx.beginPath();
+            shadow.forEach((p, i) => {
+                p.life -= 0.002;
+                if (i === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+            });
+            ctx.strokeStyle = `rgba(255, 65, 0, 0.4)`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Draw Floor Line
+            ctx.beginPath();
+            ctx.moveTo(width * 0.1, height * 0.75);
+            ctx.lineTo(width * 0.9, height * 0.75);
+            ctx.strokeStyle = '#333';
+            ctx.setLineDash([5, 15]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw Projection Rays (Dashed)
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(sx, sy);
+            ctx.strokeStyle = 'rgba(255, 65, 0, 0.1)';
+            ctx.setLineDash([2, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

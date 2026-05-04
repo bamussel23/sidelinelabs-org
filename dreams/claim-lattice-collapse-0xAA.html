@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claim Lattice Collapse 0xAA</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #010103;
+      --ink: #eef8ff;
+      --muted: #8aa0a6;
+      --orange: #ff7a18;
+      --green: #41ff9d;
+      --purple: #9d5cff;
+      --red: #ff3158;
+      --cyan: #39d8ff;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+    body {
+      font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      color: var(--ink);
+    }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .hud {
+      position: fixed;
+      inset: 18px auto auto 18px;
+      width: min(520px, calc(100vw - 36px));
+      padding: 14px 16px;
+      border: 1px solid rgba(57, 216, 255, 0.28);
+      background: rgba(1, 1, 3, 0.74);
+      box-shadow: 0 0 28px rgba(57, 216, 255, 0.12);
+      backdrop-filter: blur(10px);
+    }
+    .label {
+      color: var(--green);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 8px 0 10px;
+      font-size: clamp(18px, 2vw, 28px);
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .readout {
+      position: fixed;
+      inset: auto 18px 18px auto;
+      width: min(410px, calc(100vw - 36px));
+      padding: 12px 14px;
+      color: var(--muted);
+      border: 1px solid rgba(255, 122, 24, 0.28);
+      background: rgba(1, 1, 3, 0.68);
+      box-shadow: 0 0 26px rgba(255, 122, 24, 0.10);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .readout b { color: var(--orange); font-weight: 700; }
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 14px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 7px;
+      border-radius: 999px;
+      box-shadow: 0 0 12px currentColor;
+    }
+    .green { color: var(--green); }
+    .orange { color: var(--orange); }
+    .purple { color: var(--purple); }
+    .red { color: var(--red); }
+    @media (max-width: 720px) {
+      .hud, .readout { position: fixed; width: calc(100vw - 24px); inset-left: 12px; }
+      .hud { top: 12px; left: 12px; }
+      .readout { right: 12px; bottom: 12px; }
+      .legend { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="field"></canvas>
+  <section class="hud">
+    <div class="label">AXIOM A0 · SEED: claim lattice collapse</div>
+    <h1>Executable Truth Separates From Narrative Light</h1>
+    <p>
+      A flat project bundle enters the validator. Documentary claims orbit as luminous ghosts.
+      Runtime anchors either lock into the green substrate or fall through the red absence wells.
+    </p>
+    <div class="legend">
+      <span><i class="dot green"></i>local validators</span>
+      <span><i class="dot orange"></i>claimed integrations</span>
+      <span><i class="dot purple"></i>document-only echoes</span>
+      <span><i class="dot red"></i>missing runtime hooks</span>
+    </div>
+  </section>
+  <aside class="readout">
+    <b>Audit Dream:</b> router, telemetry, parity, mesh, and worker claims are only stable when they attach to executable surfaces. Everything else remains phosphor.
+  </aside>
+  <script>
+    const canvas = document.getElementById("field");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    let width = 0;
+    let height = 0;
+    let time = 0;
+
+    const validators = [
+      { name: "routing", a: 0.10, hue: 150 },
+      { name: "telemetry", a: 0.28, hue: 164 },
+      { name: "parity", a: 0.46, hue: 142 },
+      { name: "z3", a: 0.64, hue: 176 },
+      { name: "mesh", a: 0.82, hue: 132 }
+    ];
+
+    const claims = [
+      { label: "router", fail: true, r: 0.18 },
+      { label: "telemetry", fail: true, r: 0.30 },
+      { label: "z3", fail: true, r: 0.42 },
+      { label: "mail", fail: true, r: 0.54 },
+      { label: "workers", fail: true, r: 0.66 },
+      { label: "api", fail: false, r: 0.78 },
+      { label: "kernel", fail: false, r: 0.90 }
+    ];
+
+    const particles = Array.from({ length: 520 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.001,
+      vy: (Math.random() - 0.5) * 0.001,
+      k: Math.random(),
+      s: 0.7 + Math.random() * 2.4,
+      spin: Math.random() * Math.PI * 2,
+      kind: i % 7
+    }));
+
+    function resize() {
+      width = Math.floor(innerWidth);
+      height = Math.floor(innerHeight);
+      canvas.width = Math.floor(width * DPR);
+      canvas.height = Math.floor(height * DPR);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+
+    function glowLine(x1, y1, x2, y2, color, alpha, width) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawValidatorLattice(cx, cy, radius) {
+      const points = validators.map((v, i) => {
+        const angle = -Math.PI / 2 + v.a * Math.PI * 2 + Math.sin(time * 0.0007 + i) * 0.08;
+        return {
+          ...v,
+          x: cx + Math.cos(angle) * radius * (0.55 + i * 0.035),
+          y: cy + Math.sin(angle) * radius * (0.34 + i * 0.045)
+        };
+      });
+
+      for (let i = 0; i < points.length; i++) {
+        for (let j = i + 1; j < points.length; j++) {
+          const pulse = 0.10 + 0.08 * Math.sin(time * 0.002 + i * j);
+          glowLine(points[i].x, points[i].y, points[j].x, points[j].y, "rgba(65,255,157,0.9)", pulse, 1);
+        }
+      }
+
+      points.forEach((p, i) => {
+        const pulse = 12 + 5 * Math.sin(time * 0.003 + i);
+        const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, pulse * 4);
+        grd.addColorStop(0, `hsla(${p.hue}, 100%, 65%, .95)`);
+        grd.addColorStop(0.32, `hsla(${p.hue}, 100%, 55%, .24)`);
+        grd.addColorStop(1, `hsla(${p.hue}, 100%, 45%, 0)`);
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, pulse * 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#d7ffe9";
+        ctx.font = "11px JetBrains Mono, monospace";
+        ctx.fillText(p.name, p.x + 12, p.y + 4);
+      });
+      return points;
+    }
+
+    function drawClaims(cx, cy, radius, anchors) {
+      claims.forEach((claim, i) => {
+        const angle = time * 0.00028 + i * (Math.PI * 2 / claims.length);
+        const wobble = Math.sin(time * 0.0014 + i * 2.1) * 30;
+        const x = cx + Math.cos(angle) * (radius + wobble);
+        const y = cy + Math.sin(angle * 1.7) * (radius * 0.62) + Math.cos(angle * 0.7) * 60;
+        const color = claim.fail ? "#ff3158" : "#ff7a18";
+        const nearest = anchors[i % anchors.length];
+        const dist = Math.hypot(nearest.x - x, nearest.y - y);
+        const lock = !claim.fail && dist < radius * 0.74;
+
+        glowLine(x, y, nearest.x, nearest.y, claim.fail ? "rgba(255,49,88,0.55)" : "rgba(255,122,24,0.45)", claim.fail ? 0.12 : 0.20, claim.fail ? 0.8 : 1.3);
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle + Math.sin(time * 0.002 + i));
+        ctx.shadowColor = color;
+        ctx.shadowBlur = claim.fail ? 26 : 18;
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = claim.fail ? 0.78 : 0.92;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = k * Math.PI / 3;
+          const rr = 10 + Math.sin(time * 0.003 + k + i) * 3;
+          const px = Math.cos(a) * rr;
+          const py = Math.sin(a) * rr;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = claim.fail ? "rgba(255,150,165,.75)" : lock ? "rgba(205,255,230,.85)" : "rgba(255,190,120,.82)";
+        ctx.font = "11px JetBrains Mono, monospace";
+        ctx.fillText(claim.label, x + 15, y + 4);
+      });
+    }
+
+    function drawGhostDocs(cx, cy) {
+      for (let ring = 0; ring < 5; ring++) {
+        const r = 110 + ring * 58 + Math.sin(time * 0.0009 + ring) * 18;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(time * (0.00008 + ring * 0.000018));
+        ctx.strokeStyle = `rgba(157, 92, 255, ${0.08 + ring * 0.018})`;
+        ctx.lineWidth = 1;
+        ctx.shadowColor = "#9d5cff";
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        for (let i = 0; i <= 360; i++) {
+          const a = i * Math.PI / 180;
+          const warp = Math.sin(a * (3 + ring) + time * 0.001) * 18;
+          const x = Math.cos(a) * (r + warp);
+          const y = Math.sin(a) * (r * 0.54 + warp);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawParticles(cx, cy) {
+      for (const p of particles) {
+        const px = p.x * width;
+        const py = p.y * height;
+        const dx = cx - px;
+        const dy = cy - py;
+        const d2 = dx * dx + dy * dy + 8000;
+        const pull = p.kind === 0 ? -28 / d2 : 70 / d2;
+        p.vx += dx * pull;
+        p.vy += dy * pull;
+        p.vx += Math.sin(time * 0.001 + p.spin) * 0.00006;
+        p.vy += Math.cos(time * 0.0012 + p.spin) * 0.00004;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.992;
+        p.vy *= 0.992;
+        if (p.x < -0.05 || p.x > 1.05 || p.y < -0.05 || p.y > 1.05) {
+          p.x = Math.random();
+          p.y = Math.random();
+          p.vx = (Math.random() - 0.5) * 0.001;
+          p.vy = (Math.random() - 0.5) * 0.001;
+        }
+        const hue = p.kind === 0 ? 345 : p.kind < 3 ? 275 : p.kind < 5 ? 28 : 151;
+        ctx.fillStyle = `hsla(${hue}, 100%, ${58 + p.k * 18}%, ${0.22 + p.k * 0.42})`;
+        ctx.beginPath();
+        ctx.arc(p.x * width, p.y * height, p.s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function draw() {
+      time = performance.now();
+      ctx.fillStyle = "#010103";
+      ctx.fillRect(0, 0, width, height);
+
+      const cx = width * 0.52;
+      const cy = height * 0.54;
+      const radius = Math.min(width, height) * 0.34;
+
+      const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * 0.72);
+      bg.addColorStop(0, "rgba(57,216,255,0.08)");
+      bg.addColorStop(0.35, "rgba(157,92,255,0.045)");
+      bg.addColorStop(0.74, "rgba(255,49,88,0.025)");
+      bg.addColorStop(1, "rgba(1,1,3,0)");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      drawParticles(cx, cy);
+      drawGhostDocs(cx, cy);
+      const anchors = drawValidatorLattice(cx, cy, radius);
+      drawClaims(cx, cy, radius * 1.12, anchors);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(time * 0.00016);
+      ctx.strokeStyle = "rgba(57,216,255,0.18)";
+      ctx.lineWidth = 2;
+      ctx.shadowColor = "#39d8ff";
+      ctx.shadowBlur = 30;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius * 0.95, radius * 0.34, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    addEventListener("resize", resize);
+    resize();
+    draw();
+  </script>
+</body>
+</html>

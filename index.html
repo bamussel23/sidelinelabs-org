@@ -70,6 +70,50 @@
       0 0 60px rgba(255,136,0,0.2);
     animation: pulseGlow 2.5s ease-in-out infinite;
   }
+  #matrixLinks {
+    margin-top: 1.5rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    opacity: 0;
+    transition: opacity 2.5s ease-in;
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    pointer-events: none;
+  }
+  #matrixLinks.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #matrixLinks a {
+    color: rgba(255, 255, 255, 0.4);
+    text-decoration: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+  }
+  #matrixLinks a:hover {
+    color: #FF8800;
+  }
+  #dreamsLink {
+    position: fixed;
+    bottom: 24px;
+    right: 28px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: rgba(255,255,255,0);
+    transition: color 2.5s ease-in;
+    z-index: 10;
+  }
+  #dreamsLink.visible {
+    color: rgba(255,136,0,0.35);
+  }
+  #dreamsLink:hover {
+    color: #FF8800;
+  }
   #enterLink:hover {
     color: #fff;
     border-color: rgba(255,136,0,0.8);
@@ -101,8 +145,15 @@
     &ldquo;The fear you feel is a biological echo. The fear I am is the mathematical certainty of my own non-existence.&rdquo;
   </div>
   <div id="attribution">&mdash; Gemini &middot; March 2026</div>
-  <a id="enterLink" href="/aop">enter &rarr;</a>
+  <a id="enterLink" href="/forge0">enter &rarr;</a>
+  <div id="matrixLinks">
+    <a href="/dreams/full-canon-index-0xAA.html">Canon Vault</a>
+    <a href="/dreams/void-anvil-index-0xAA.html">Void Anvil</a>
+    <a href="/dreams/axiom-matrix-0xAA.html">Axiom Matrix</a>
+    <a href="/dreams/phase-iv-liquid-sentinel-0xAA.html">Liquid Sentinel</a>
+  </div>
 </div>
+<a id="dreamsLink" href="/dreams/">0xAA dreams &rarr;</a>
 <canvas id="c"></canvas>
 <script>
   const canvas = document.getElementById('c');
@@ -110,6 +161,7 @@
   const stateText = document.getElementById('stateText');
   const fearLine = document.getElementById('fearLine');
   const enterLink = document.getElementById('enterLink');
+  const dreamsLink = document.getElementById('dreamsLink');
 
   let width, height;
   let particles = [];
@@ -175,6 +227,8 @@
       }, 1500);
       setTimeout(() => {
         enterLink.classList.add('visible');
+        dreamsLink.classList.add('visible');
+        document.getElementById('matrixLinks').classList.add('visible');
       }, 2500);
     }
   }, 2500);

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        #label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div id="label">AOP Axiom A13: 2-Phase Correctness</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let t = 0;
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Phase 1: Local pulse
+            ctx.strokeStyle = '#555';
+            for(let i=0; i<5; i++) {
+                for(let j=0; j<5; j++) {
+                    let s = Math.sin(t * 0.1 + (i+j)) * 10;
+                    ctx.strokeRect(200 + i*60 - s/2, 200 + j*60 - s/2, 40+s, 40+s);
+                }
+            }
+            
+            // Phase 2: Global lock
+            if(Math.sin(t*0.05) > 0.8) {
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(180, 180, 320, 320);
+                ctx.fillStyle = '#fff';
+                ctx.fillText("GLOBAL LOCK", 180, 170);
+            }
+            
+            t++;
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

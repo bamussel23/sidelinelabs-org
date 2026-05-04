@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SLL DREAM // A98</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500&display=swap');
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #010103; font-family: 'JetBrains Mono', monospace; color: #10b981; }
+        canvas { display: block; }
+        .hud { position: absolute; top: 20px; left: 20px; z-index: 10; pointer-events: none; text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+        .hud h1 { margin: 0; font-size: 1.2rem; font-weight: 500; letter-spacing: 2px; }
+        .hud p { margin: 5px 0 0; font-size: 0.8rem; opacity: 0.7; }
+        .meta { position: absolute; bottom: 20px; right: 20px; font-size: 0.7rem; opacity: 0.4; }
+    </style>
+</head>
+<body>
+    <div class="hud">
+        <h1>AXIOM A98</h1>
+        <p>Oracle Identity Mapping (Kolmogorov Incompressibility)</p>
+    </div>
+    <div class="meta">AOP // 0xAA DREAM // κ: 1.0</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h, grid = [];
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            grid = [];
+            for (let x = 0; x < w; x += 20) {
+                for (let y = 0; y < h; y += 20) {
+                    grid.push({x, y, char: Math.random() > 0.5 ? '1' : '0'});
+                }
+            }
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function draw() {
+            ctx.fillStyle = '#010103';
+            ctx.fillRect(0, 0, w, h);
+            ctx.font = '10px JetBrains Mono';
+            grid.forEach(g => {
+                if (Math.random() > 0.99) g.char = Math.random() > 0.5 ? '1' : '0';
+                ctx.fillStyle = Math.random() > 0.95 ? '#ffffff' : '#10b981';
+                ctx.fillText(g.char, g.x, g.y);
+                
+                // Non-compressible dense patterns
+                if (Math.random() > 0.9) {
+                    ctx.strokeStyle = 'rgba(16, 185, 129, 0.1)';
+                    ctx.strokeRect(g.x, g.y, 15, 15);
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

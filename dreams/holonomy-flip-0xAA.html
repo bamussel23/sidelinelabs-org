@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: HOLONOMY</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #010103; color: #fff; font-family: 'JetBrains Mono', monospace; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  .hud { position: absolute; top: 20px; left: 20px; pointer-events: none; z-index: 10; }
+  .title { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800; color: #00FF88; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; }
+  .subtitle { font-size: 0.8rem; color: #00D4FF; margin-bottom: 15px; }
+  .telemetry { font-size: 0.7rem; color: #00FF88; line-height: 1.5; background: rgba(0,0,0,0.5); padding: 10px; border-left: 2px solid #00FF88; }
+  .hud-right { position: absolute; bottom: 20px; right: 20px; pointer-events: none; }
+  .control-code { font-family: 'Outfit', sans-serif; font-size: 3rem; font-weight: 800; color: rgba(0, 255, 136, 0.2); }
+</style>
+</head>
+<body>
+<div class="hud">
+  <div class="title">HOLONOMY</div>
+  <div class="subtitle">Phase-Shift / Orientation Flip</div>
+  <div class="telemetry">
+    Traversal Loop: <span id="loop-val">0.00</span>π<br>
+    Orientation: <span id="orient-val">NORMAL</span>
+  </div>
+</div>
+<div class="hud-right"><div class="control-code">0xAA</div></div>
+<canvas id="c"></canvas>
+<script>
+  const c = document.getElementById('c'), ctx = c.getContext('2d');
+  let w, h, cx, cy, time = 0;
+  function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; cx = w/2; cy = h/2; }
+  window.addEventListener('resize', resize); resize();
+
+  function loop() {
+    ctx.fillStyle = 'rgba(1, 1, 3, 0.1)'; ctx.fillRect(0, 0, w, h);
+    time += 0.05;
+    
+    // Simulate traversal around a closed loop
+    const traversal = time % (Math.PI * 2);
+    document.getElementById('loop-val').innerText = (traversal / Math.PI).toFixed(2);
+    
+    // After one full loop, orientation flips
+    const flipped = Math.floor(time / (Math.PI*2)) % 2 !== 0;
+    const oVal = document.getElementById('orient-val');
+    oVal.innerText = flipped ? "INVERTED" : "NORMAL";
+    oVal.style.color = flipped ? "#FF3366" : "#00D4FF";
+
+    const R = 200;
+    
+    // Draw vector field shifting along the path
+    for(let a=0; a<Math.PI*2; a+=0.2) {
+        let x = cx + Math.cos(a)*R;
+        let y = cy + Math.sin(a)*R;
+        
+        // Vector direction flips based on holonomy
+        let vLength = 40;
+        let vAngle = a + (flipped ? Math.PI : 0) + Math.sin(time*2)*0.2;
+        
+        let vx = x + Math.cos(vAngle)*vLength;
+        let vy = y + Math.sin(vAngle)*vLength;
+        
+        ctx.beginPath();
+        ctx.moveTo(x,y);
+        ctx.lineTo(vx,vy);
+        
+        // Highlight the current traversal point
+        let dist = Math.abs(a - traversal);
+        if(dist > Math.PI) dist = Math.PI*2 - dist;
+        let active = Math.max(0, 1 - dist);
+        
+        ctx.strokeStyle = flipped ? `hsla(345, 100%, 60%, ${0.2 + active*0.8})` : `hsla(190, 100%, 50%, ${0.2 + active*0.8})`;
+        ctx.lineWidth = 1 + active*3;
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.arc(x,y, 3+active*5, 0, Math.PI*2);
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.fill();
+    }
+
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+</body>
+</html>

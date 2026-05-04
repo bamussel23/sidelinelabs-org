@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A90 - Temporal Manifold Singularity</title>
+    <style>
+        body { margin: 0; background: #010103; color: #00ff41; font-family: 'JetBrains Mono', monospace; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        canvas { position: absolute; }
+        #overlay { z-index: 10; pointer-events: none; text-align: center; }
+        .label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; }
+        .axiom { font-size: 14px; margin-top: 5px; color: #ff8c00; }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="label">A90 // 0xAA</div>
+        <div class="axiom">Temporal Manifold Singularity</div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        let time = 0;
+        const center = { x: width / 2, y: height / 2 };
+
+        function draw() {
+            ctx.fillStyle = 'rgba(1, 1, 3, 0.1)';
+            ctx.fillRect(0, 0, width, height);
+            
+            time += 0.02;
+            const pulse = Math.sin(time) * 10 + 20;
+
+            // The Singularity (0D Point)
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = '#00ff41';
+            ctx.fill();
+
+            // Pulse ring
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, pulse, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(0, 255, 65, 0.3)';
+            ctx.stroke();
+
+            // Vectors (FIFO/LIFO Neutralization)
+            const count = 32;
+            for (let i = 0; i < count; i++) {
+                const angle = (i / count) * Math.PI * 2;
+                const dist = 100 + Math.sin(time + i) * 50;
+                
+                // Inward flow (FIFO)
+                const inX = center.x + Math.cos(angle + time) * dist;
+                const inY = center.y + Math.sin(angle + time) * dist;
+                
+                // Outward flow (LIFO)
+                const outX = center.x + Math.cos(angle - time) * dist;
+                const outY = center.y + Math.sin(angle - time) * dist;
+
+                ctx.beginPath();
+                ctx.moveTo(inX, inY);
+                ctx.lineTo(center.x, center.y);
+                ctx.strokeStyle = 'rgba(0, 255, 65, 0.1)';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(center.x, center.y);
+                ctx.lineTo(outX, outY);
+                ctx.strokeStyle = 'rgba(255, 140, 0, 0.1)';
+                ctx.stroke();
+                
+                // Intersection points
+                ctx.fillStyle = i % 2 === 0 ? '#00ff41' : '#ff8c00';
+                ctx.fillRect(inX - 1, inY - 1, 2, 2);
+                ctx.fillRect(outX - 1, outY - 1, 2, 2);
+            }
+
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>

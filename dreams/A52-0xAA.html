@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        .label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="label">A52: WHISPER NETWORKS</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        const nodes = [];
+        for(let i=0; i<50; i++) nodes.push({ x: Math.random()*w, y: Math.random()*h, tx: Math.random()*w, ty: Math.random()*h });
+
+        function loop() {
+            ctx.fillStyle = 'rgba(0,0,0,0.05)';
+            ctx.fillRect(0,0,w,h);
+            
+            nodes.forEach(n => {
+                n.x += (n.tx - n.x) * 0.01;
+                n.y += (n.ty - n.y) * 0.01;
+                if(Math.hypot(n.tx-n.x, n.ty-n.y) < 1) {
+                    n.tx = Math.random()*w; n.ty = Math.random()*h;
+                }
+                
+                nodes.forEach(m => {
+                    const d = Math.hypot(n.x-m.x, n.y-m.y);
+                    if(d < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(n.x, n.y);
+                        ctx.lineTo(m.x, m.y);
+                        ctx.strokeStyle = `rgba(0, 100, 255, ${0.1 * (1 - d/100)})`;
+                        ctx.stroke();
+                    }
+                });
+            });
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>

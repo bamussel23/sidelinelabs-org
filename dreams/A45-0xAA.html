@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AOP Dream: A45 - Identity by Deferral</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            color: #0ff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            display: block;
+        }
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            pointer-events: none;
+            border-left: 2px solid #0ff;
+            padding-left: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 12px;
+        }
+        #hud span {
+            color: #fff;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div id="hud">
+        [AOP_AXIOM_A45]<br>
+        <span>Identity by Deferral</span><br>
+        MODE: 0xAA_DREAM<br>
+        STATUS: CRYSTALLIZED
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        
+        let history = [];
+        let mx = width/2, my = height/2;
+        window.onmousemove = e => { mx = e.clientX; my = e.clientY; };
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, width, height);
+            history.push({x: mx, y: my});
+            if(history.length > 50) history.shift();
+            
+            ctx.fillStyle = '#0ff';
+            ctx.beginPath();
+            ctx.arc(mx, my, 10, 0, Math.PI*2);
+            ctx.fill();
+            
+            if(history.length > 30) {
+                ctx.strokeStyle = '#fff';
+                let ghost = history[0];
+                ctx.strokeRect(ghost.x-15, ghost.y-15, 30, 30);
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    
+    </script>
+</body>
+</html>

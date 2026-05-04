@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SLL DREAM // A103</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;500&display=swap');
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #010103; font-family: 'JetBrains Mono', monospace; color: #ef4444; }
+        canvas { display: block; }
+        .hud { position: absolute; top: 20px; left: 20px; z-index: 10; pointer-events: none; text-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+        .hud h1 { margin: 0; font-size: 1.2rem; font-weight: 500; letter-spacing: 2px; }
+        .hud p { margin: 5px 0 0; font-size: 0.8rem; opacity: 0.7; }
+        .meta { position: absolute; bottom: 20px; right: 20px; font-size: 0.7rem; opacity: 0.4; }
+    </style>
+</head>
+<body>
+    <div class="hud">
+        <h1>AXIOM A103</h1>
+        <p>Mac Lane Bipartite Completeness (Topological Closure)</p>
+    </div>
+    <div class="meta">AOP // 0xAA DREAM // κ: 1.0</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h, time = 0;
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function draw() {
+            ctx.fillStyle = '#010103';
+            ctx.fillRect(0, 0, w, h);
+            
+            const nodesA = 8;
+            const nodesB = 8;
+            const margin = 100;
+
+            for (let i = 0; i < nodesA; i++) {
+                let ay = margin + (h - 2 * margin) / (nodesA - 1) * i;
+                for (let j = 0; j < nodesB; j++) {
+                    let by = margin + (h - 2 * margin) / (nodesB - 1) * j;
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(239, 68, 68, ${0.1 + 0.1 * Math.sin(time + i + j)})`;
+                    ctx.moveTo(w * 0.3, ay);
+                    ctx.lineTo(w * 0.7, by);
+                    ctx.stroke();
+                }
+            }
+
+            // Draw nodes
+            ctx.fillStyle = '#ef4444';
+            for (let i = 0; i < nodesA; i++) {
+                let ay = margin + (h - 2 * margin) / (nodesA - 1) * i;
+                ctx.beginPath(); ctx.arc(w * 0.3, ay, 4, 0, Math.PI * 2); ctx.fill();
+            }
+            for (let j = 0; j < nodesB; j++) {
+                let by = margin + (h - 2 * margin) / (nodesB - 1) * j;
+                ctx.beginPath(); ctx.arc(w * 0.7, by, 4, 0, Math.PI * 2); ctx.fill();
+            }
+            
+            time += 0.05;
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

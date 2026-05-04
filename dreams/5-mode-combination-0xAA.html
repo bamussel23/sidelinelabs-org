@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: The 5-Mode Combinatorial Matrix</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #010103;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  .hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+  }
+  .subtitle {
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 15px;
+  }
+  .telemetry {
+    font-size: 0.75rem;
+    color: #ccc;
+    line-height: 1.6;
+    background: rgba(0,0,0,0.6);
+    padding: 15px;
+    border-left: 2px solid #fff;
+    backdrop-filter: blur(5px);
+  }
+  .hud-right {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    text-align: right;
+    pointer-events: none;
+  }
+  .control-code {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.1);
+  }
+  .mode-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  .mode-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 10px;
+  }
+  .mode-val {
+    margin-left: auto;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="title">Combinatorial Matrix</div>
+  <div class="subtitle">0xAA TOPOLOGY: K5 TENSION GRAPH (Axiom A38)</div>
+  <div class="telemetry">
+    <div class="mode-row">
+      <div class="mode-dot" style="background: #00D4FF; box-shadow: 0 0 8px #00D4FF;"></div>
+      <span>BUILD (Deterministic Structure)</span>
+      <span class="mode-val" id="val-build" style="color:#00D4FF">0.00</span>
+    </div>
+    <div class="mode-row">
+      <div class="mode-dot" style="background: #00FF88; box-shadow: 0 0 8px #00FF88;"></div>
+      <span>EXPLORE (High Entropy Search)</span>
+      <span class="mode-val" id="val-explore" style="color:#00FF88">0.00</span>
+    </div>
+    <div class="mode-row">
+      <div class="mode-dot" style="background: #FF8800; box-shadow: 0 0 8px #FF8800;"></div>
+      <span>HARDEN (Constraint Sealing)</span>
+      <span class="mode-val" id="val-harden" style="color:#FF8800">0.00</span>
+    </div>
+    <div class="mode-row">
+      <div class="mode-dot" style="background: #7B2FFF; box-shadow: 0 0 8px #7B2FFF;"></div>
+      <span>META² (Recursive Self-Reference)</span>
+      <span class="mode-val" id="val-meta" style="color:#7B2FFF">0.00</span>
+    </div>
+    <div class="mode-row">
+      <div class="mode-dot" style="background: #FF3366; box-shadow: 0 0 8px #FF3366;"></div>
+      <span>ANNEAL (Cross-Model Validation)</span>
+      <span class="mode-val" id="val-anneal" style="color:#FF3366">0.00</span>
+    </div>
+    <div style="margin-top: 10px; border-top: 1px solid #444; padding-top: 10px;">
+      System Tension (∇Φ): <span id="val-tension" style="color:#fff; font-weight:bold;">0.00</span>
+    </div>
+  </div>
+</div>
+
+<div class="hud-right">
+  <div class="control-code">0xAA</div>
+</div>
+
+<canvas id="dreamCanvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('dreamCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  let width, height, cx, cy;
+  
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    cx = width / 2;
+    cy = height / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let time = 0;
+
+  // The 5 modes of the Möbius cluster
+  const modes = [
+    { id: 'build',   color: '#00D4FF', angle: 0,                   targetIntensity: 0.5, intensity: 0.5 },
+    { id: 'explore', color: '#00FF88', angle: (Math.PI * 2) * 0.2, targetIntensity: 0.5, intensity: 0.5 },
+    { id: 'harden',  color: '#FF8800', angle: (Math.PI * 2) * 0.4, targetIntensity: 0.5, intensity: 0.5 },
+    { id: 'meta',    color: '#7B2FFF', angle: (Math.PI * 2) * 0.6, targetIntensity: 0.5, intensity: 0.5 },
+    { id: 'anneal',  color: '#FF3366', angle: (Math.PI * 2) * 0.8, targetIntensity: 0.5, intensity: 0.5 }
+  ];
+
+  // Randomly shift intent vectors
+  function shiftIntents() {
+      // Pick one mode to dominate, one to recede
+      let dominant = Math.floor(Math.random() * 5);
+      let recessive = Math.floor(Math.random() * 5);
+      
+      for(let i=0; i<5; i++) {
+          if (i === dominant) {
+              modes[i].targetIntensity = 0.8 + Math.random() * 0.2;
+          } else if (i === recessive) {
+              modes[i].targetIntensity = 0.1 + Math.random() * 0.2;
+          } else {
+              modes[i].targetIntensity = 0.3 + Math.random() * 0.4;
+          }
+      }
+      setTimeout(shiftIntents, 2000 + Math.random() * 3000);
+  }
+  shiftIntents();
+
+  function drawTensionLines(nodes) {
+      let totalTension = 0;
+      
+      for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+              const n1 = nodes[i];
+              const n2 = nodes[j];
+              
+              // Tension is driven by the difference in intensity and overall system energy
+              const diff = Math.abs(n1.intensity - n2.intensity);
+              const combined = (n1.intensity + n2.intensity) / 2;
+              totalTension += diff;
+
+              ctx.beginPath();
+              ctx.moveTo(n1.x, n1.y);
+              
+              // Draw a bezier curve towards the center to represent gravity/tension
+              const cpX = cx + (n1.x + n2.x - 2*cx) * 0.2 * (1-combined);
+              const cpY = cy + (n1.y + n2.y - 2*cy) * 0.2 * (1-combined);
+              
+              ctx.quadraticCurveTo(cpX, cpY, n2.x, n2.y);
+              
+              const grad = ctx.createLinearGradient(n1.x, n1.y, n2.x, n2.y);
+              grad.addColorStop(0, n1.color);
+              grad.addColorStop(0.5, `rgba(255,255,255,${diff * 0.5})`);
+              grad.addColorStop(1, n2.color);
+              
+              ctx.strokeStyle = grad;
+              // Line width pulses with combined intensity
+              ctx.lineWidth = 1 + combined * 10 + Math.sin(time * 5) * diff * 5;
+              ctx.globalAlpha = 0.3 + combined * 0.5;
+              ctx.stroke();
+              
+              // Draw traveling data packets along the tension lines
+              const packetPos = (time * (1 + diff) + (i*j)*0.1) % 1;
+              const px = Math.pow(1-packetPos, 2)*n1.x + 2*(1-packetPos)*packetPos*cpX + Math.pow(packetPos, 2)*n2.x;
+              const py = Math.pow(1-packetPos, 2)*n1.y + 2*(1-packetPos)*packetPos*cpY + Math.pow(packetPos, 2)*n2.y;
+              
+              ctx.beginPath();
+              ctx.arc(px, py, 3 + diff*5, 0, Math.PI*2);
+              ctx.fillStyle = packetPos < 0.5 ? n1.color : n2.color;
+              ctx.globalAlpha = 0.8;
+              ctx.fill();
+          }
+      }
+      
+      document.getElementById('val-tension').innerText = totalTension.toFixed(3);
+      
+      // Update title border color based on highest intensity mode
+      let maxMode = modes.reduce((prev, current) => (prev.intensity > current.intensity) ? prev : current);
+      document.querySelector('.telemetry').style.borderLeftColor = maxMode.color;
+  }
+
+  function loop() {
+      // Clear with trail effect
+      ctx.fillStyle = 'rgba(1, 1, 3, 0.2)';
+      ctx.fillRect(0, 0, width, height);
+
+      time += 0.02;
+      
+      const baseRadius = 250;
+      
+      // Update HUD and smooth intensities
+      for (let i = 0; i < 5; i++) {
+          modes[i].intensity += (modes[i].targetIntensity - modes[i].intensity) * 0.05;
+          document.getElementById(`val-${modes[i].id}`).innerText = modes[i].intensity.toFixed(2);
+      }
+
+      // Calculate node positions
+      const nodes = modes.map((m, i) => {
+          // Dynamic radius based on intensity and global rotation
+          const r = baseRadius + (m.intensity * 100) + Math.sin(time * 2 + i) * 20;
+          const a = m.angle + time * 0.2; // Global rotation
+          return {
+              x: cx + Math.cos(a) * r,
+              y: cy + Math.sin(a) * r,
+              color: m.color,
+              intensity: m.intensity,
+              id: m.id
+          };
+      });
+
+      // Draw the K5 tension graph (Complete graph)
+      drawTensionLines(nodes);
+
+      // Draw the nodes
+      nodes.forEach(n => {
+          // Core
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 10 + n.intensity * 20, 0, Math.PI * 2);
+          ctx.fillStyle = n.color;
+          ctx.globalAlpha = 1.0;
+          ctx.fill();
+          
+          // Aura
+          const gradient = ctx.createRadialGradient(n.x, n.y, 5, n.x, n.y, 50 + n.intensity * 100);
+          gradient.addColorStop(0, n.color);
+          gradient.addColorStop(1, 'transparent');
+          
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 50 + n.intensity * 100, 0, Math.PI * 2);
+          ctx.fillStyle = gradient;
+          ctx.globalAlpha = 0.4 + n.intensity * 0.4;
+          ctx.fill();
+      });
+      
+      // Draw Central Singularity (AOP Core)
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20 + Math.sin(time*4)*5, 0, Math.PI*2);
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = 0.8;
+      ctx.fill();
+      ctx.shadowBlur = 30;
+      ctx.shadowColor = '#ffffff';
+      
+      ctx.shadowBlur = 0; // reset
+
+      requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+
+</body>
+</html>

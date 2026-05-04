@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A79: Stroboscopic Temporal Manifold</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        body { margin: 0; background: #010103; color: #00ff41; font-family: 'JetBrains+Mono', monospace; overflow: hidden; }
+        canvas { display: block; }
+        #overlay { position: absolute; top: 20px; left: 20px; pointer-events: none; text-transform: uppercase; letter-spacing: 2px; }
+        .axiom { color: #ff6b00; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="axiom">A79 // Stroboscopic Temporal Manifold</div>
+        <div>Status: Sampling / 0xAA_DREAM</div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        const gridSize = 40;
+        const cells = [];
+
+        function init() {
+            cells.length = 0;
+            const cols = Math.ceil(width / gridSize);
+            const rows = Math.ceil(height / gridSize);
+            for (let x = 0; x < cols; x++) {
+                for (let y = 0; y < rows; y++) {
+                    cells.push({ x: x * gridSize, y: y * gridSize });
+                }
+            }
+        }
+
+        init();
+        window.addEventListener('resize', init);
+
+        function draw() {
+            const time = Date.now() * 0.001;
+            
+            // Central Strobe
+            const strobe = Math.sin(time * 8) > 0.8 ? 1 : 0.05;
+            
+            ctx.fillStyle = '#010103';
+            ctx.fillRect(0, 0, width, height);
+
+            const centerX = width / 2;
+            const centerY = height / 2;
+
+            cells.forEach(c => {
+                const dist = Math.sqrt((c.x - centerX)**2 + (c.y - centerY)**2);
+                const wave = Math.sin(dist * 0.01 - time * 5) * 0.5 + 0.5;
+                
+                const intensity = wave * strobe;
+                
+                if (intensity > 0.1) {
+                    ctx.fillStyle = `rgba(0, 255, 65, ${intensity})`;
+                    ctx.fillRect(c.x + 2, c.y + 2, gridSize - 4, gridSize - 4);
+                    
+                    if (intensity > 0.7) {
+                        ctx.strokeStyle = '#ff6b00';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(c.x + 2, c.y + 2, gridSize - 4, gridSize - 4);
+                    }
+                }
+            });
+
+            // Pulse center
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 5 + strobe * 10, 0, Math.PI * 2);
+            ctx.fillStyle = strobe > 0.5 ? '#ff6b00' : 'rgba(255, 107, 0, 0.2)';
+            ctx.fill();
+
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>

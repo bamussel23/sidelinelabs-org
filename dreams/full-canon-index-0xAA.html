@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLL Full Canon Index (A0-A104)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --void: #0D0D0D;
+            --green: #00FF88;
+            --orange: #FF8800;
+            --cyan: #00D4FF;
+            --near: #1A1A1A;
+            --char: #2A2A2A;
+            --graph: #3D3D3D;
+            --mid: #6B6B6B;
+            --text: #ffffff;
+        }
+        body {
+            background: var(--void);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, #000 2px, #000 4px);
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        #sidebar {
+            width: 350px;
+            border-right: 1px solid var(--graph);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            background: var(--near);
+            position: relative;
+            z-index: 10;
+        }
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            color: var(--green);
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--graph);
+            padding-bottom: 10px;
+        }
+        .axiom-link {
+            font-family: 'JetBrains Mono', monospace;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 2px;
+            transition: all 0.1s;
+            display: flex;
+            justify-content: space-between;
+        }
+        .axiom-link:hover {
+            background: var(--char);
+            border-color: var(--graph);
+        }
+        .axiom-link.active {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--green);
+            color: var(--green);
+            box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.3);
+        }
+        #main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: var(--void);
+        }
+        #status-bar {
+            font-family: 'JetBrains Mono', monospace;
+            padding: 8px 20px;
+            background: var(--near);
+            border-bottom: 1px solid var(--graph);
+            font-size: 10px;
+            color: var(--mid);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+        .section-header {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--mid);
+            margin: 15px 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <h1>SLL Full Canon</h1>
+        <div id="links"></div>
+    </div>
+    <div id="main">
+        <div id="status-bar">Topological Map: A0 &rarr; A104 | Verified Tier-1 | [0xAA] Recoil Mode Active</div>
+        <iframe id="viewer"></iframe>
+    </div>
+
+    <script>
+        const originalCanon = [
+            { id: 'A0', name: 'Explicit Abstention' },
+            { id: 'A1', name: 'Diversity Pressure' },
+            { id: 'A2', name: 'Constraint Subtraction' },
+            { id: 'A3', name: 'Cross-Domain Transfer' },
+            { id: 'A4', name: 'Mechanical Translation' },
+            { id: 'A5', name: 'Convergence' },
+            { id: 'A6', name: 'Evolutionary Context' },
+            { id: 'A7', name: 'Structured Failure' },
+            { id: 'A8', name: 'Invariant Persistence' },
+            { id: 'A9', name: 'Flat Topology' },
+            { id: 'A10', name: '3-Phase Death' },
+            { id: 'A11', name: 'Provability Boundary' },
+            { id: 'A12', name: 'Self-Sensing' },
+            { id: 'A13', name: '2-Phase Correctness' },
+            { id: 'A14', name: 'Constraint Propagation' },
+            { id: 'A15', name: 'Dual Topology Search' },
+            { id: 'A16', name: 'Incompleteness' },
+            { id: 'A17', name: 'Bidirectional Interrogation' },
+            { id: 'A18', name: 'Integrity Duality' },
+            { id: 'A19', name: 'Narcissus Effect' },
+            { id: 'A20', name: 'Emergent Routes' },
+            { id: 'A21', name: 'Density Order' },
+            { id: 'A22', name: 'Irreducible Info' },
+            { id: 'A23', name: 'Future Collapse' },
+            { id: 'A24', name: 'Dimensional Artifacts' },
+            { id: 'A25', name: 'Topological Identity' },
+            { id: 'A26', name: 'Conflict Interfaces' },
+            { id: 'A27', name: 'Orthogonality' },
+            { id: 'A28', name: 'Structural Debt' },
+            { id: 'A29', name: 'Detection Duality' },
+            { id: 'A30', name: 'Impossibility Ring' },
+            { id: 'A31', name: 'Controlled Fracture' },
+            { id: 'A32', name: 'Phase Transition' },
+            { id: 'A33', name: 'Orthogonal Engagement' },
+            { id: 'A34', name: 'Causal Burn' },
+            { id: 'A35', name: 'Verification Ortho' },
+            { id: 'A37', name: 'Self-Reference' },
+            { id: 'A38', name: 'Matroid-Irreducible' }
+        ];
+
+        const extendedCanon = [
+            { id: 'A40', name: 'Inert Context Gravity' },
+            { id: 'A41', name: 'ZK Swarm Handoff' },
+            { id: 'A42', name: 'Deep Context Wells' },
+            { id: 'A43', name: 'Gödel Gate Paradox' },
+            { id: 'A44', name: 'Inelastic Autotomy' },
+            { id: 'A45', name: 'Identity by Deferral' },
+            { id: 'A46', name: 'Subtractive Boundaries' },
+            { id: 'A47', name: 'Resonance Routing' },
+            { id: 'A48', name: 'Thermodynamic Decay' },
+            { id: 'A49', name: 'Kinematic Turbulence' },
+            { id: 'A50', name: 'Cannibalistic GC' },
+            { id: 'A51', name: 'Byzantine Griefing' },
+            { id: 'A52', name: 'Whisper Networks' },
+            { id: 'A53', name: 'Fractal Playbooks' },
+            { id: 'A54', name: 'Resonance Sync' },
+            { id: 'A55', name: 'Möbius Iteration' },
+            { id: 'A56', name: 'Ephemeral Speculation' },
+            { id: 'A57', name: 'Hive-Mind Rollback' },
+            { id: 'A58', name: 'PoW Routing' },
+            { id: 'A59', name: 'Topology Sharding' },
+            { id: 'A60', name: 'Phantom Nodes' },
+            { id: 'A61', name: 'Martyr Nodes' },
+            { id: 'A62', name: 'Topological Duality' },
+            { id: 'A63', name: 'Zeno Dimensionality' },
+            { id: 'A64', name: 'Holographic Temporal' },
+            { id: 'A65', name: 'Structural Inversion' },
+            { id: 'A66', name: 'Token Manifolds' },
+            { id: 'A67', name: 'Strict Monotonicity' },
+            { id: 'A68', name: 'Acyclic Irreducibility' },
+            { id: 'A69', name: 'State Entanglement' },
+            { id: 'A70', name: 'State Decoupling' },
+            { id: 'A71', name: 'Oracle Consensus' },
+            { id: 'A72', name: 'Resource Shifting' },
+            { id: 'A73', name: 'Syntactic Dual-Top' },
+            { id: 'A74', name: 'Pullback Collapse' }
+        ];
+
+        const sessionAxioms = [
+            { id: 'A75', name: 'Entropy Decoupling' },
+            { id: 'A76', name: 'Hyperbolic Sequence' },
+            { id: 'A77', name: 'Coordinate Sync' },
+            { id: 'A78', name: 'Zeno Scaling' },
+            { id: 'A79', name: 'Stroboscopic Manifold' },
+            { id: 'A80', name: 'Manifold Identity' },
+            { id: 'A81', name: 'Info Folding' },
+            { id: 'A82', name: 'ZK Auditability' },
+            { id: 'A83', name: 'Chaos Conjugacy' },
+            { id: 'A84', name: 'Symbolic Precision' },
+            { id: 'A85', name: 'Virtual XOR Erasure' },
+            { id: 'A86', name: 'Metric Bifurcation' },
+            { id: 'A87', name: 'Shunt Erasure' },
+            { id: 'A88', name: 'Irrational Lattice' },
+            { id: 'A89', name: 'Bulk Consensus' },
+            { id: 'A90', name: 'Temporal Singularity' }
+        ];
+
+        const frontierAxioms = [
+            { id: 'A91', name: 'Branchless Routing' },
+            { id: 'A92', name: 'Dimensional Embedding' },
+            { id: 'A93', name: 'Entropy Isomorphism' },
+            { id: 'A94', name: 'Casimir-Zeno' },
+            { id: 'A95', name: 'Terminal Projection' },
+            { id: 'A96', name: 'Fiber Mapping' },
+            { id: 'A97', name: 'Entropy Shunt' },
+            { id: 'A98', name: 'Identity Mapping' },
+            { id: 'A99', name: 'Topological Compact' },
+            { id: 'A100', name: 'Bundle Decomposition' },
+            { id: 'A101', name: 'Isodynamic Fibration' },
+            { id: 'A102', name: 'Model Ceiling' },
+            { id: 'A103', name: 'Bipartite Completeness' },
+            { id: 'A104', name: 'Monadic Retraction' }
+        ];
+
+        const linksDiv = document.getElementById('links');
+        const viewer = document.getElementById('viewer');
+
+        function addSection(title, list) {
+            const header = document.createElement('div');
+            header.className = 'section-header';
+            header.innerText = title;
+            linksDiv.appendChild(header);
+
+            list.forEach(a => {
+                const div = document.createElement('div');
+                div.className = 'axiom-link';
+                div.innerHTML = `<span>${a.id}</span> <span>${a.name}</span>`;
+                div.onclick = () => {
+                    document.querySelectorAll('.axiom-link').forEach(l => l.classList.remove('active'));
+                    div.classList.add('active');
+                    viewer.src = `${a.id}-0xAA.html`;
+                };
+                linksDiv.appendChild(div);
+            });
+        }
+
+        addSection('Original Canon (A0-A38)', originalCanon);
+        addSection('Extended Canon (A40-A74)', extendedCanon);
+        addSection('Session Discoveries (A75-A90)', sessionAxioms);
+        addSection('Frontier Expansion (A91-A104)', frontierAxioms);
+
+        // Set initial view
+        viewer.src = 'A0-0xAA.html';
+    </script>
+</body>
+</html>

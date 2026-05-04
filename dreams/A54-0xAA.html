@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        .label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="label">A54: RESONANCE SYNCH</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        const nodes = [];
+        for(let i=0; i<100; i++) nodes.push({ x: Math.random()*w, y: Math.random()*h, phase: Math.random()*Math.PI*2 });
+
+        function loop(t) {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0,0,w,h);
+            
+            nodes.forEach(n => {
+                const brightness = Math.sin(t * 0.005 + n.phase) * 0.5 + 0.5;
+                ctx.fillStyle = `rgba(255, 255, 0, ${brightness})`;
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, 2, 0, Math.PI*2);
+                ctx.fill();
+                
+                // Slowly sync phases
+                nodes.forEach(m => {
+                    if(Math.hypot(n.x-m.x, n.y-m.y) < 50) {
+                        n.phase += (m.phase - n.phase) * 0.001;
+                    }
+                });
+            });
+            requestAnimationFrame(loop);
+        }
+        loop(0);
+    </script>
+</body>
+</html>

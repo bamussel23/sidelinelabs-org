@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0xAA DREAM : INDEX</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;400;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: #010103; 
+            color: #fff; 
+            font-family: 'JetBrains Mono', monospace; 
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 350px;
+            background: rgba(10, 10, 15, 0.9);
+            border-right: 1px solid rgba(0, 240, 255, 0.2);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            z-index: 10;
+        }
+        .sidebar h1 {
+            color: #00f0ff;
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px #00f0ff;
+            margin-bottom: 1rem;
+        }
+        .artifact-link {
+            display: block;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .artifact-link:hover, .artifact-link.active {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: #00f0ff;
+        }
+        .artifact-link .title {
+            font-weight: 700;
+            color: #ff3c00;
+            margin-bottom: 0.5rem;
+        }
+        .artifact-link .desc {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.4;
+        }
+        .viewer {
+            flex-grow: 1;
+            position: relative;
+            background: #000;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h1>[0xAA] DREAM SEQUENCE</h1>
+        
+        <div class="artifact-link active" onclick="loadFrame('cognitive-architecture-surround-0xAA.html', this)">
+            <div class="title">ITERATION I</div>
+            <div class="desc">Topological Projection: Flat plane mapping of core memory, router sequences, and Z3 gating limits.</div>
+        </div>
+        
+        <div class="artifact-link" onclick="loadFrame('cognitive-architecture-v2-0xAA.html', this)">
+            <div class="title">ITERATION II</div>
+            <div class="desc">Tensor Cascade: High-entropy isometric swarm orbits and Z3 Parity firewall pulsations.</div>
+        </div>
+    </div>
+    
+    <div class="viewer">
+        <iframe id="dream-frame" src="cognitive-architecture-surround-0xAA.html"></iframe>
+    </div>
+
+    <script>
+        function loadFrame(url, el) {
+            document.getElementById('dream-frame').src = url;
+            document.querySelectorAll('.artifact-link').forEach(link => link.classList.remove('active'));
+            el.classList.add('active');
+        }
+    </script>
+</body>
+</html>

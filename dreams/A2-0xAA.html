@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        #label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div id="label">AOP Axiom A2: Constraint Subtraction</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let frame = 0;
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = '#0f0';
+            ctx.lineWidth = 1;
+            
+            // Grid that dissolves
+            for(let i=0; i<canvas.width; i+=40) {
+                for(let j=0; j<canvas.height; j+=40) {
+                    let d = Math.sin(frame * 0.01 + (i+j)*0.001);
+                    if(d > 0.5) {
+                        ctx.strokeRect(i, j, 30, 30);
+                    } else {
+                        // Dissolve into dots
+                        ctx.beginPath();
+                        ctx.arc(i + 15, j + 15, 2 * (0.5 - d), 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            frame++;
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

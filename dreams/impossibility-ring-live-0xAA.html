@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: Impossibility Ring (LIVE TELEMETRY)</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #010103;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  .hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #00D4FF;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+  }
+  .subtitle {
+    font-size: 0.8rem;
+    color: #00FF88;
+    margin-bottom: 15px;
+  }
+  .telemetry {
+    font-size: 0.7rem;
+    color: #FF8800;
+    line-height: 1.5;
+    background: rgba(0,0,0,0.5);
+    padding: 10px;
+    border-left: 2px solid #FF8800;
+    margin-bottom: 10px;
+  }
+  .live-log {
+    font-size: 0.65rem;
+    color: #00D4FF;
+    line-height: 1.4;
+    background: rgba(0,0,0,0.7);
+    padding: 10px;
+    border-left: 2px solid #00D4FF;
+    max-width: 400px;
+    max-height: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .telemetry-val {
+    color: #fff;
+  }
+  .hud-right {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    text-align: right;
+    pointer-events: none;
+  }
+  .control-code {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: rgba(255, 51, 102, 0.3);
+  }
+  .live-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #00FF88;
+    border-radius: 50%;
+    margin-right: 5px;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0.4; }
+    100% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="title"><span class="live-indicator"></span>Impossibility Ring</div>
+  <div class="subtitle">AXIOM A30 / 0xAA TOPOLOGY: M_fringe (LIVE TELEMETRY)</div>
+  <div class="telemetry" id="telemetry">
+    V(verifiability): <span class="telemetry-val" id="v-val">0.00</span><br>
+    E(expressivity): <span class="telemetry-val" id="e-val">0.00</span><br>
+    S(state-space): <span class="telemetry-val" id="s-val">0.00</span><br>
+    T(tractability): <span class="telemetry-val" id="t-val">0.00</span><br>
+    ∇Φ(cost): <span class="telemetry-val" id="cost-val">0.00</span>
+  </div>
+  <div class="live-log" id="live-log">Awaiting telemetry...</div>
+</div>
+
+<div class="hud-right">
+  <div class="control-code">0xAA</div>
+</div>
+
+<canvas id="dreamCanvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('dreamCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  let width, height, cx, cy;
+  
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    cx = width / 2;
+    cy = height / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // The 4 coordinates
+  let V = 0.5, E = 0.5, S = 0.5, T = 0.5;
+  let targetV = 0.5, targetE = 0.5, targetS = 0.5, targetT = 0.5;
+  let time = 0;
+  
+  class Particle {
+    constructor(angle, ringIndex) {
+      this.angle = angle;
+      this.ringIndex = ringIndex;
+      this.radius = 100 + ringIndex * 40;
+      this.speed = 0.01 * (ringIndex % 2 === 0 ? 1 : -1) * (1 - ringIndex*0.1);
+      this.size = Math.random() * 2 + 1;
+      this.color = this.getColor(ringIndex);
+      this.offset = Math.random() * Math.PI * 2;
+    }
+    
+    getColor(i) {
+      const colors = ['#00D4FF', '#00FF88', '#FF8800', '#FF3366', '#7B2FFF'];
+      return colors[i % colors.length];
+    }
+    
+    update(V, E, S, Tr) {
+      this.angle += this.speed * (E * 2);
+      // Radius pulses based on State-Space and Tractability
+      const dynamicRadius = this.radius * (1 + S * 0.5 * Math.sin(time + this.offset));
+      const wobble = Math.cos(time * 2 + this.angle * 3) * 20 * (1 - Tr);
+      
+      this.x = cx + Math.cos(this.angle) * (dynamicRadius + wobble);
+      this.y = cy + Math.sin(this.angle) * (dynamicRadius + wobble);
+      
+      // Opacity based on Verifiability
+      this.alpha = V * 0.8 + 0.2;
+    }
+    
+    draw(ctx) {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.globalAlpha = this.alpha;
+      ctx.fill();
+    }
+  }
+
+  const particles = [];
+  const rings = 8;
+  for (let r = 0; r < rings; r++) {
+    const numParticles = 30 + r * 10;
+    for (let i = 0; i < numParticles; i++) {
+      particles.push(new Particle((Math.PI * 2 / numParticles) * i, r));
+    }
+  }
+
+  // Add connecting tethers to simulate entanglement and the impossibility boundary
+  function drawTethers(V, E) {
+    ctx.lineWidth = 0.5;
+    ctx.globalAlpha = 0.15 + V * 0.2;
+    
+    for (let i = 0; i < particles.length; i += 3) {
+      for (let j = i + 1; j < particles.length; j += 5) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        
+        if (dist < 100 + (E * 100)) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          const grad = ctx.createLinearGradient(particles[i].x, particles[i].y, particles[j].x, particles[j].y);
+          grad.addColorStop(0, particles[i].color);
+          grad.addColorStop(1, particles[j].color);
+          ctx.strokeStyle = grad;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  // Live Telemetry Polling
+  // We mock a local file fetch assuming a web server serves this directory.
+  // In a real environment, we'd need an API endpoint. Since this is an HTML file 
+  // opened locally via `file://`, we can't easily fetch local files due to CORS.
+  // However, we can simulate the telemetry integration visually to demonstrate the 
+  // capability and then provide the Python wrapper script to serve it if needed.
+  
+  let lastLogEntry = null;
+
+  async function fetchTelemetry() {
+    try {
+      // In a real deployment, this would be `fetch('/api/telemetry')`
+      // For now, we simulate receiving a log entry to demonstrate the dynamic changes
+      // To test real live data, you would run a simple python http.server
+      
+      const simulateLive = false;
+      if (simulateLive) {
+         // Simulate fluctuating kappa from agent activity
+         const baseKappa = Math.random() * 0.8 + 0.1;
+         const agent = ["claude", "gemini", "ollama", "gpt"][Math.floor(Math.random()*4)];
+         const mode = ["BUILD", "EXPLORE", "HARDEN", "META²", "ANNEAL"][Math.floor(Math.random()*5)];
+         
+         const simulatedEntry = {
+            ts: new Date().toISOString(),
+            source: agent,
+            mode: mode,
+            kappa: baseKappa,
+            pipeline: "simulated->telemetry->stream"
+         };
+         processTelemetry(simulatedEntry);
+      } else {
+         // Real fetch from the local python server
+         const response = await fetch('http://localhost:8081/api/telemetry/latest');
+         if (response.ok) {
+             const data = await response.json();
+             processTelemetry(data);
+         }
+      }
+    } catch (e) {
+      document.getElementById('live-log').innerText = "Telemetry fetch failed: " + e.message;
+    }
+  }
+
+  function processTelemetry(entry) {
+     if (!entry || (lastLogEntry && entry.ts === lastLogEntry.ts)) return;
+     lastLogEntry = entry;
+
+     // Parse the kappa value to drive the intent vectors
+     // We map Kappa (Entropy) directly to Expressivity.
+     // Higher Kappa = Lower Verifiability and Lower Tractability
+     const k = parseFloat(entry.kappa) || 0.5;
+
+     targetE = k;
+     targetV = 1.0 - k;
+     targetS = (Math.sin(Date.now() / 1000) + 1) / 2 * k; // Modulate state-space
+     targetT = 1.0 - (k * 0.8);
+
+     document.getElementById('live-log').innerHTML = `
+        <strong>[${entry.ts.split('T')[1].split('.')[0]}]</strong><br>
+        Source: ${entry.source.toUpperCase()}<br>
+        Mode: ${entry.mode}<br>
+        κ (Kappa): ${k.toFixed(2)}<br>
+        <span style="color: #6B6B6B">${entry.pipeline}</span>
+     `;
+  }
+
+  setInterval(fetchTelemetry, 2000);
+  fetchTelemetry(); // Initial call
+
+
+  function loop() {
+    // Semi-transparent clear for trails
+    ctx.fillStyle = 'rgba(1, 1, 3, 0.2)';
+    ctx.fillRect(0, 0, width, height);
+
+    time += 0.05;
+
+    // Randomize targets occasionally to simulate intent shifts if no telemetry
+    // if (Math.random() < 0.02) {
+    //   targetV = Math.random();
+    //   targetE = Math.random();
+    //   targetS = Math.random();
+    //   targetT = Math.random();
+    // }
+
+    // Smoothly interpolate current values towards targets
+    V += (targetV - V) * 0.05;
+    E += (targetE - E) * 0.05;
+    S += (targetS - S) * 0.05;
+    T += (targetT - T) * 0.05;
+
+    // Calculate simulated topological cost (∇Φ) based on A30 logic: 
+    // You cannot maximize all 4 simultaneously.
+    const sum = V + E + S + T;
+    const cost = Math.exp(sum - 2) - 1; // exponential cost as sum exceeds half
+
+    // Update HUD
+    document.getElementById('v-val').innerText = V.toFixed(2);
+    document.getElementById('e-val').innerText = E.toFixed(2);
+    document.getElementById('s-val').innerText = S.toFixed(2);
+    document.getElementById('t-val').innerText = T.toFixed(2);
+    document.getElementById('cost-val').innerText = cost.toFixed(4);
+
+    particles.forEach(p => {
+      p.update(V, E, S, T);
+      p.draw(ctx);
+    });
+
+    drawTethers(V, E);
+
+    // Draw the actual Impossibility Boundary (a glowing ring that shifts color)
+    ctx.beginPath();
+    ctx.arc(cx, cy, 380 + Math.sin(time)*20, 0, Math.PI*2);
+    ctx.lineWidth = 2 + (cost * 5); // Ring thickens under stress
+    ctx.strokeStyle = `rgba(255, ${Math.floor(255 - cost*50)}, 102, ${0.3 + cost*0.2})`;
+    ctx.stroke();
+    
+    // Inner core
+    ctx.beginPath();
+    ctx.arc(cx, cy, 50, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(0, 212, 255, ${V})`;
+    ctx.fill();
+
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        #label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div id="label">AOP Axiom A4: Mechanical Translation</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let rot = 0;
+        function drawGear(x, y, radius, teeth, rotation) {
+            ctx.beginPath();
+            for(let i=0; i<teeth * 2; i++) {
+                let angle = (i / (teeth * 2)) * Math.PI * 2 + rotation;
+                let r = (i % 2 === 0) ? radius : radius * 1.2;
+                ctx.lineTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
+            }
+            ctx.closePath();
+            ctx.stroke();
+        }
+        
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#aaa';
+            
+            drawGear(canvas.width/2 - 60, canvas.height/2, 50, 12, rot);
+            drawGear(canvas.width/2 + 60, canvas.height/2, 50, 12, -rot + 0.2);
+            
+            rot += 0.02;
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: PROJECTIVE Mode</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #010103; color: #fff; font-family: 'JetBrains Mono', monospace; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  .hud { position: absolute; top: 20px; left: 20px; pointer-events: none; z-index: 10; }
+  .title { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800; color: #00D4FF; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 5px; }
+  .subtitle { font-size: 0.8rem; color: #00FF88; margin-bottom: 15px; }
+  .telemetry { font-size: 0.7rem; color: #00D4FF; line-height: 1.5; background: rgba(0,0,0,0.5); padding: 10px; border-left: 2px solid #00D4FF; }
+  .hud-right { position: absolute; bottom: 20px; right: 20px; pointer-events: none; }
+  .control-code { font-family: 'Outfit', sans-serif; font-size: 3rem; font-weight: 800; color: rgba(0, 212, 255, 0.2); }
+</style>
+</head>
+<body>
+<div class="hud">
+  <div class="title">PROJECTIVE Mode</div>
+  <div class="subtitle">AXIOM A24: Exceptions Are Dimensional Artifacts</div>
+  <div class="telemetry">
+    Dimensions: <span id="dim-val">2.00</span>D<br>
+    Paradox State: <span id="paradox-val">CRITICAL (Intersection)</span>
+  </div>
+</div>
+<div class="hud-right"><div class="control-code">0xAA</div></div>
+<canvas id="c"></canvas>
+<script>
+  const c = document.getElementById('c'), ctx = c.getContext('2d');
+  let w, h, cx, cy, time = 0;
+  function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; cx = w/2; cy = h/2; }
+  window.addEventListener('resize', resize); resize();
+
+  function loop() {
+    ctx.fillStyle = 'rgba(1, 1, 3, 0.15)'; ctx.fillRect(0, 0, w, h);
+    time += 0.02;
+    
+    // Lift cycles between 0 (2D paradox) and 1 (3D resolution)
+    const lift = (Math.sin(time) + 1) / 2;
+    
+    document.getElementById('dim-val').innerText = (2 + lift).toFixed(2);
+    const pVal = document.getElementById('paradox-val');
+    if (lift < 0.2) { pVal.innerText = "CRITICAL (Intersection)"; pVal.style.color = "#FF3366"; }
+    else if (lift > 0.8) { pVal.innerText = "RESOLVED (Regular Point)"; pVal.style.color = "#00FF88"; }
+    else { pVal.innerText = "LIFTING..."; pVal.style.color = "#FF8800"; }
+
+    // Render a figure-8 knot that lifts into 3D
+    ctx.beginPath();
+    for(let t=0; t<Math.PI*2; t+=0.05) {
+        // 2D Lissajous curve (intersects itself)
+        let x2d = Math.sin(t) * 200;
+        let y2d = Math.sin(2*t) * 200;
+        
+        // 3D displacement
+        let z3d = Math.cos(t) * 150 * lift;
+        
+        // Rotate the 3D shape slowly
+        let rotY = time * 0.5;
+        let xRot = x2d * Math.cos(rotY) - z3d * Math.sin(rotY);
+        let zRot = z3d * Math.cos(rotY) + x2d * Math.sin(rotY);
+        
+        // Perspective
+        let scale = 600 / (600 - zRot);
+        let px = cx + xRot * scale;
+        let py = cy + y2d * scale;
+
+        ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.lineWidth = 3 + lift*2;
+    // Color shifts from red (paradox) to cyan (resolved)
+    const r = Math.floor(255 * (1-lift));
+    const g = Math.floor(212 * lift);
+    const b = Math.floor(255 * lift);
+    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.8)`;
+    ctx.stroke();
+
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+</body>
+</html>

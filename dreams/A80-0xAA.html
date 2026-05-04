@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A80: Invariant Manifold Identity</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        body { margin: 0; background: #010103; color: #00ff41; font-family: 'JetBrains+Mono', monospace; overflow: hidden; }
+        canvas { display: block; }
+        #overlay { position: absolute; top: 20px; left: 20px; pointer-events: none; text-transform: uppercase; letter-spacing: 2px; }
+        .axiom { color: #ff6b00; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="axiom">A80 // Invariant Manifold Identity</div>
+        <div>Status: Morphing / 0xAA_DREAM</div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        const points = [];
+        const pointCount = 12;
+        const radius = 150;
+
+        for (let i = 0; i < pointCount; i++) {
+            const angle = (i / pointCount) * Math.PI * 2;
+            points.push({
+                baseX: Math.cos(angle) * radius,
+                baseY: Math.sin(angle) * radius,
+                angle: angle
+            });
+        }
+
+        function draw() {
+            ctx.fillStyle = '#010103';
+            ctx.fillRect(0, 0, width, height);
+
+            const time = Date.now() * 0.001;
+            const centerX = width / 2;
+            const centerY = height / 2;
+
+            // Core Invariant Mesh
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(255, 107, 0, 0.5)';
+            ctx.setLineDash([5, 5]);
+            points.forEach((p, i) => {
+                const x = centerX + p.baseX;
+                const y = centerY + p.baseY;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.closePath();
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Morphing Skin
+            ctx.beginPath();
+            const hue = (time * 50) % 360;
+            ctx.strokeStyle = `hsl(${hue}, 100%, 50%)`;
+            ctx.lineWidth = 2;
+
+            points.forEach((p, i) => {
+                const morphX = Math.cos(time + i) * 30;
+                const morphY = Math.sin(time * 0.8 + i) * 30;
+                const x = centerX + p.baseX + morphX;
+                const y = centerY + p.baseY + morphY;
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+                
+                // Connect to core
+                ctx.save();
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(0, 255, 65, 0.2)';
+                ctx.moveTo(centerX + p.baseX, centerY + p.baseY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                ctx.restore();
+            });
+            ctx.closePath();
+            ctx.stroke();
+
+            // Internal activity
+            for(let i=0; i<3; i++) {
+                ctx.beginPath();
+                ctx.arc(centerX + Math.cos(time*2 + i)*radius, centerY + Math.sin(time*2 + i)*radius, 2, 0, Math.PI*2);
+                ctx.fillStyle = '#00ff41';
+                ctx.fill();
+            }
+
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>

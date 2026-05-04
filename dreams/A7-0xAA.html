@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        #label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div id="label">AOP Axiom A7: Structured Failure</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let state = 0; // 0: Signal, 1: Cascade, 2: Silence
+        let timer = 0;
+        
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            if(state === 0) {
+                ctx.strokeStyle = '#0f0';
+                ctx.beginPath();
+                ctx.moveTo(0, canvas.height/2);
+                for(let i=0; i<canvas.width; i++) {
+                    ctx.lineTo(i, canvas.height/2 + Math.sin(i*0.05 + timer)*20);
+                }
+                ctx.stroke();
+            } else if(state === 1) {
+                ctx.strokeStyle = '#f00';
+                for(let i=0; i<100; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(Math.random()*canvas.width, Math.random()*canvas.height);
+                    ctx.lineTo(Math.random()*canvas.width, Math.random()*canvas.height);
+                    ctx.stroke();
+                }
+            } else {
+                ctx.fillStyle = '#222';
+                ctx.fillText("SYSTEM HALTED", canvas.width/2 - 50, canvas.height/2);
+            }
+            
+            timer += 0.1;
+            if(timer > 50) {
+                state = (state + 1) % 3;
+                timer = 0;
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

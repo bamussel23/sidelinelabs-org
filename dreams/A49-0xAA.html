@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        .label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="label">A49: KINEMATIC TURBULENCE</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        const particles = [];
+        for(let i=0; i<200; i++) {
+            particles.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                vx: 0, vy: 0,
+                history: []
+            });
+        }
+
+        function loop(t) {
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(0,0,w,h);
+            particles.forEach(p => {
+                const angle = (Math.sin(p.x * 0.01) + Math.cos(p.y * 0.01) + Math.sin(t * 0.001)) * Math.PI;
+                p.vx += Math.cos(angle) * 0.2;
+                p.vy += Math.sin(angle) * 0.2;
+                p.vx *= 0.95; p.vy *= 0.95;
+                p.x += p.vx; p.y += p.vy;
+                if(p.x < 0) p.x = w; if(p.x > w) p.x = 0;
+                if(p.y < 0) p.y = h; if(p.y > h) p.y = 0;
+
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p.x - p.vx*2, p.y - p.vy*2);
+                ctx.strokeStyle = '#555';
+                ctx.stroke();
+            });
+            requestAnimationFrame(loop);
+        }
+        loop(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A82 - Zero-Knowledge Functional Auditability</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;700&display=swap');
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #010103;
+            color: #00FF41;
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+            display: flex;
+        }
+        .chamber {
+            width: 50%;
+            height: 100vh;
+            position: relative;
+            border-right: 1px solid #111;
+        }
+        canvas {
+            display: block;
+        }
+        .label {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: #444;
+            text-transform: uppercase;
+        }
+        #witness-label { color: #00FF41; }
+    </style>
+</head>
+<body>
+    <div class="chamber" id="private-chamber">
+        <div class="label">PRIVATE_WITNESS_SPACE (DARK)</div>
+        <canvas id="canvas-private"></canvas>
+    </div>
+    <div class="chamber" id="public-chamber">
+        <div class="label" id="witness-label">ZK_PROOF_LATTICE (GLOW)</div>
+        <canvas id="canvas-public"></canvas>
+    </div>
+
+    <script>
+        const c1 = document.getElementById('canvas-private');
+        const c2 = document.getElementById('canvas-public');
+        const ctx1 = c1.getContext('2d');
+        const ctx2 = c2.getContext('2d');
+
+        let w, h;
+        function resize() {
+            w = c1.width = c2.width = window.innerWidth / 2;
+            h = c1.height = c2.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let t = 0;
+        const points = [];
+        for(let i=0; i<5; i++) {
+            points.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                vx: (Math.random() - 0.5) * 4,
+                vy: (Math.random() - 0.5) * 4
+            });
+        }
+
+        function animate() {
+            ctx1.fillStyle = '#010103';
+            ctx1.fillRect(0, 0, w, h);
+            ctx2.fillStyle = '#010103';
+            ctx2.fillRect(0, 0, w, h);
+
+            t += 0.01;
+
+            // Move Private Points
+            points.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > w) p.vx *= -1;
+                if (p.y < 0 || p.y > h) p.vy *= -1;
+            });
+
+            // Draw Private (Obscured)
+            ctx1.beginPath();
+            ctx1.moveTo(points[0].x, points[0].y);
+            points.forEach(p => ctx1.lineTo(p.x, p.y));
+            ctx1.closePath();
+            ctx1.strokeStyle = '#050505';
+            ctx1.lineWidth = 2;
+            ctx1.stroke();
+            
+            // Pulsing "Data" in Private
+            points.forEach(p => {
+                ctx1.beginPath();
+                ctx1.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                ctx1.fillStyle = '#080808';
+                ctx1.fill();
+            });
+
+            // Draw Public Proofs (Mirroring Structure)
+            ctx2.beginPath();
+            ctx2.moveTo(points[0].x, points[0].y);
+            points.forEach((p, i) => {
+                ctx2.lineTo(p.x, p.y);
+                
+                // Proof "Glow" Nodes
+                ctx2.save();
+                ctx2.beginPath();
+                ctx2.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                ctx2.fillStyle = '#00FF41';
+                ctx2.shadowBlur = 10;
+                ctx2.shadowColor = '#00FF41';
+                ctx2.fill();
+                ctx2.restore();
+
+                // Geometric Metadata
+                ctx2.font = '8px JetBrains Mono';
+                ctx2.fillStyle = 'rgba(0, 255, 65, 0.5)';
+                ctx2.fillText(`HASH_${i}: ${Math.sin(t + i).toFixed(4)}`, p.x + 10, p.y + 10);
+            });
+            ctx2.closePath();
+            ctx2.strokeStyle = 'rgba(0, 255, 65, 0.2)';
+            ctx2.setLineDash([10, 5]);
+            ctx2.stroke();
+            ctx2.setLineDash([]);
+
+            // Proof Lattice
+            for(let i=0; i<points.length; i++) {
+                for(let j=i+1; j<points.length; j++) {
+                    const dist = Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y);
+                    if (dist < 200) {
+                        ctx2.beginPath();
+                        ctx2.moveTo(points[i].x, points[i].y);
+                        ctx2.lineTo(points[j].x, points[j].y);
+                        ctx2.strokeStyle = `rgba(0, 255, 65, ${0.1 * (1 - dist/200)})`;
+                        ctx2.stroke();
+                    }
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

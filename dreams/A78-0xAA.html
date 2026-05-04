@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A78-0xAA - Zeno Scaling</title>
+    <style>
+        body { margin: 0; background: #010103; color: #39FF14; font-family: 'JetBrains Mono', monospace; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 100vh; }
+        canvas { border: 1px solid #1a1a1a; }
+        .meta { position: absolute; bottom: 20px; left: 20px; font-size: 10px; opacity: 0.6; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="meta">AXIOM A78 // REGISTER-LOCAL ZENO SCALING // SLL_0xAA</div>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 800;
+        canvas.height = 400;
+
+        let zoom = 0;
+        const BITS = 32;
+        const GREEN = '#39FF14';
+        const ORANGE = '#FF5F1F';
+
+        function drawRegister(x, y, width, height, depth) {
+            if (depth > 10 || width < 0.1) return;
+
+            ctx.strokeStyle = depth % 2 === 0 ? GREEN : ORANGE;
+            ctx.lineWidth = 1 / (depth + 1);
+            ctx.strokeRect(x, y, width, height);
+
+            const bitWidth = width / BITS;
+            for (let i = 0; i < BITS; i++) {
+                ctx.beginPath();
+                ctx.moveTo(x + i * bitWidth, y);
+                ctx.lineTo(x + i * bitWidth, y + height);
+                ctx.stroke();
+            }
+
+            // Zoom target is the 16th bit
+            const targetIndex = 15;
+            const targetX = x + targetIndex * bitWidth;
+            const targetWidth = bitWidth;
+            
+            // Scaling factor for the next level
+            const scale = Math.pow(BITS, zoom);
+            drawRegister(x * scale, y * scale, width * scale, height * scale, depth + 1);
+        }
+
+        let time = 0;
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            time += 0.005;
+            
+            // Loop the zoom factor
+            let z = (time % 1);
+            let currentScale = Math.pow(BITS, z);
+            
+            ctx.save();
+            ctx.translate(canvas.width/2, canvas.height/2);
+            ctx.scale(currentScale, currentScale);
+            ctx.translate(-canvas.width/2 - (15.5/BITS)*canvas.width, -canvas.height/2);
+            
+            // Recursive draw from a "large" base
+            function drawRecursive(bx, by, bw, bh, d) {
+                if (d > 6) return;
+                
+                ctx.strokeStyle = d % 2 === 0 ? GREEN : ORANGE;
+                ctx.lineWidth = 2 / currentScale;
+                ctx.strokeRect(bx, by, bw, bh);
+                
+                const bitW = bw / BITS;
+                for(let i=1; i<BITS; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(bx + i*bitW, by);
+                    ctx.lineTo(bx + i*bitW, by + bh);
+                    ctx.stroke();
+                }
+                
+                // Recurse into middle bit
+                drawRecursive(bx + 15*bitW, by + bh*0.1, bitW, bh*0.8, d+1);
+            }
+            
+            drawRecursive(0, 150, canvas.width * 10, 100, 0);
+            
+            ctx.restore();
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

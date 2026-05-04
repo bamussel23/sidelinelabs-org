@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: Commercial Möbius Router</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #010103;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  .hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #FF8800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+    text-shadow: 0 0 15px rgba(255, 136, 0, 0.5);
+  }
+  .subtitle {
+    font-size: 0.8rem;
+    color: #00D4FF;
+    margin-bottom: 15px;
+    letter-spacing: 0.05em;
+  }
+  .telemetry {
+    font-size: 0.75rem;
+    color: #00FF88;
+    line-height: 1.6;
+    background: rgba(0,0,0,0.7);
+    padding: 15px;
+    border-left: 2px solid #FF8800;
+    backdrop-filter: blur(5px);
+    width: 250px;
+  }
+  .telemetry-val {
+    color: #fff;
+    float: right;
+    font-weight: bold;
+  }
+  .hud-right {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    text-align: right;
+    pointer-events: none;
+  }
+  .control-code {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: rgba(255, 136, 0, 0.15);
+  }
+  .live-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #FF8800;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: blink 1s infinite;
+    box-shadow: 0 0 8px #FF8800;
+  }
+  @keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0.3; }
+    100% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="title"><span class="live-indicator"></span>Möbius Router</div>
+  <div class="subtitle">ENTERPRISE ORCHESTRATION CONTROL PLANE</div>
+  <div class="telemetry">
+    Z3 Verifications: <span class="telemetry-val" id="z3-val">0</span><br>
+    Uncomputable Paths Pruned: <span class="telemetry-val" id="prune-val">0</span><br>
+    Active Swarm Nodes: <span class="telemetry-val">42</span><br>
+    Topology Cost (∇Φ): <span class="telemetry-val" id="cost-val">0.00</span><br>
+    System Status: <span class="telemetry-val" style="color:#00FF88">LOCKED</span>
+  </div>
+</div>
+
+<div class="hud-right">
+  <div class="control-code">0xAA</div>
+</div>
+
+<canvas id="dreamCanvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('dreamCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  let width, height, cx, cy;
+  
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    cx = width / 2;
+    cy = height / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let time = 0;
+  let z3Count = 14092;
+  let pruneCount = 384;
+
+  // Particles representing raw, chaotic LLM generations (Intent Vectors)
+  const incomingParticles = [];
+  // Particles representing constrained, verified output
+  const outgoingParticles = [];
+
+  class IntentVector {
+      constructor(isIncoming) {
+          this.isIncoming = isIncoming;
+          this.reset();
+      }
+      
+      reset() {
+          if (this.isIncoming) {
+              // Spawn wildly on the left
+              this.x = -100;
+              this.y = cy + (Math.random() - 0.5) * height * 0.8;
+              this.vx = 2 + Math.random() * 3;
+              this.vy = (cy - this.y) * 0.01 + (Math.random() - 0.5) * 2;
+              this.color = `hsl(${Math.random() * 60 + 300}, 80%, 60%)`; // Pinks/Purples (Chaos)
+              this.size = Math.random() * 2 + 1;
+              this.active = true;
+          } else {
+              // Spawn aligned from the router on the right
+              this.x = cx + 50;
+              this.y = cy + (Math.random() - 0.5) * 100;
+              this.vx = 5 + Math.random() * 2;
+              this.vy = 0; // Strictly horizontal (Aligned)
+              this.color = '#00D4FF'; // Cyan (Verified)
+              this.size = 2;
+              this.active = true;
+          }
+      }
+      
+      update() {
+          if (!this.active) return;
+          
+          this.x += this.vx;
+          this.y += this.vy;
+          
+          if (this.isIncoming) {
+              // Chaotic wobble
+              this.vy += (Math.random() - 0.5) * 0.5;
+              
+              // Suck into the router
+              const dx = cx - this.x;
+              const dy = cy - this.y;
+              const dist = Math.sqrt(dx*dx + dy*dy);
+              
+              if (dist < 200) {
+                  this.vx += dx * 0.005;
+                  this.vy += dy * 0.005;
+              }
+              
+              // Enter the router gate
+              if (this.x > cx - 50 && dist < 100) {
+                  this.active = false;
+                  // Randomly prune or verify
+                  if (Math.random() < 0.2) {
+                      pruneCount++;
+                      // Spawn visual flare
+                  } else {
+                      z3Count++;
+                      // Spawn an outgoing particle
+                      const outP = outgoingParticles.find(p => !p.active);
+                      if (outP) {
+                          outP.reset();
+                          outP.y = cy + (this.y - cy) * 0.2; // Constrain the variance
+                      }
+                  }
+              }
+          } else {
+              // Move strictly right
+              if (this.x > width + 100) {
+                  this.active = false;
+              }
+          }
+      }
+      
+      draw(ctx) {
+          if (!this.active) return;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.fill();
+          
+          if (!this.isIncoming) {
+              // Draw tracing line for verified data
+              ctx.beginPath();
+              ctx.moveTo(this.x - 20, this.y);
+              ctx.lineTo(this.x, this.y);
+              ctx.strokeStyle = `rgba(0, 212, 255, 0.3)`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+          }
+      }
+  }
+
+  for (let i = 0; i < 150; i++) incomingParticles.push(new IntentVector(true));
+  for (let i = 0; i < 100; i++) outgoingParticles.push(new IntentVector(false));
+  outgoingParticles.forEach(p => p.active = false);
+
+  function drawMobiusGate() {
+      // Draw the central enterprise routing core
+      
+      // Core glow
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 150);
+      grad.addColorStop(0, 'rgba(255, 136, 0, 0.4)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx - 200, cy - 200, 400, 400);
+
+      // The mathematical gate (A parametric Möbius-like structure)
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          const offset = i * (Math.PI * 2 / 3) + time * 0.5;
+          for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.1) {
+              const r = 80 + Math.sin(a * 3 + time * 2) * 15;
+              // Squeeze the middle
+              const squeeze = 1 - 0.5 * Math.sin(a);
+              const x = cx + Math.cos(a + offset) * r * squeeze;
+              const y = cy + Math.sin(a) * r * 1.5;
+              
+              if (a === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(255, 136, 0, ${0.5 + Math.sin(time*3+i)*0.3})`;
+          ctx.stroke();
+      }
+      
+      // Structural brackets (Enterprise framing)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 180, -Math.PI/4, Math.PI/4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 180, Math.PI - Math.PI/4, Math.PI + Math.PI/4);
+      ctx.stroke();
+      
+      // Verification scanning lines
+      const scanY = cy - 100 + ((time * 100) % 200);
+      ctx.beginPath();
+      ctx.moveTo(cx - 50, scanY);
+      ctx.lineTo(cx + 50, scanY);
+      ctx.strokeStyle = 'rgba(0, 255, 136, 0.8)';
+      ctx.stroke();
+  }
+
+  function loop() {
+      // Clean clear for crisp enterprise aesthetic
+      ctx.fillStyle = 'rgba(1, 1, 3, 0.3)';
+      ctx.fillRect(0, 0, width, height);
+
+      time += 0.02;
+
+      // Update HUD
+      if (Math.random() < 0.1) {
+          document.getElementById('z3-val').innerText = z3Count.toLocaleString();
+          document.getElementById('prune-val').innerText = pruneCount.toLocaleString();
+          document.getElementById('cost-val').innerText = (Math.sin(time*2)*0.1 + 0.5).toFixed(3);
+      }
+
+      // Recycle incoming
+      if (Math.random() < 0.3) {
+          const inactive = incomingParticles.find(p => !p.active);
+          if (inactive) inactive.reset();
+      }
+
+      incomingParticles.forEach(p => { p.update(); p.draw(ctx); });
+      
+      drawMobiusGate();
+      
+      outgoingParticles.forEach(p => { p.update(); p.draw(ctx); });
+
+      requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A66 - Orthogonal Token Manifolds (Blind surveillance beams)</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #010103;
+            color: #00ff00;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        canvas {
+            display: block;
+        }
+        .overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border: 1px solid #333;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 12px;
+        }
+        .id { color: #ff6600; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="overlay">
+        <span class="id">A66</span> // Orthogonal Token Manifolds (Blind surveillance beams)<br>
+        [MODE: 0xAA DREAM] // [κ: 1.0]
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        
+        let lines = [];
+        for(let i=0; i<30; i++) lines.push({x: Math.random()*width, s: Math.random()*2+1});
+        function update() {
+            lines.forEach(l => { l.x += l.s; if(l.x > width) l.x = 0; });
+        }
+        function draw() {
+            ctx.fillStyle = 'rgba(1, 1, 3, 0.2)';
+            ctx.fillRect(0, 0, width, height);
+            ctx.strokeStyle = '#00ff00';
+            lines.forEach(l => {
+                ctx.beginPath();
+                ctx.moveTo(l.x, 0);
+                ctx.lineTo(l.x, height);
+                ctx.stroke();
+            });
+        }
+    
+
+        function animate() {
+            update();
+            draw();
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #fff; font-family: monospace; }
+        canvas { display: block; }
+        #label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div id="label">AOP Axiom A3: Cross-Domain Transfer</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let t = 0;
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Domain A: Square grid
+            ctx.strokeStyle = '#00f';
+            for(let i=0; i<5; i++) {
+                ctx.strokeRect(100 + i*20, 100 + Math.sin(t)*50, 50, 50);
+            }
+            
+            // Domain B: Circular wave
+            ctx.strokeStyle = '#f00';
+            ctx.beginPath();
+            for(let i=0; i<100; i++) {
+                let x = 400 + i*5;
+                let y = 300 + Math.sin(t + i*0.1) * 50;
+                ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            
+            // Interaction: Particles leaking from A to B
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(100 + Math.random()*100, 100 + Math.random()*100, 2, 2);
+            
+            t += 0.05;
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

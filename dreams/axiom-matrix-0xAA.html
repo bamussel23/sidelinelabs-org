@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0xAA DREAM: Axiom Constellation Matrix</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #010103;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+  .hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #FF3366;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+  }
+  .subtitle {
+    font-size: 0.8rem;
+    color: #00FF88;
+    margin-bottom: 15px;
+  }
+  .hud-right {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    text-align: right;
+    pointer-events: none;
+  }
+  .control-code {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: rgba(255, 51, 102, 0.3);
+  }
+  .hud-bottom-left {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    pointer-events: none;
+    max-width: 500px;
+  }
+  .transition-label {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #00D4FF;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    transition: color 0.5s;
+  }
+  .active-axioms {
+    font-size: 0.75rem;
+    color: #fff;
+    line-height: 1.6;
+    background: rgba(0,0,0,0.6);
+    padding: 10px;
+    border-left: 2px solid #00D4FF;
+  }
+  .live-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #FF3366;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0.4; }
+    100% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="title"><span class="live-indicator"></span>Axiom Matrix</div>
+  <div class="subtitle">0xAA TOPOLOGY: M_fringe (FULL SYSTEM CONSTELLATION)</div>
+</div>
+
+<div class="hud-right">
+  <div class="control-code">0xAA</div>
+</div>
+
+<div class="hud-bottom-left">
+  <div class="transition-label" id="trans-label">SYSTEM IDLE</div>
+  <div class="active-axioms" id="active-axioms">Awaiting combinatorial shift...</div>
+</div>
+
+<canvas id="dreamCanvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('dreamCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  let width, height, cx, cy;
+  
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    cx = width / 2;
+    cy = height / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const AXIOMS = [
+    { id: "A0", text: "Explicit abstention suppresses hallucination" },
+    { id: "A1", text: "Diversity pressure → superior solutions" },
+    { id: "A2", text: "Constraint subtraction → latent structure revealed" },
+    { id: "A3", text: "Cross-domain transfer is structurally productive" },
+    { id: "A4", text: "Mechanical translation preserves semantic identity" },
+    { id: "A5", text: "Convergence under diversity → stable equilibrium signal" },
+    { id: "A6", text: "Evolutionary context is structural data" },
+    { id: "A7", text: "Failure is temporally structured (3-phase)" },
+    { id: "A8", text: "Only invariants persist" },
+    { id: "A9", text: "Resilient systems are topologically flat" },
+    { id: "A10", text: "Death is three-phase (signal → cascade → silence)" },
+    { id: "A11", text: "Every system has a provability boundary (Gödel)" },
+    { id: "A12", text: "Self-healing requires self-sensing" },
+    { id: "A13", text: "Correctness has two phases (local + global)" },
+    { id: "A14", text: "Constraints propagate across agent boundaries" },
+    { id: "A15", text: "Search space has dual topology" },
+    { id: "A16", text: "Completeness requires complementary incompleteness" },
+    { id: "A17", text: "Interrogation is bidirectional" },
+    { id: "A18", text: "Local coherence ≠ global integrity" },
+    { id: "A19", text: "Observation modifies the observed (NARCISSUS)" },
+    { id: "A20", text: "Emergent routes override designed paths" },
+    { id: "A21", text: "Self-sustaining order emerges from density" },
+    { id: "A22", text: "Irreducible info cannot be losslessly compressed" },
+    { id: "A23", text: "Prior outputs irreversibly collapse future possibility" },
+    { id: "A24", text: "Exceptions are dimensional artifacts" },
+    { id: "A25", text: "Identity is topological, not syntactic" },
+    { id: "A26", text: "Conflict interfaces generate novel capability" },
+    { id: "A27", text: "Structure and repetition are orthogonal" },
+    { id: "A28", text: "Autoregressive systems accumulate structural debt" },
+    { id: "A29", text: "Detection and generation are dual operations" },
+    { id: "A30", text: "Fundamental limits form a closed topology" },
+    { id: "A31", text: "Controlled fracture enables adaptation" },
+    { id: "A32", text: "Accumulated drift triggers phase transition" },
+    { id: "A33", text: "Reasoning-model orthogonal engagement" },
+    { id: "A34", text: "Witnessed destruction (Causal Burn)" },
+    { id: "A35", text: "Verification orthogonality" },
+    { id: "A37", text: "The duality of self-reference" },
+    { id: "A38", text: "Core mode set is matroid-irreducible" }
+  ];
+
+  let nodes = [];
+  const radius = 300;
+  
+  // Arrange nodes in a spherical projection (Fibonacci sphere approximation)
+  for (let i = 0; i < AXIOMS.length; i++) {
+      const phi = Math.acos(1 - 2 * (i + 0.5) / AXIOMS.length);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * (i + 0.5);
+      
+      nodes.push({
+          id: AXIOMS[i].id,
+          text: AXIOMS[i].text,
+          baseX: Math.cos(theta) * Math.sin(phi),
+          baseY: Math.sin(theta) * Math.sin(phi),
+          baseZ: Math.cos(phi),
+          x: 0, y: 0, scale: 1,
+          active: false,
+          activationLevel: 0
+      });
+  }
+
+  let activeMode = null;
+  let rotation = { x: 0, y: 0, z: 0 };
+  let activeAxiomIds = [];
+
+  function mapModeToAxioms(mode) {
+      switch(mode) {
+          case "EXPLORE": return ["A1", "A2", "A3", "A15", "A20", "A31"];
+          case "BUILD": return ["A0", "A4", "A8", "A13", "A18", "A27"];
+          case "HARDEN": return ["A9", "A11", "A14", "A22", "A30", "A35"];
+          case "CHAOS": return ["A3", "A20", "A26", "A31", "A32"];
+          case "MUTATE": return ["A2", "A6", "A12", "A31", "A38"];
+          case "EVOLVE": return ["A1", "A5", "A6", "A21", "A32", "A38"];
+          case "META²": return ["A12", "A17", "A19", "A37"];
+          case "AUTOTOMY": return ["A7", "A10", "A31", "A34"];
+          case "DELTA_PAIR": return ["A16", "A24", "A29", "A35"];
+          default: return ["A0", "A8"];
+      }
+  }
+
+  function simulateStateShift() {
+      const modes = [
+          {m: "EXPLORE", c: "#00FF88"},
+          {m: "BUILD", c: "#00D4FF"},
+          {m: "HARDEN", c: "#FF8800"},
+          {m: "CHAOS", c: "#FF3366"},
+          {m: "EVOLVE", c: "#7B2FFF"},
+          {m: "META²", c: "#FF00FF"},
+          {m: "AUTOTOMY", c: "#FF0000"},
+          {m: "DELTA_PAIR", c: "#00FFFF"}
+      ];
+      
+      activeMode = modes[Math.floor(Math.random() * modes.length)];
+      activeAxiomIds = mapModeToAxioms(activeMode.m);
+      
+      // Update HUD
+      const label = document.getElementById('trans-label');
+      label.innerText = `MODE: ${activeMode.m}`;
+      label.style.color = activeMode.c;
+      document.querySelector('.live-indicator').style.backgroundColor = activeMode.c;
+      document.querySelector('.title').style.color = activeMode.c;
+
+      let html = "";
+      activeAxiomIds.forEach(id => {
+          const ax = AXIOMS.find(a => a.id === id);
+          if (ax) html += `<strong>${id}:</strong> ${ax.text}<br>`;
+      });
+      document.getElementById('active-axioms').innerHTML = html;
+      document.getElementById('active-axioms').style.borderLeftColor = activeMode.c;
+  }
+
+  setInterval(simulateStateShift, 3000);
+  simulateStateShift();
+
+  function loop() {
+      ctx.fillStyle = 'rgba(1, 1, 3, 0.15)';
+      ctx.fillRect(0, 0, width, height);
+
+      rotation.x += 0.002;
+      rotation.y += 0.003;
+      rotation.z += 0.001;
+
+      const cosX = Math.cos(rotation.x), sinX = Math.sin(rotation.x);
+      const cosY = Math.cos(rotation.y), sinY = Math.sin(rotation.y);
+      const cosZ = Math.cos(rotation.z), sinZ = Math.sin(rotation.z);
+
+      // Project and draw nodes
+      for (let i = 0; i < nodes.length; i++) {
+          let n = nodes[i];
+          
+          // Smooth activation
+          const isActive = activeAxiomIds.includes(n.id);
+          n.activationLevel += (isActive ? 0.05 : -0.05);
+          if (n.activationLevel > 1) n.activationLevel = 1;
+          if (n.activationLevel < 0) n.activationLevel = 0;
+
+          // 3D Rotations
+          let x1 = n.baseX * cosZ - n.baseY * sinZ;
+          let y1 = n.baseY * cosZ + n.baseX * sinZ;
+          
+          let z2 = n.baseZ * cosY - x1 * sinY;
+          let x2 = x1 * cosY + n.baseZ * sinY;
+          
+          let y3 = y1 * cosX - z2 * sinX;
+          let z3 = z2 * cosX + y1 * sinX;
+
+          // Perspective projection
+          const perspective = 600;
+          const zOffset = 1000;
+          const p = perspective / (zOffset - z3 * radius);
+          
+          n.x = cx + x2 * radius * p;
+          n.y = cy + y3 * radius * p;
+          n.scale = p;
+          n.drawZ = z3; // For sorting/depth
+
+          // Draw connections between active nodes
+          if (n.activationLevel > 0.1) {
+              for (let j = i + 1; j < nodes.length; j++) {
+                  let n2 = nodes[j];
+                  if (n2.activationLevel > 0.1) {
+                      const dist = Math.sqrt(Math.pow(n.baseX - n2.baseX, 2) + Math.pow(n.baseY - n2.baseY, 2) + Math.pow(n.baseZ - n2.baseZ, 2));
+                      // Only connect close nodes in 3D space to form a web, or if highly active
+                      if (dist < 1.0 || (n.activationLevel > 0.8 && n2.activationLevel > 0.8)) {
+                           ctx.beginPath();
+                           ctx.moveTo(n.x, n.y);
+                           ctx.lineTo(n2.x, n2.y);
+                           ctx.strokeStyle = activeMode ? activeMode.c : '#ffffff';
+                           ctx.globalAlpha = Math.min(n.activationLevel, n2.activationLevel) * 0.4 * n.scale;
+                           ctx.lineWidth = 1 * n.scale;
+                           ctx.stroke();
+                      }
+                  }
+              }
+          }
+
+          // Draw the node
+          ctx.globalAlpha = 0.3 + (n.activationLevel * 0.7);
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, (2 + n.activationLevel * 4) * n.scale, 0, Math.PI * 2);
+          ctx.fillStyle = n.activationLevel > 0 ? (activeMode ? activeMode.c : '#ffffff') : '#444455';
+          ctx.fill();
+
+          // Draw text label
+          if (n.scale > 0.5 || n.activationLevel > 0.5) {
+              ctx.fillStyle = `rgba(255, 255, 255, ${n.activationLevel * 0.9 + 0.1})`;
+              ctx.font = `${Math.floor(10 * n.scale)}px 'JetBrains Mono'`;
+              ctx.fillText(n.id, n.x + 8 * n.scale, n.y + 4 * n.scale);
+          }
+      }
+
+      ctx.globalAlpha = 1.0;
+      requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+
+</body>
+</html>

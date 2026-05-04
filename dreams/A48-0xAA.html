@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; color: #f00; font-family: monospace; }
+        canvas { display: block; }
+        .label { position: absolute; top: 10px; left: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="label">A48: THERMODYNAMIC DECAY</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        const grid = 20;
+        let cells = [];
+        for(let x=0; x<w; x+=grid) {
+            for(let y=0; y<h; y+=grid) {
+                cells.push({ x, y, heat: Math.random() });
+            }
+        }
+
+        function loop() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0,0,w,h);
+            cells.forEach(c => {
+                c.heat *= 0.995;
+                if(Math.random() > 0.999) c.heat = 1;
+                const alpha = c.heat;
+                ctx.fillStyle = `rgba(255, 50, 0, ${alpha})`;
+                ctx.fillRect(c.x, c.y, grid-1, grid-1);
+            });
+            requestAnimationFrame(loop);
+        }
+        loop();
+    </script>
+</body>
+</html>

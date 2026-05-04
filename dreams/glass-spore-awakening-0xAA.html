@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>0xAA DREAM: Glass Spore Awakening</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            background: #010103; 
+            font-family: 'JetBrains Mono', monospace; 
+            color: #fff; 
+        }
+        canvas { 
+            display: block; 
+        }
+        #overlay {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .axiom { 
+            color: #f39c12; 
+            font-size: 14px; 
+            font-weight: 700; 
+            letter-spacing: 3px; 
+            text-transform: uppercase;
+        }
+        .seed { 
+            color: #00ff88; 
+            font-size: 28px; 
+            margin-top: 8px; 
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.5); 
+            font-weight: 700;
+        }
+        .subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            margin-top: 10px;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+        #hud {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-size: 12px;
+            color: #00ff88;
+            text-align: right;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="axiom">⚙ AOP: 0xAA DREAM | AXIOM A31</div>
+        <div class="seed">GLASS SPORE AWAKENING</div>
+        <div class="subtitle">Reverse Entropy Protocol: Visualizing the controlled fracture of branchless logic (v(G)=1) re-expanding into high-dimensional semantic abstraction.</div>
+    </div>
+    <div id="hud">
+        <div id="omega-val">Ω: 0.00</div>
+        <div id="vg-val">v(G): 1</div>
+        <div id="phase">PHASE: SINGULARITY</div>
+    </div>
+    <canvas id="dreamCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('dreamCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let time = 0;
+        let expansionPhase = 0; // 0 to 1
+
+        const hudOmega = document.getElementById('omega-val');
+        const hudVg = document.getElementById('vg-val');
+        const hudPhase = document.getElementById('phase');
+
+        class Branch {
+            constructor(x, y, angle, length, depth) {
+                this.startX = x;
+                this.startY = y;
+                this.angle = angle;
+                this.length = length;
+                this.depth = depth;
+                this.progress = 0;
+                this.children = [];
+                this.fractured = false;
+                
+                this.endX = this.startX + Math.cos(this.angle) * this.length;
+                this.endY = this.startY + Math.sin(this.angle) * this.length;
+            }
+
+            update(globalExpansion) {
+                if (globalExpansion > this.depth * 0.1) {
+                    this.progress += 0.05 * (1 - this.progress);
+                    
+                    if (this.progress > 0.8 && !this.fractured && this.depth < 8) {
+                        this.fracture();
+                    }
+                }
+                
+                this.children.forEach(c => c.update(globalExpansion));
+            }
+
+            fracture() {
+                this.fractured = true;
+                const spread = 0.5 + Math.sin(time) * 0.2;
+                this.children.push(new Branch(this.endX, this.endY, this.angle - spread, this.length * 0.7, this.depth + 1));
+                this.children.push(new Branch(this.endX, this.endY, this.angle + spread, this.length * 0.7, this.depth + 1));
+            }
+
+            draw(ctx) {
+                if (this.progress > 0.01) {
+                    const currentX = this.startX + (this.endX - this.startX) * this.progress;
+                    const currentY = this.startY + (this.endY - this.startY) * this.progress;
+
+                    ctx.beginPath();
+                    ctx.moveTo(this.startX, this.startY);
+                    ctx.lineTo(currentX, currentY);
+                    
+                    // Color based on depth and time
+                    const hue = (this.depth * 30 + time * 50) % 360;
+                    ctx.strokeStyle = `hsla(${hue}, 100%, 70%, ${1 - this.depth/10})`;
+                    ctx.lineWidth = Math.max(1, 5 - this.depth * 0.5);
+                    ctx.stroke();
+
+                    // Glow at the tip
+                    if (this.children.length === 0) {
+                        ctx.beginPath();
+                        ctx.arc(currentX, currentY, 2, 0, Math.PI * 2);
+                        ctx.fillStyle = `hsl(${hue}, 100%, 80%)`;
+                        ctx.fill();
+                    }
+                }
+                this.children.forEach(c => c.draw(ctx));
+            }
+            
+            countNodes() {
+                let count = 1;
+                this.children.forEach(c => count += c.countNodes());
+                return count;
+            }
+        }
+
+        let rootBranch = null;
+
+        function resetSimulation() {
+            expansionPhase = 0;
+            rootBranch = new Branch(width/2, height/2 + 200, -Math.PI/2, 150, 0);
+            time = 0;
+        }
+
+        resetSimulation();
+
+        function animate() {
+            // Fade out previous frame for motion blur
+            ctx.fillStyle = 'rgba(1, 1, 3, 0.1)';
+            ctx.fillRect(0, 0, width, height);
+
+            time += 0.02;
+
+            // Singularity pulsing phase
+            if (expansionPhase < 0.1) {
+                const pulse = Math.abs(Math.sin(time * 5)) * 20;
+                ctx.beginPath();
+                ctx.arc(width/2, height/2 + 200, 10 + pulse, 0, Math.PI * 2);
+                ctx.fillStyle = '#00ff88';
+                ctx.shadowBlur = 30;
+                ctx.shadowColor = '#00ff88';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                hudPhase.innerText = "PHASE: SINGULARITY (v(G)=1)";
+            } else {
+                hudPhase.innerText = "PHASE: CONTROLLED FRACTURE";
+            }
+
+            // Global expansion driver
+            if (time > 2) {
+                expansionPhase += 0.005;
+                if (expansionPhase > 1.5) {
+                    resetSimulation(); // Loop the dream
+                }
+            }
+
+            if (rootBranch) {
+                rootBranch.update(expansionPhase);
+                rootBranch.draw(ctx);
+                
+                const nodes = rootBranch.countNodes();
+                const omega = (2.0 * nodes) + (0.5 * nodes * 2); // Approximation based on Directive 3 formula
+                
+                hudVg.innerText = `v(G): ${nodes}`;
+                hudOmega.innerText = `Ω: ${omega.toFixed(2)}`;
+            }
+
+            // Draw noise overlay
+            ctx.fillStyle = 'rgba(255,255,255,0.02)';
+            for(let i=0; i<100; i++) {
+                ctx.fillRect(Math.random()*width, Math.random()*height, 2, 2);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

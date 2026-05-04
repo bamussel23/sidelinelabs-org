@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A85 - Virtual XOR Erasure</title>
+    <style>
+        body { margin: 0; background: #010103; overflow: hidden; font-family: 'JetBrains Mono', monospace; color: #00ff41; }
+        canvas { display: block; }
+        #overlay { position: absolute; top: 20px; left: 20px; pointer-events: none; }
+        .label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #ff8c00; }
+        .axiom { font-size: 18px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="label">SLL_DREAM_0xAA</div>
+        <div class="axiom">A85 // VIRTUAL XOR ERASURE</div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        function animate() {
+            ctx.fillStyle = '#010103';
+            ctx.fillRect(0, 0, width, height);
+
+            const gridSize = 40;
+            
+            // Permanent background grid (WORM)
+            ctx.strokeStyle = '#111';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < width; x += gridSize) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+            }
+            for (let y = 0; y < height; y += gridSize) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+            }
+
+            // Semantic shapes (latent)
+            ctx.font = '100px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(0, 255, 65, 0.1)';
+            ctx.fillText('DATA_0x01', width/2, height/2);
+
+            // Flickering XOR Noise mask
+            for (let x = 0; x < width; x += gridSize) {
+                for (let y = 0; y < height; y += gridSize) {
+                    if (Math.random() > 0.9) {
+                        ctx.fillStyle = Math.random() > 0.5 ? '#ff8c00' : '#010103';
+                        ctx.globalCompositeOperation = 'xor';
+                        ctx.fillRect(x, y, gridSize, gridSize);
+                        ctx.globalCompositeOperation = 'source-over';
+                    }
+                }
+            }
+
+            // High-frequency noise overlay
+            ctx.fillStyle = `rgba(0, 255, 65, ${Math.random() * 0.05})`;
+            for (let i = 0; i < 1000; i++) {
+                ctx.fillRect(Math.random() * width, Math.random() * height, 1, 1);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

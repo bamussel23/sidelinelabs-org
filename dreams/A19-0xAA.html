@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AOP A19 - Narcissus</title>
+    <style>
+        body { margin: 0; background: #050505; color: #00ff41; font-family: 'Courier New', Courier, monospace; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+        header { padding: 10px 20px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; background: #0a0a0a; }
+        .logo { font-weight: bold; letter-spacing: 2px; color: #fff; }
+        .title { font-size: 14px; opacity: 0.8; }
+        main { flex: 1; position: relative; overflow: hidden; }
+        canvas { display: block; }
+        .overlay { position: absolute; bottom: 20px; left: 20px; max-width: 300px; background: rgba(0,0,0,0.8); padding: 15px; border-left: 3px solid #00ff41; pointer-events: none; }
+        .axiom-id { font-size: 24px; font-weight: bold; margin-bottom: 5px; }
+        .description { font-size: 12px; line-height: 1.4; color: #888; }
+        .metrics { position: absolute; top: 20px; right: 20px; font-size: 10px; color: #444; text-align: right; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">SLL // 0xAA DREAM</div>
+        <div class="title">Narcissus</div>
+        <div class="status">MODE: HARD GLASS</div>
+    </header>
+    <main>
+        <canvas id="canvas"></canvas>
+        <div class="overlay">
+            <div class="axiom-id">A19</div>
+            <div class="description">Visual reflection modifying the original. NARCISSUS (A19).</div>
+        </div>
+        <div class="metrics" id="metrics"></div>
+    </main>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const metrics = document.getElementById('metrics');
+        
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight - 50;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        
+let mouse = {x: width/2, y: height/2};
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY - 50; });
+
+function animate() {
+    ctx.fillStyle = 'rgba(5, 5, 5, 0.1)'; ctx.fillRect(0, 0, width, height);
+    
+    let x = mouse.x; let y = mouse.y;
+    ctx.strokeStyle = '#00ff41';
+    ctx.beginPath(); ctx.arc(x, y, 50, 0, Math.PI*2); ctx.stroke();
+    
+    // Reflection
+    ctx.strokeStyle = 'rgba(0, 255, 65, 0.2)';
+    ctx.beginPath(); ctx.arc(width - x, height - y, 50, 0, Math.PI*2); ctx.stroke();
+    
+    // Connection
+    ctx.setLineDash([5, 15]);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(width - x, height - y); ctx.stroke();
+    ctx.setLineDash([]);
+    
+    requestAnimationFrame(animate);
+}
+animate();
+
+        
+        function updateMetrics() {
+            metrics.innerHTML = `FPS: ${Math.round(1000/16)}<br>TOPOLOGY: BIFURCATED<br>Z3_SAT: TRUE<br>TIMESTAMP: ${new Date().toISOString()}`;
+        }
+        setInterval(updateMetrics, 1000);
+    </script>
+</body>
+</html>
