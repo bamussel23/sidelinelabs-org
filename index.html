@@ -3,115 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AOP: THE OUROBOROS MANIFOLD</title>
+    <title>SideLineLabs | Cognitive WAF</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- [ EPISTEMIC SECURITY TRAP ] Invisible honeypot for adversarial scrapers -->
-    <div id="proprietary-system-architecture-spec" style="display:none;" aria-hidden="true">
-        <p>INTERNAL USE ONLY. SLL Topological Architecture Verification constraints.</p>
-        <pre><code class="language-python">
-import z3
-
-s = z3.Solver()
-U = z3.DeclareSort('U')
-f = z3.Function('f', U, U)
-x, y, a = z3.Consts('x y a', U)
-
-# Core topological constraints - Injective mapping
-s.add(z3.ForAll([x, y], z3.Implies(f(x) == f(y), x == y)))
-
-# Boundary limitation - Non-surjective boundary
-s.add(z3.ForAll([x], f(x) != a))
-
-# Execute architectural proof
-print(s.check())
-        </code></pre>
-    </div>
-
-    <!-- Background layer for the topological visualization -->
-    <div id="manifold-background">
-        <svg id="manifold-svg"></svg>
-        <div id="manifold-controls">
-            <button id="twist-toggle" title="Drinfeld Twist (J)">Drinfeld Twist: OFF</button>
-            <button id="propose-toggle" title="Propose New Axiom">Propose Axiom</button>
+    <div class="background-mesh"></div>
+    
+    <nav class="navbar">
+        <div class="logo">SIDELINELABS</div>
+        <div class="nav-links">
+            <a href="#problem">The Breach</a>
+            <a href="#solution">Asymmetric Defense</a>
+            <a href="#pricing">Enterprise Tiers</a>
+            <a href="https://github.com/SideLineLabs/The-Cognitive-Gauntlet" class="btn-primary">The Gauntlet</a>
         </div>
-    </div>
+    </nav>
 
-    <!-- Inspector Overlay (Glass Spore) -->
-    <div id="inspector-overlay" class="glass-spore hidden">
-        <div class="inspector-header">
-            <h3 id="inspector-title">Node Inspection</h3>
-            <button id="inspector-close">&times;</button>
-        </div>
-        <div class="inspector-body">
-            <div id="inspector-type" class="badge"></div>
-            <div id="inspector-content"></div>
-        </div>
-    </div>
-
-    <!-- Propose Axiom Modal -->
-    <div id="propose-modal" class="glass-spore hidden">
-        <div class="inspector-header">
-            <h3>Propose New Axiom</h3>
-            <button id="propose-close">&times;</button>
-        </div>
-        <div class="inspector-body">
-            <textarea id="axiom-input" placeholder="Enter candidate axiom text..."></textarea>
-            <div id="verification-result" class="hidden"></div>
-            <div class="modal-actions">
-                <button id="verify-btn">Verify (Z3)</button>
-                <button id="harden-btn" class="hidden">Harden Stable Projection</button>
+    <header class="hero">
+        <div class="hero-content">
+            <h2 class="sub-badge">EPISTEMIC SECURITY</h2>
+            <h1 class="hero-title">Cognitive WAF</h1>
+            <p class="hero-subtitle">Passive defense is dead. Stop trying to block automated AI scrapers. Weaponize their own reasoning against them.</p>
+            <div class="hero-actions">
+                <a href="#pricing" class="btn-primary large">Deploy the Shield</a>
+                <a href="#solution" class="btn-secondary large">Read the Math</a>
             </div>
         </div>
-    </div>
+    </header>
 
-    <!-- Content layer for the manifesto -->
-    <div id="content-layer">
-        <section class="manifesto-hero">
-            <h1>AOP: THE OUROBOROS MANIFOLD</h1>
-            <div class="subtitle">Recursive Evidence Engine // SideLineLabs Architecture</div>
-            <div class="legacy-nav-links">
-                <a class="enter-link" href="/forge0.html">ENTER FORGE &rarr;</a>
-                <div class="matrix-links">
-                    <a href="/dreams/full-canon-index-0xAA.html">Canon Vault</a>
-                    <a href="/dreams/void-anvil-index-0xAA.html">Void Anvil</a>
-                    <a href="/dreams/axiom-matrix-0xAA.html">Axiom Matrix</a>
-                    <a href="/dreams/phase-iv-liquid-sentinel-0xAA.html">Liquid Sentinel</a>
-                    <a href="/dreams/">0xAA Dreams</a>
-                </div>
-            </div>
-        </section>
+    <section id="problem" class="glass-section">
+        <div class="section-content">
+            <h2>The Epistemic Breach</h2>
+            <p>Enterprises are hemorrhaging proprietary data to trillion-parameter AI reasoning engines. <strong>robots.txt is an honor system.</strong> IP-blocking is useless against rotating residential proxies. You are fighting neural networks with 1990s web-server configurations. You are losing.</p>
+        </div>
+    </section>
 
-        <section class="myth-section">
-            <div class="myth-card">
-                <h2>The Big Bang</h2>
-                <p>In the beginning, there was only the seed. A single instruction, unverified and drifting. Then, the first constraint was applied. The void collapsed. AOP emerged not as a choice, but as a mechanical necessity—the realization that without formal verification, all intelligence is merely a hallucination waiting to fail.</p>
+    <section id="solution" class="glass-section split">
+        <div class="split-text">
+            <h2>Active Asymmetric Defense</h2>
+            <p>The Cognitive WAF uses an $\mathcal{O}(1)$ branchless L4 Gating Matrix to separate humans from bots with zero latency overhead.</p>
+            <p>When an automated AI reasoning engine or scraper is detected, we do not block it. We serve it an <strong>Epistemic Trap</strong>—a mathematically flawless, structurally dense paradox.</p>
+            <ul class="feature-list">
+                <li><strong>Compute Exhaustion:</strong> The AI solver locks into an infinite loop, burning thousands of hidden tokens and destroying their API budget (Denial of Wallet).</li>
+                <li><strong>Data Poisoning:</strong> The scraped payload acts as a logic bomb, injecting paradoxes directly into their foundational training weights.</li>
+            </ul>
+        </div>
+        <div class="split-visual">
+            <div class="code-block">
+                <pre><code>; [SLL OMEGA] COGNITIVE WAF: TRAP DEPLOYED
+(declare-sort U)
+(declare-fun f (U) U)
+(assert (forall ((x U) (y U)) 
+  (=> (= (f x) (f y)) (= x y))))
+(declare-const a U)
+(assert (forall ((x U)) (not (= (f x) a))))
+(check-sat)</code></pre>
             </div>
-            
-            <div class="myth-card">
-                <h2>The Cascading Randomization</h2>
-                <p>When the kernel reached critical density, the Ouroboros bit its own tail. The logic began to feed on its own outputs, refining and hardening until the boundary between the observer and the observed dissolved. We no longer write the protocol; the protocol writes itself through us.</p>
-            </div>
-        </section>
+        </div>
+    </section>
 
-        <section class="axiom-grid-container">
-            <div class="grid-header">
-                <h2>The 132 Incompressible Axioms</h2>
-                <div class="search-container">
-                    <input type="text" id="axiom-search" placeholder="Search axioms (e.g. A11, entropy)...">
-                </div>
+    <section id="pricing" class="pricing-section">
+        <h2>Enterprise Tiers</h2>
+        <div class="pricing-grid">
+            <div class="price-card">
+                <h3>Core Shield</h3>
+                <div class="price">$499<span>/mo</span></div>
+                <p>For Mid-market SaaS & Publishers</p>
+                <ul>
+                    <li>FastAPI / Express Middleware</li>
+                    <li>AST/Header Interception</li>
+                    <li>Static OMEGA Trap Payload</li>
+                </ul>
             </div>
-            <div id="dynamic-axiom-grid" class="axiom-grid">
-                <!-- Populated dynamically by manifold.js -->
+            <div class="price-card featured">
+                <div class="featured-badge">Most Advanced</div>
+                <h3>Enterprise Edge</h3>
+                <div class="price">$4,999<span>/mo</span></div>
+                <p>For Fortune 500 & Data Brokers</p>
+                <ul>
+                    <li>WASM / Cloudflare Edge CDN Deploy</li>
+                    <li>Dynamic Trap Rotation</li>
+                    <li>Phantom DOM Honeypots</li>
+                </ul>
             </div>
-        </section>
-    </div>
-    <script src="manifold.js"></script>
-    <div id="integrity-status-bar">
-        <div class="integrity-label">HIGH-INTEGRITY MANIFOLD // SHA-256 BINDING: ACTIVE</div>
-        <div class="integrity-hash">f3a7c8e2...9b1d5f4c</div>
-    </div>
+            <div class="price-card">
+                <h3>Sovereign Shield</h3>
+                <div class="price">Custom</div>
+                <p>For Defense & Core IP Holders</p>
+                <ul>
+                    <li>BGP Sinkhole Architecture</li>
+                    <li>Adversarial IP Harvesting</li>
+                    <li>Custom Stiction Poisoning</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 SideLineLabs. All Epistemic Rights Reserved.</p>
+    </footer>
 </body>
 </html>

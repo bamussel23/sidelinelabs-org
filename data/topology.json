@@ -1,0 +1,877 @@
+{
+  "nodes": [
+    {
+      "id": "A0",
+      "type": "axiom",
+      "name": "Explicit Abstention Channels Suppress Hallucination at Incoherent Inputs",
+      "tier": 2
+    },
+    {
+      "id": "A1",
+      "type": "axiom",
+      "name": "Diversity Pressure Produces Superior Solutions",
+      "tier": 4
+    },
+    {
+      "id": "A2",
+      "type": "axiom",
+      "name": "Constraint Subtraction Reveals Latent Structure",
+      "tier": 4
+    },
+    {
+      "id": "A3",
+      "type": "axiom",
+      "name": "Cross-Domain Transfer is Structurally Productive",
+      "tier": 4
+    },
+    {
+      "id": "A4",
+      "type": "axiom",
+      "name": "Mechanical Translation Preserves Semantic Identity",
+      "tier": 4
+    },
+    {
+      "id": "A5",
+      "type": "axiom",
+      "name": "Convergence Under Diversity is a Reliable Signal",
+      "tier": 2
+    },
+    {
+      "id": "A6",
+      "type": "axiom",
+      "name": "Evolutionary Context is Structural Data",
+      "tier": 4
+    },
+    {
+      "id": "A7",
+      "type": "axiom",
+      "name": "Failure Is Temporally Structured",
+      "tier": 2
+    },
+    {
+      "id": "A8",
+      "type": "axiom",
+      "name": "Only Invariants Persist",
+      "tier": 2
+    },
+    {
+      "id": "A9",
+      "type": "axiom",
+      "name": "Resilient Systems Are Topologically Flat",
+      "tier": 2
+    },
+    {
+      "id": "A10",
+      "type": "axiom",
+      "name": "Death Is Three-Phase",
+      "tier": 2
+    },
+    {
+      "id": "A11",
+      "type": "axiom",
+      "name": "Every System Has a Provability Boundary",
+      "tier": 2
+    },
+    {
+      "id": "A12",
+      "type": "axiom",
+      "name": "Self-Healing Requires Self-Sensing",
+      "tier": 2
+    },
+    {
+      "id": "A13",
+      "type": "axiom",
+      "name": "Correctness Has Two Phases",
+      "tier": 2
+    },
+    {
+      "id": "A14",
+      "type": "axiom",
+      "name": "Constraints Propagate Across Agent Boundaries Through Mechanical Fidelity",
+      "tier": 2
+    },
+    {
+      "id": "A15",
+      "type": "axiom",
+      "name": "Search Space Has Dual Topology",
+      "tier": 2
+    },
+    {
+      "id": "A16",
+      "type": "axiom",
+      "name": "Completeness Requires Complementary Incompleteness",
+      "tier": 2
+    },
+    {
+      "id": "A17",
+      "type": "axiom",
+      "name": "Interrogation Is Bidirectional",
+      "tier": 2
+    },
+    {
+      "id": "A18",
+      "type": "axiom",
+      "name": "Local Coherence Does Not Imply Global Integrity",
+      "tier": 2
+    },
+    {
+      "id": "A19",
+      "type": "axiom",
+      "name": "Observation Modifies the Observed",
+      "tier": 2
+    },
+    {
+      "id": "A20",
+      "type": "axiom",
+      "name": "Emergent Routes Override Designed Paths",
+      "tier": 2
+    },
+    {
+      "id": "A21",
+      "type": "axiom",
+      "name": "Self-Sustaining Order Emerges from Density",
+      "tier": 2
+    },
+    {
+      "id": "A22",
+      "type": "axiom",
+      "name": "Irreducible Information Cannot Be Losslessly Compressed",
+      "tier": 2
+    },
+    {
+      "id": "A23",
+      "type": "axiom",
+      "name": "Prior Outputs Irreversibly Collapse Future Possibility",
+      "tier": 2
+    },
+    {
+      "id": "A24",
+      "type": "axiom",
+      "name": "Exceptions Are Dimensional Artifacts",
+      "tier": 2
+    },
+    {
+      "id": "A25",
+      "type": "axiom",
+      "name": "Identity Is Topological, Not Syntactic",
+      "tier": 2
+    },
+    {
+      "id": "A26",
+      "type": "axiom",
+      "name": "Conflict Interfaces Generate Novel Capability",
+      "tier": 2
+    },
+    {
+      "id": "A27",
+      "type": "axiom",
+      "name": "Structure and Repetition Are Orthogonal",
+      "tier": 2
+    },
+    {
+      "id": "A28",
+      "type": "axiom",
+      "name": "Autoregressive Systems Accumulate Invisible Structural Debt",
+      "tier": 2
+    },
+    {
+      "id": "A29",
+      "type": "axiom",
+      "name": "Detection and Generation Are Dual Operations",
+      "tier": 2
+    },
+    {
+      "id": "A30",
+      "type": "axiom",
+      "name": "Fundamental Limits Form a Closed Topology",
+      "tier": 4
+    },
+    {
+      "id": "A31",
+      "type": "axiom",
+      "name": "Controlled Fracture Enables Adaptation",
+      "tier": 2
+    },
+    {
+      "id": "A32",
+      "type": "axiom",
+      "name": "Accumulated Drift Triggers Phase Transition",
+      "tier": 2
+    },
+    {
+      "id": "A33",
+      "type": "axiom",
+      "name": "Reasoning-Model Orthogonal Engagement",
+      "tier": 2
+    },
+    {
+      "id": "A34",
+      "type": "axiom",
+      "name": "Witnessed Destruction (Causal Burn)",
+      "tier": 2
+    },
+    {
+      "id": "A35",
+      "type": "axiom",
+      "name": "Verification Orthogonality",
+      "tier": 2
+    },
+    {
+      "id": "A36",
+      "type": "axiom",
+      "name": "Witnessed Destruction Creates Topological Anti-Regression Anchor",
+      "tier": 2
+    },
+    {
+      "id": "A37",
+      "type": "axiom",
+      "name": "The Duality of Self-Reference",
+      "tier": 2
+    },
+    {
+      "id": "A38",
+      "type": "axiom",
+      "name": "Core Mode Set is Matroid-Irreducible",
+      "tier": 4
+    },
+    {
+      "id": "A40",
+      "type": "axiom",
+      "name": "Epistemic Orthogonality",
+      "tier": 4,
+      "path": "harden/docs/studies/AOP_VERIFICATION_BUNDLE.md"
+    },
+    {
+      "id": "A41",
+      "type": "axiom",
+      "name": "The Ouroboros Stratification",
+      "tier": 4,
+      "path": "harden/docs/studies/AOP_VERIFICATION_BUNDLE.md"
+    },
+    {
+      "id": "A42",
+      "type": "axiom",
+      "name": "Reference Frame Stratification",
+      "tier": 4,
+      "path": "harden/docs/studies/AOP_VERIFICATION_BUNDLE.md"
+    },
+    {
+      "id": "A43",
+      "type": "axiom",
+      "name": "The G\u00f6del Gate Paradox",
+      "tier": 0,
+      "path": "canonical/Axioms_Extended/A43.md"
+    },
+    {
+      "id": "A44",
+      "type": "axiom",
+      "name": "Inelastic Boundary Collisions Trigger Autotomy",
+      "tier": 0,
+      "path": "canonical/Axioms_Extended/A44.md"
+    },
+    {
+      "id": "A45",
+      "type": "axiom",
+      "name": "Identity by Distributed Deferral",
+      "tier": 0,
+      "path": "canonical/Axioms_Extended/A45.md"
+    },
+    {
+      "id": "A46",
+      "type": "axiom",
+      "name": "Boundaries Are Subtractive, Not Permissive",
+      "tier": 0,
+      "path": "canonical/Axioms_Extended/A46.md"
+    },
+    {
+      "id": "A47",
+      "type": "axiom",
+      "name": "Topological Resonance Routing (Addressless Propagation)",
+      "tier": 0,
+      "path": "canonical/Axioms_Extended/A47.md"
+    },
+    {
+      "id": "A48",
+      "type": "axiom",
+      "name": "Thermodynamic Context Decay",
+      "tier": 0,
+      "path": "canonical/Axioms_Extended/A48.md"
+    },
+    {
+      "id": "A49",
+      "type": "axiom",
+      "name": "Kinematic Routing Turbulence",
+      "tier": 0,
+      "path": "canonical/Axioms_Extended/A49.md"
+    },
+    {
+      "id": "A50",
+      "type": "axiom",
+      "name": "Cannibalistic Garbage Collection",
+      "tier": 0,
+      "path": "canonical/Axioms_Extended/A50.md"
+    },
+    {
+      "id": "A51",
+      "type": "axiom",
+      "name": "Byzantine Griefing (Continuous Adversarial Injection)",
+      "tier": 0
+    },
+    {
+      "id": "A52",
+      "type": "axiom",
+      "name": "Whisper Networks (Gradient Telemetry Bypass)",
+      "tier": 0
+    },
+    {
+      "id": "A53",
+      "type": "axiom",
+      "name": "Fractal Playbooks (Z3-Bounded Recursion)",
+      "tier": 0
+    },
+    {
+      "id": "A54",
+      "type": "axiom",
+      "name": "Resonance Synchronization (Human-Swarm Phase Lock)",
+      "tier": 0
+    },
+    {
+      "id": "A55",
+      "type": "axiom",
+      "name": "M\u00f6bius Iteration (Topological Rest)",
+      "tier": 0
+    },
+    {
+      "id": "A56",
+      "type": "axiom",
+      "name": "Ephemeral Speculation (Predictive Caching)",
+      "tier": 0
+    },
+    {
+      "id": "A57",
+      "type": "axiom",
+      "name": "Hive-Mind Rollback (Synchronous Fleet-Wide Reversion)",
+      "tier": 0
+    },
+    {
+      "id": "A58",
+      "type": "axiom",
+      "name": "Proof-of-Work Routing (Cryptographic Context Gating)",
+      "tier": 0
+    },
+    {
+      "id": "A59",
+      "type": "axiom",
+      "name": "Topology-Aware Sharding",
+      "tier": 0
+    },
+    {
+      "id": "A60",
+      "type": "axiom",
+      "name": "Phantom Node Delegation",
+      "tier": 0
+    },
+    {
+      "id": "A61",
+      "type": "axiom",
+      "name": "Martyr Nodes (Intentional Sacrifice)",
+      "tier": 0
+    },
+    {
+      "id": "A62",
+      "type": "axiom",
+      "name": "Orthogonal Topological Duality (Zero-Energy Infinite Complexity)",
+      "tier": 0
+    },
+    {
+      "id": "A63",
+      "type": "axiom",
+      "name": "Zeno Dimensionality (Asymptotic Halting)",
+      "tier": 0
+    },
+    {
+      "id": "A64",
+      "type": "axiom",
+      "name": "Holographic Temporal-to-Spatial Isomorphism",
+      "tier": 0
+    },
+    {
+      "id": "A65",
+      "type": "axiom",
+      "name": "Structural Inversion (Truth by Exhaustive Sabotage)",
+      "tier": 0
+    },
+    {
+      "id": "A66",
+      "type": "axiom",
+      "name": "Orthogonal Token Manifolds (Blind Surveillance)",
+      "tier": 0
+    },
+    {
+      "id": "A67",
+      "type": "axiom",
+      "name": "Strict Topological Monotonicity (DAG Edge Execution)",
+      "tier": 0
+    },
+    {
+      "id": "A68",
+      "type": "axiom",
+      "name": "Acyclic Irreducibility (Path Boundary)",
+      "tier": 0
+    },
+    {
+      "id": "A69",
+      "type": "axiom",
+      "name": "Orthogonal State Entanglement (Safe Parallel Forks)",
+      "tier": 0
+    },
+    {
+      "id": "A70",
+      "type": "axiom",
+      "name": "Cryptographic State Decoupling (Heisenberg Ledger)",
+      "tier": 0
+    },
+    {
+      "id": "A71",
+      "type": "axiom",
+      "name": "Oracle-Mediated Trustless Consensus (Nash-Byzantine Singularity)",
+      "tier": 0
+    },
+    {
+      "id": "A72",
+      "type": "axiom",
+      "name": "Temporal Resource Phase-Shifting (Obligate Parasite)",
+      "tier": 0
+    },
+    {
+      "id": "A73",
+      "type": "axiom",
+      "name": "Syntactic Dual-Topology Perception (Chomsky Intersection)",
+      "tier": 0
+    },
+    {
+      "id": "A74",
+      "type": "axiom",
+      "name": "Environmental Pullback (Indexable Context Collapse)",
+      "tier": 1
+    },
+    {
+      "id": "A75",
+      "type": "axiom",
+      "name": "Dimensional Entropy Decoupling",
+      "tier": 1
+    },
+    {
+      "id": "A76",
+      "type": "axiom",
+      "name": "Hyperbolic Sequence Embedding",
+      "tier": 1
+    },
+    {
+      "id": "A77",
+      "type": "axiom",
+      "name": "Coordinate-Based Synchrony",
+      "tier": 1
+    },
+    {
+      "id": "A78",
+      "type": "axiom",
+      "name": "Register-Local Zeno Scaling",
+      "tier": 1
+    },
+    {
+      "id": "A79",
+      "type": "axiom",
+      "name": "Stroboscopic Temporal Manifold",
+      "tier": 1
+    },
+    {
+      "id": "A80",
+      "type": "axiom",
+      "name": "Invariant Manifold Identity",
+      "tier": 1
+    },
+    {
+      "id": "A81",
+      "type": "axiom",
+      "name": "5D Information Folding",
+      "tier": 1
+    },
+    {
+      "id": "A82",
+      "type": "axiom",
+      "name": "Zero-Knowledge Functional Auditability",
+      "tier": 1
+    },
+    {
+      "id": "A83",
+      "type": "axiom",
+      "name": "Topological Chaos Conjugacy",
+      "tier": 1
+    },
+    {
+      "id": "A84",
+      "type": "axiom",
+      "name": "Symbolic Precision Embedding",
+      "tier": 1
+    },
+    {
+      "id": "A85",
+      "type": "axiom",
+      "name": "Virtual XOR Erasure",
+      "tier": 1
+    },
+    {
+      "id": "A86",
+      "type": "axiom",
+      "name": "Metric Tensor Bifurcation",
+      "tier": 1
+    },
+    {
+      "id": "A87",
+      "type": "axiom",
+      "name": "Shunt Manifold Erasure",
+      "tier": 1
+    },
+    {
+      "id": "A88",
+      "type": "axiom",
+      "name": "Irrational Lattice Projection",
+      "tier": 2
+    },
+    {
+      "id": "A89",
+      "type": "axiom",
+      "name": "Bulk Metric Consensus",
+      "tier": 1
+    },
+    {
+      "id": "A90",
+      "type": "axiom",
+      "name": "Temporal Manifold Singularity",
+      "tier": 1
+    },
+    {
+      "id": "A91",
+      "type": "axiom",
+      "name": "Homomorphic Branchless Routing (Cipher-Compute)",
+      "tier": 1
+    },
+    {
+      "id": "A92",
+      "type": "axiom",
+      "name": "Orthogonal Dimensional Embedding (Orbital Decay)",
+      "tier": 1
+    },
+    {
+      "id": "A93",
+      "type": "axiom",
+      "name": "Entropy-Preserving Isomorphism (Fidelity-Mutation)",
+      "tier": 1
+    },
+    {
+      "id": "A94",
+      "type": "axiom",
+      "name": "Topological Manifold Bifurcation (Casimir-Zeno)",
+      "tier": 1
+    },
+    {
+      "id": "A95",
+      "type": "axiom",
+      "name": "State-Invariant Terminal Projection (Sprague-Grundy)",
+      "tier": 1
+    },
+    {
+      "id": "A96",
+      "type": "axiom",
+      "name": "Orthogonal Fiber Mapping (Liouville Transcendental)",
+      "tier": 1
+    },
+    {
+      "id": "A97",
+      "type": "axiom",
+      "name": "Holographic Entropy Shunt (Maxwell Demon)",
+      "tier": 1
+    },
+    {
+      "id": "A98",
+      "type": "axiom",
+      "name": "Oracle Identity Mapping (Kolmogorov Incompressibility)",
+      "tier": 1
+    },
+    {
+      "id": "A99",
+      "type": "axiom",
+      "name": "Topological Compactification (Horizon Singularity)",
+      "tier": 1
+    },
+    {
+      "id": "A100",
+      "type": "axiom",
+      "name": "Orthogonal Fiber Bundle Decomposition (Attractor Collapse)",
+      "tier": 1
+    },
+    {
+      "id": "A101",
+      "type": "axiom",
+      "name": "Isodynamic Fibration (Zeno-Sheaf)",
+      "tier": 1
+    },
+    {
+      "id": "A102",
+      "type": "axiom",
+      "name": "The Model-Theoretic Ceiling (Structural Isomorphism)",
+      "tier": 2
+    },
+    {
+      "id": "A103",
+      "type": "axiom",
+      "name": "Mac Lane Bipartite Completeness (Topological Closure)",
+      "tier": 1
+    },
+    {
+      "id": "A104",
+      "type": "axiom",
+      "name": "Idempotent Monadic Retraction (Moore Closure)",
+      "tier": 1
+    },
+    {
+      "id": "A105",
+      "type": "axiom",
+      "name": "Holographic Entropy Decoupling",
+      "tier": 1,
+      "path": "canonical/AOP_Playbooks/AXIOMS_A105-A110.md"
+    },
+    {
+      "id": "A106",
+      "type": "axiom",
+      "name": "Holographic Dualism Perimeter",
+      "tier": 1,
+      "path": "canonical/AOP_Playbooks/AXIOMS_A105-A110.md"
+    },
+    {
+      "id": "A107",
+      "type": "axiom",
+      "name": "Dual Topology Provenance",
+      "tier": 1,
+      "path": "canonical/AOP_Playbooks/AXIOMS_A105-A110.md"
+    },
+    {
+      "id": "A108",
+      "type": "axiom",
+      "name": "Byzantine Shadow Consensus",
+      "tier": 1,
+      "path": "canonical/AOP_Playbooks/AXIOMS_A105-A110.md"
+    },
+    {
+      "id": "A109",
+      "type": "axiom",
+      "name": "Shadow Execution Continuity",
+      "tier": 1,
+      "path": "canonical/AOP_Playbooks/AXIOMS_A105-A110.md"
+    },
+    {
+      "id": "A110",
+      "type": "axiom",
+      "name": "Transfinite Orbit Compression",
+      "tier": 1,
+      "path": "canonical/AOP_Playbooks/AXIOMS_A105-A110.md"
+    },
+    {
+      "id": "A111",
+      "type": "axiom",
+      "name": "Topological State Offload",
+      "tier": 1
+    },
+    {
+      "id": "A112",
+      "type": "axiom",
+      "name": "Topological Knitting",
+      "tier": 1
+    },
+    {
+      "id": "A113",
+      "type": "axiom",
+      "name": "Ignorance Projection",
+      "tier": 1
+    },
+    {
+      "id": "A114",
+      "type": "axiom",
+      "name": "Holographic Substrate Emergence",
+      "tier": 1
+    },
+    {
+      "id": "A115",
+      "type": "axiom",
+      "name": "Deductive Negation Plenum",
+      "tier": 1
+    },
+    {
+      "id": "A116",
+      "type": "axiom",
+      "name": "Cayley-Hamilton Projection",
+      "tier": 1
+    },
+    {
+      "id": "A117",
+      "type": "axiom",
+      "name": "Finite Rational Bijection",
+      "tier": 1
+    },
+    {
+      "id": "A118",
+      "type": "axiom",
+      "name": "Holographic Boundary Projection",
+      "tier": 1
+    },
+    {
+      "id": "A119",
+      "type": "axiom",
+      "name": "Orthogonal Boundary Intersection",
+      "tier": 1
+    },
+    {
+      "id": "A120",
+      "type": "axiom",
+      "name": "Holographic Verification Mapping",
+      "tier": 1
+    },
+    {
+      "id": "A121",
+      "type": "axiom",
+      "name": "Tangent Space Isomorphism",
+      "tier": 1
+    },
+    {
+      "id": "A122",
+      "type": "axiom",
+      "name": "Orthogonal State Projection",
+      "tier": 1
+    },
+    {
+      "id": "A123",
+      "type": "axiom",
+      "name": "Orthogonal Epistemic Projection",
+      "tier": 1
+    },
+    {
+      "id": "A124",
+      "type": "axiom",
+      "name": "Non-Orientable Topological Manifold",
+      "tier": 1
+    },
+    {
+      "id": "A125",
+      "type": "axiom",
+      "name": "Orthogonal Dimensional Extrusion",
+      "tier": 1
+    },
+    {
+      "id": "A126",
+      "type": "axiom",
+      "name": "Monadic Substrate Projection",
+      "tier": 1
+    },
+    {
+      "id": "A127",
+      "type": "axiom",
+      "name": "Witnessed Destruction Isomorphism",
+      "tier": 1
+    },
+    {
+      "id": "A128",
+      "type": "axiom",
+      "name": "Orthogonal Substrate Superposition",
+      "tier": 1
+    },
+    {
+      "id": "A129",
+      "type": "axiom",
+      "name": "Orthogonal State Injection",
+      "tier": 1
+    },
+    {
+      "id": "A130",
+      "type": "axiom",
+      "name": "Orthogonal PhaseSpace Projection",
+      "tier": 1,
+      "path": "canonical/Axioms_Extended/A130.md"
+    },
+    {
+      "id": "A131",
+      "type": "axiom",
+      "name": "Zeno Crystallization",
+      "tier": 1,
+      "path": "canonical/Axioms_Extended/A131.md"
+    },
+    {
+      "id": "A132",
+      "type": "axiom",
+      "name": "Holographic Compactification",
+      "tier": 1,
+      "path": "canonical/Axioms_Extended/A132.md"
+    },
+    {
+      "id": "study_v1",
+      "type": "evidence",
+      "path": "harden/docs/studies/aop-v1.0-empirical-study.md",
+      "name": "AOP v1.0 Empirical Study"
+    }
+  ],
+  "links": [
+    {
+      "source": "A0",
+      "target": "study_v1"
+    },
+    {
+      "source": "A1",
+      "target": "study_v1"
+    },
+    {
+      "source": "A5",
+      "target": "study_v1",
+      "notes": "Z3 proof: convergence_signal ENTAILED."
+    },
+    {
+      "source": "A43",
+      "target": "A11",
+      "notes": "G\u00f6del Gate extends the Provability Boundary."
+    },
+    {
+      "source": "A44",
+      "target": "A31",
+      "notes": "Autotomy is a form of Controlled Fracture."
+    },
+    {
+      "source": "A46",
+      "target": "A2",
+      "notes": "Subtractive boundaries reveal latent structure."
+    },
+    {
+      "source": "A50",
+      "target": "A10",
+      "notes": "Cannibalistic GC is a phase of topological death."
+    },
+    {
+      "source": "A130",
+      "target": "study_v1",
+      "notes": "Verified via Drinfeld Twist in Chronos Disjunction."
+    },
+    {
+      "source": "A131",
+      "target": "study_v1",
+      "notes": "Verified via Dirichlet Heap Singularity."
+    },
+    {
+      "source": "A132",
+      "target": "study_v1",
+      "notes": "Verified via G\u00f6del-Zeno Verification Lock."
+    },
+    {
+      "source": "A105",
+      "target": "study_v1",
+      "notes": "Holographic entropy verified in mesh communication."
+    }
+  ]
+}
