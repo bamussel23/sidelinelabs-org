@@ -1,0 +1,34 @@
+name: Launchpad directory
+on:
+  pull_request:
+    paths: ['launchpad/**', '.github/workflows/launchpad.yml']
+  schedule:
+    - cron: '24 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cd launchpad && node track.mjs && node --test checks.mjs
+  refresh:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: launchpad
+        run: |
+          node track.mjs --refresh
+          node --test checks.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/status.json
+          git diff --cached --quiet || git commit -m "Refresh public application checks"
+          git push origin HEAD:main
